@@ -6,6 +6,7 @@ import * as authConfig from "@/server/auth/config";
 import { setTestExternalProviderAdapter } from "@/server/external-provider/adapter";
 import { LocalFileExternalProviderStore, setTestExternalProviderStore } from "@/server/external-provider/db";
 import { InMemoryTimeValueStore, setTestTimeValueStore } from "@/server/lifestyle/time-value-db";
+import { InMemoryTravelConfigStore, setTestTravelConfigStore } from "@/server/lifestyle/travel-config-db";
 import { InMemoryMortgageStore, setTestMortgageStore } from "@/server/mortgage/db";
 
 import { PUT as putCategories } from "../external-provider/categories/route";
@@ -13,6 +14,7 @@ import { POST as resetMock } from "../external-provider/mock/reset/route";
 import { GET as getSnapshot } from "../external-provider/snapshot/route";
 import { POST as postSync } from "../external-provider/sync/route";
 import { PATCH as patchTransaction, POST as postTransactions } from "../external-provider/transactions/route";
+import { GET as getTravelConfigRoute } from "../lifestyle/travel-config/route";
 import { DELETE, GET as getScenarios, PATCH, POST as postScenario } from "../scenarios/[kind]/route";
 import { GET as getScreenLogs, POST as postScreenLogs } from "../screen-logs/route";
 
@@ -34,6 +36,7 @@ describe("/api/v1 routes", () => {
     setTestTimeValueStore(new InMemoryTimeValueStore());
     setTestExternalProviderStore(new LocalFileExternalProviderStore({ inMemory: true }));
     setTestExternalProviderAdapter(null);
+    setTestTravelConfigStore(new InMemoryTravelConfigStore());
     vi.stubEnv("MOBILE_API_TOKENS", `phone:${TOKEN}`);
     vi.spyOn(authConfig, "isAuthBypassActive").mockReturnValue(false);
   });
@@ -43,6 +46,7 @@ describe("/api/v1 routes", () => {
     setTestTimeValueStore(null);
     setTestExternalProviderStore(null);
     setTestExternalProviderAdapter(null);
+    setTestTravelConfigStore(null);
     vi.unstubAllEnvs();
     vi.restoreAllMocks();
   });
@@ -265,6 +269,26 @@ describe("/api/v1 routes", () => {
         const err = await res.json();
         expect(err.error.message).toContain("Resetting ExternalProvider is forbidden when not in mock mode");
       });
+    });
+  });
+
+  describe("lifestyle travel-config", () => {
+    it("rejects unauthenticated requests and returns seeded travel config under Bearer and session auth", async () => {
+      const unauth = await getTravelConfigRoute(request("/api/v1/lifestyle/travel-config"));
+      expect(unauth.status).toBe(401);
+
+      const bearerRes = await getTravelConfigRoute(request("/api/v1/lifestyle/travel-config", { token: TOKEN }));
+      expect(bearerRes.status).toBe(200);
+      const bearerData = await bearerRes.json();
+      expect(Array.isArray(bearerData.tagExclusions)).toBe(true);
+      expect(bearerData.tagExclusions.some((t: { tag: string }) => t.tag === "wolt")).toBe(true);
+      expect(bearerData.episodeDecisions).toEqual([]);
+
+      vi.spyOn(authConfig, "isAuthBypassActive").mockReturnValue(true);
+      const sessionRes = await getTravelConfigRoute(request("/api/v1/lifestyle/travel-config"));
+      expect(sessionRes.status).toBe(200);
+      const sessionData = await sessionRes.json();
+      expect(sessionData.tagExclusions.length).toBe(bearerData.tagExclusions.length);
     });
   });
 });
