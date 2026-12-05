@@ -29,6 +29,8 @@ import {
   recomputeMockStatPointsAndBalances,
 } from "@/server/external-provider/mock-seed";
 import { getUpstreamToken, getWebCredentials } from "@/server/external-provider/token";
+import { ProviderBackedAdapter } from "@/server/providers/app-adapter";
+import { getProvider } from "@/server/providers/index";
 import { getExternalProviderAdapterMode, isMockAdapterMode } from "@/server/supabase/config";
 
 export interface TransactionQueryOptions {
@@ -363,7 +365,7 @@ export class MockExternalProviderAdapter implements ExternalProviderUpstreamAdap
         ...tx,
         id: tx.id || `tx-mock-${now}-${idx}`,
         dateTimestamp: ms,
-        dateTimestampISO: tx.dateTimestampISO || new Date(ms).toISOString(),
+        dateTimestampISO: tx.dateTimestampISO ?? new Date(ms).toISOString(),
         createdTimestamp: tx.createdTimestamp ?? now,
         timestamp: tx.timestamp ?? msToDotNetTicks(ms),
         deleted: Boolean(tx.deleted),
@@ -479,7 +481,8 @@ export function getExternalProviderAdapter(): ExternalProviderUpstreamAdapter {
   if (mode === "mock") {
     activeAdapter = new MockExternalProviderAdapter();
   } else {
-    activeAdapter = new LiveExternalProviderAdapter();
+    // Public builds are served by the provider port; no upstream client is needed.
+    activeAdapter = new ProviderBackedAdapter(getProvider()) as unknown as ExternalProviderUpstreamAdapter;
   }
 
   activeAdapterKey = mode;

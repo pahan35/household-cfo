@@ -7,6 +7,7 @@ import {
   ExchangeKey,
   type ExternalProviderTransaction,
 } from "@/app/(main)/dashboard/family-budget/_components/external-provider-data";
+import { ProviderBackedAdapter } from "@/server/providers/app-adapter";
 
 import {
   getExternalProviderAdapter,
@@ -41,9 +42,9 @@ describe("ExternalProvider adapter module", () => {
   });
 
   describe("getExternalProviderAdapter factory", () => {
-    it("returns LiveExternalProviderAdapter by default", () => {
+    it("returns ProviderBackedAdapter by default", () => {
       const adapter = getExternalProviderAdapter();
-      expect(adapter).toBeInstanceOf(LiveExternalProviderAdapter);
+      expect(adapter).toBeInstanceOf(ProviderBackedAdapter);
       expect(adapter.mode).toBe("external-provider");
     });
 
