@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 
+import { GoogleAnalytics } from "@next/third-parties/google";
 import { Analytics } from "@vercel/analytics/next";
 import type { Metadata } from "next";
 
@@ -69,6 +70,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
           </PreferencesStoreProvider>
         </TooltipProvider>
         <Analytics />
+        {process.env.NEXT_PUBLIC_GA_ID && <GoogleAnalytics gaId={process.env.NEXT_PUBLIC_GA_ID} />}
       </body>
     </html>
   );
