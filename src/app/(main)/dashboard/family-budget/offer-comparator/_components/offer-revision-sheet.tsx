@@ -889,7 +889,7 @@ export function OfferRevisionSheet({
                           <div className="space-y-1">
                             <Label className="text-[10px] text-muted-foreground">Coverage Tier</Label>
                             <Select
-                              value={b.tier || "individual"}
+                              value={b.tier ?? "individual"}
                               onValueChange={(t: BenefitCoverageTier) => {
                                 setBenefits(benefits.map((item) => (item.id === b.id ? { ...item, tier: t } : item)));
                               }}
