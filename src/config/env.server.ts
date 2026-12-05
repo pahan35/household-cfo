@@ -28,6 +28,11 @@ export const serverEnvSchema = z
     ),
     VERCEL_GIT_COMMIT_REF: optionalTrimmedString(),
 
+    DATA_PROVIDER: z.preprocess(
+      (val) => (typeof val === "string" && val.trim() !== "" ? val.trim().toLowerCase() : undefined),
+      z.enum(["seed", "mock", "local"]).default("seed"),
+    ),
+
     EXTERNAL_API_ADAPTER: z.preprocess(
       (val) => (typeof val === "string" && val.trim() !== "" ? val.trim().toLowerCase() : undefined),
       z.enum(["external-provider", "mock"]).default("external-provider"),
@@ -96,6 +101,14 @@ export const serverEnvSchema = z
           code: z.ZodIssueCode.custom,
           path: ["EXTERNAL_API_ADAPTER"],
           message: "CRITICAL SAFETY GUARD: EXTERNAL_API_ADAPTER cannot be 'mock' in production deployments.",
+        });
+      }
+
+      if (data.DATA_PROVIDER === "mock") {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["DATA_PROVIDER"],
+          message: "CRITICAL SAFETY GUARD: DATA_PROVIDER cannot be 'mock' in production deployments.",
         });
       }
 
