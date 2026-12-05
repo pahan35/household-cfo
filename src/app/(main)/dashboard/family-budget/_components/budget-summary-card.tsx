@@ -1305,7 +1305,7 @@ function SortableBudgetCategoryRow({
         <div className="border-border/40 bg-muted/10 mt-1 ml-4 flex flex-col gap-1 border-l-2 py-1 pl-3 text-xs">
           {item.children.map((child) => {
             const childCurr = child.nativeCurrency ?? currency;
-            const isChildForeign = child.isForeign || childCurr !== currency;
+            const isChildForeign = Boolean(child.isForeign) || childCurr !== currency;
             return (
               <button
                 type="button"

@@ -172,7 +172,8 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
             ) : (
               items.map((item) => {
                 const isExcludedByConfig =
-                  (item.isOffBalance && !config.includeOffBalanceAccounts) || (item.isGoal && !config.includeGoals);
+                  (Boolean(item.isOffBalance) && !config.includeOffBalanceAccounts) ||
+                  (Boolean(item.isGoal) && !config.includeGoals);
 
                 const isChecked = item.included && !isExcludedByConfig;
                 const isNonPln = item.currencyCode.toUpperCase() !== "PLN";

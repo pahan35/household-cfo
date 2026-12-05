@@ -199,7 +199,7 @@ export function CpiInflationCard({
       const shortYear = year.slice(2);
       const monthNames = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
       const monthIndex = Number.parseInt(monthNum, 10) - 1;
-      const monthLabel = `${monthNames[monthIndex] || monthNum} '${shortYear}`;
+      const monthLabel = `${monthNames[monthIndex] ?? monthNum} '${shortYear}`;
 
       result.push({
         dateStr: item.dateStr,

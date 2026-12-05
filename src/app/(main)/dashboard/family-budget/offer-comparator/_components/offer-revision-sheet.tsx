@@ -911,7 +911,7 @@ export function OfferRevisionSheet({
                               </Label>
                               <Input
                                 type="number"
-                                value={b.spouseCopayMonthlyPln || ""}
+                                value={b.spouseCopayMonthlyPln ? b.spouseCopayMonthlyPln : ""}
                                 onChange={(e) => {
                                   const val = parseFloat(e.target.value) || 0;
                                   setBenefits(

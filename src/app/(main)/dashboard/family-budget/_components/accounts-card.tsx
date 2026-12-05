@@ -375,7 +375,7 @@ export function AccountsCard({
                   index={index}
                   account={account}
                   balance={balance}
-                  currency={account.currencyId || currency}
+                  currency={account.currencyId ? account.currencyId : currency}
                   isArchived={isArchived}
                   hasUnreconciledBalance={hasUnreconciledBalance}
                   isBelowArchived={accountsBelowArchivedIdSet.has(account.id)}
