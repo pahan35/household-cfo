@@ -30,6 +30,9 @@ describe("Next.js proxy", () => {
       expect(isPublicPath("/_next/static/chunk.js")).toBe(true);
       expect(isPublicPath("/logo.svg")).toBe(true);
       expect(isPublicPath("/favicon.ico")).toBe(true);
+      expect(isPublicPath("/icon")).toBe(true);
+      expect(isPublicPath("/icon/32")).toBe(true);
+      expect(isPublicPath("/apple-icon")).toBe(true);
     });
 
     it("rejects protected paths", () => {
@@ -90,6 +93,56 @@ describe("Next.js proxy", () => {
 
       const res = await proxy(req);
       expect(res.status).toBe(200);
+    });
+
+    describe("cron bearer authentication", () => {
+      beforeEach(() => {
+        process.env.CRON_SECRET = "proxy-test-cron-secret-12345";
+      });
+
+      it("allows cron endpoints with a valid bearer token when bypass is inactive", async () => {
+        vi.spyOn(authConfig, "isAuthBypassActive").mockReturnValue(false);
+        const paths = ["/api/external-provider/cron/daily-sync", "/api/health/external-provider"];
+
+        for (const path of paths) {
+          const req = new NextRequest(`http://localhost:3000${path}`, {
+            headers: { authorization: "Bearer proxy-test-cron-secret-12345" },
+          });
+          const res = await proxy(req);
+          expect(res.status).toBe(200);
+        }
+      });
+
+      it("rejects cron endpoints with an invalid bearer token", async () => {
+        vi.spyOn(authConfig, "isAuthBypassActive").mockReturnValue(false);
+        const req = new NextRequest("http://localhost:3000/api/external-provider/cron/daily-sync", {
+          headers: { authorization: "Bearer wrong-secret" },
+        });
+        const res = await proxy(req);
+
+        expect(res.status).toBe(401);
+      });
+
+      it("does not exempt other API paths carrying the cron bearer token", async () => {
+        vi.spyOn(authConfig, "isAuthBypassActive").mockReturnValue(false);
+        const req = new NextRequest("http://localhost:3000/api/external-provider/stat/ping", {
+          headers: { authorization: "Bearer proxy-test-cron-secret-12345" },
+        });
+        const res = await proxy(req);
+
+        expect(res.status).toBe(401);
+      });
+
+      it("rejects cron endpoints when CRON_SECRET is not configured", async () => {
+        delete process.env.CRON_SECRET;
+        vi.spyOn(authConfig, "isAuthBypassActive").mockReturnValue(false);
+        const req = new NextRequest("http://localhost:3000/api/external-provider/cron/daily-sync", {
+          headers: { authorization: "Bearer proxy-test-cron-secret-12345" },
+        });
+        const res = await proxy(req);
+
+        expect(res.status).toBe(401);
+      });
     });
 
     describe("focused mode enforcement", () => {
