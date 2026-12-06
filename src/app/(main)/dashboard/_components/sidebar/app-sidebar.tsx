@@ -56,7 +56,7 @@ export function AppSidebar({
           <SidebarMenuItem>
             <SidebarMenuButton asChild>
               <Link prefetch={false} href={homeUrl}>
-                <AppLogo viewBox="72 96 356 308" />
+                <AppLogo />
                 <span className="text-base font-semibold">{APP_CONFIG.name}</span>
               </Link>
             </SidebarMenuButton>
