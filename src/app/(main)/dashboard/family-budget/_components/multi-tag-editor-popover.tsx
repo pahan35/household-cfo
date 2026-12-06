@@ -3,13 +3,14 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { cn } from "cn";
-import { Check, Loader2, Plus, Tag, X } from "lucide-react";
+import { AlertCircle, Loader2, Plus, Sparkles, Tag, X } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { validateTagLanguage } from "@/lib/tag-language-guard";
 
 import { updateTransactionTags } from "./external-provider-client";
 import type { ExternalProviderTransaction } from "./external-provider-data";
@@ -115,10 +116,20 @@ export function MultiTagEditorPopover({
     return filterKnownTags(knownTags, inputValue, tags);
   }, [knownTags, inputValue, tags]);
 
+  const inputValidation = useMemo(() => {
+    return inputValue.trim() ? validateTagLanguage(inputValue) : null;
+  }, [inputValue]);
+
   const handleAddTag = useCallback(
     async (rawTag: string) => {
       const normalized = normalizeTag(rawTag);
       if (!normalized) return;
+
+      const check = validateTagLanguage(normalized);
+      if (!check.valid) {
+        setInputValue(normalized);
+        return;
+      }
 
       const nextTags = addTagToList(tags, normalized);
       if (nextTags.length === tags.length) {
@@ -275,7 +286,7 @@ export function MultiTagEditorPopover({
               <Button
                 type="button"
                 size="xs"
-                disabled={!inputValue.trim() || isSaving}
+                disabled={!inputValue.trim() || isSaving || Boolean(inputValidation && !inputValidation.valid)}
                 onClick={() => void handleAddTag(inputValue)}
                 className="h-7 px-2 text-xs"
               >
@@ -283,6 +294,38 @@ export function MultiTagEditorPopover({
                 Add
               </Button>
             </div>
+            {inputValidation && !inputValidation.valid && (
+              <div
+                role="alert"
+                className="border-destructive/30 bg-destructive/10 text-destructive flex flex-col gap-1.5 rounded-md border px-2 py-1.5 text-[11px]"
+              >
+                <div className="flex items-start gap-1.5">
+                  <AlertCircle className="mt-0.5 size-3 shrink-0" />
+                  <span>
+                    {inputValidation.reason === "diacritics"
+                      ? "Polish diacritics are not allowed in tags."
+                      : "Please use English tags (accounting tags like #zus are exempt)."}
+                  </span>
+                </div>
+                {(() => {
+                  const suggestion = inputValidation.suggestion;
+                  if (!suggestion) return null;
+                  return (
+                    <Button
+                      type="button"
+                      size="xs"
+                      variant="secondary"
+                      disabled={isSaving}
+                      onClick={() => void handleAddTag(suggestion)}
+                      className="h-6 w-fit gap-1 px-2 text-[11px]"
+                    >
+                      <Sparkles className="size-3" />
+                      <span>Use #{suggestion}</span>
+                    </Button>
+                  );
+                })()}
+              </div>
+            )}
           </div>
 
           {/* Autocomplete / Suggested tags */}

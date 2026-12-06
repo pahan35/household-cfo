@@ -4,7 +4,18 @@ import { useMemo, useState } from "react";
 
 import { cn } from "cn";
 import { addMonths, endOfMonth, format, startOfMonth, subMonths } from "date-fns";
-import { Calendar, ChevronLeft, ChevronRight, Compass, Loader2, Palmtree, Plane, Sparkles, Tag } from "lucide-react";
+import {
+  AlertCircle,
+  Calendar,
+  ChevronLeft,
+  ChevronRight,
+  Compass,
+  Loader2,
+  Palmtree,
+  Plane,
+  Sparkles,
+  Tag,
+} from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -12,6 +23,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
+import { validateTagLanguage } from "@/lib/tag-language-guard";
 
 import type { ExternalProviderCategory, ExternalProviderTransaction } from "../../_components/external-provider-data";
 import { ExternalProviderIcon } from "../../_components/external-provider-icons";
@@ -205,6 +217,10 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
   const [showOnlyScored, setShowOnlyScored] = useState(true);
   const [submittingTxId, setSubmittingTxId] = useState<string | null>(null);
 
+  const destValidation = useMemo(() => {
+    return destinationTag.trim() ? validateTagLanguage(destinationTag) : null;
+  }, [destinationTag]);
+
   // Month navigation
   const monthStart = useMemo(() => startOfMonth(currentDate), [currentDate]);
   const monthEnd = useMemo(() => endOfMonth(currentDate), [currentDate]);
@@ -253,6 +269,15 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
   const handleMarkBookend = async (tx: ExternalProviderTransaction, bookend: "start" | "end") => {
     if (!destinationTag.trim()) {
       toast.error("Please provide a destination tag (e.g. #austria) before marking bookends");
+      return;
+    }
+
+    if (destValidation && !destValidation.valid) {
+      toast.error(
+        destValidation.suggestion
+          ? `Use English destination tag #${destValidation.suggestion} instead of #${destValidation.normalized}`
+          : "Please use an English destination tag without Polish diacritics",
+      );
       return;
     }
 
@@ -426,6 +451,33 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
             </span>
           </div>
         </div>
+        {destValidation && !destValidation.valid && (
+          <div
+            role="alert"
+            className="border-destructive/30 bg-destructive/10 text-destructive mt-2 flex flex-wrap items-center justify-between gap-2 rounded-md border px-2.5 py-1.5 text-xs"
+          >
+            <div className="flex items-center gap-1.5">
+              <AlertCircle className="size-3.5 shrink-0" />
+              <span>
+                {destValidation.reason === "diacritics"
+                  ? "Polish diacritics are not allowed in destination tags."
+                  : "Please use an English destination tag."}
+              </span>
+            </div>
+            {destValidation.suggestion && (
+              <Button
+                type="button"
+                size="xs"
+                variant="secondary"
+                onClick={() => setDestinationTag(destValidation.suggestion ?? "")}
+                className="h-6 gap-1 px-2 text-[11px]"
+              >
+                <Sparkles className="size-3" />
+                <span>Use #{destValidation.suggestion}</span>
+              </Button>
+            )}
+          </div>
+        )}
       </CardHeader>
 
       <CardContent className="pt-0">
@@ -524,7 +576,7 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
                         type="button"
                         size="xs"
                         variant={hasStart ? "secondary" : "outline"}
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || Boolean(destValidation && !destValidation.valid)}
                         onClick={() => void handleMarkBookend(tx, "start")}
                         className={cn(
                           "h-7 gap-1 px-2 text-[11px]",
@@ -539,7 +591,7 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
                         type="button"
                         size="xs"
                         variant={hasEnd ? "secondary" : "outline"}
-                        disabled={isSubmitting}
+                        disabled={isSubmitting || Boolean(destValidation && !destValidation.valid)}
                         onClick={() => void handleMarkBookend(tx, "end")}
                         className={cn(
                           "h-7 gap-1 px-2 text-[11px]",

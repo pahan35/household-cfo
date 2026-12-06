@@ -14,9 +14,11 @@ import {
   Loader2,
   Music,
   Palmtree,
+  Pencil,
   Plane,
   Sparkles,
   Tag,
+  Tags,
   Ticket,
   X,
 } from "lucide-react";
@@ -27,7 +29,9 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { TravelConfig } from "@/lib/schemas/travel-config";
 
+import { BulkTagRenameDialog } from "../../_components/bulk-tag-rename-dialog";
 import { formatMoney } from "../../_components/external-provider-data";
+import { revalidateExternalProviderQueries } from "../../_components/external-provider-query-cache";
 import {
   type ConcertEvent,
   detectConcertEvents,
@@ -44,6 +48,7 @@ import {
   dismissTravelCandidate,
   dismissTravelEpisode,
   ignoreTravelTag,
+  revalidateTravelConfig,
   useTravelConfigQuery,
 } from "../../_components/use-travel-config-query";
 import { useLifestyleData } from "../use-lifestyle-data";
@@ -60,7 +65,7 @@ function formatForeignSubtotals(subtotals: TravelEpisode["foreignCurrencySubtota
 }
 
 export function TripsConcertsDashboard({ initialTravelConfig }: TripsConcertsDashboardProps) {
-  const { categoryMap, currencies, transactions, defaultCurrency, updateTxTags } = useLifestyleData();
+  const { categoryMap, currencies, transactions, defaultCurrency, refresh, updateTxTags } = useLifestyleData();
   const { data: travelConfig } = useTravelConfigQuery(initialTravelConfig);
 
   // Selected candidates for linking: Map of episodeId -> Array of txId
@@ -76,6 +81,15 @@ export function TripsConcertsDashboard({ initialTravelConfig }: TripsConcertsDas
 
   // Travel Bookend Assistant drawer/action card open state
   const [isAssistantOpen, setIsAssistantOpen] = useState(false);
+
+  // Bulk Tag Rename dialog state
+  const [renameDialogOpen, setRenameDialogOpen] = useState(false);
+  const [renameInitialTag, setRenameInitialTag] = useState<string | undefined>(undefined);
+
+  const openRenameDialog = (tag?: string) => {
+    setRenameInitialTag(tag);
+    setRenameDialogOpen(true);
+  };
 
   // Detect tiered travel episodes
   const { confirmed: confirmedEpisodes, suggested: suggestedEpisodes } = useMemo(() => {
@@ -266,8 +280,18 @@ export function TripsConcertsDashboard({ initialTravelConfig }: TripsConcertsDas
         title="Confirmed Travel Episodes"
         description="Trips bounded by #travel/#end-travel or confirmed decisions, with 300-day pre-booking attribution"
         action={
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <IgnoredTagsPopover tagExclusions={travelConfig?.tagExclusions ?? []} />
+            <Button
+              type="button"
+              variant="outline"
+              size="xs"
+              onClick={() => openRenameDialog()}
+              className="h-7 gap-1.5 text-xs font-medium"
+            >
+              <Tags className="text-muted-foreground size-3.5" />
+              <span>Manage Tags</span>
+            </Button>
             <Button
               type="button"
               variant={isAssistantOpen ? "secondary" : "outline"}
@@ -323,9 +347,22 @@ export function TripsConcertsDashboard({ initialTravelConfig }: TripsConcertsDas
                       <div className="flex flex-col">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-foreground text-sm font-semibold">{episode.name}</span>
-                          <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
-                            #{episode.destinationTag}
-                          </Badge>
+                          <div className="inline-flex items-center gap-0.5">
+                            <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+                              #{episode.destinationTag}
+                            </Badge>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              onClick={() => openRenameDialog(episode.destinationTag)}
+                              aria-label={`Rename #${episode.destinationTag}`}
+                              title={`Rename #${episode.destinationTag}`}
+                              className="text-muted-foreground hover:text-foreground size-5 p-0"
+                            >
+                              <Pencil className="size-2.5" />
+                            </Button>
+                          </div>
                           <Badge
                             variant="outline"
                             className={
@@ -570,9 +607,22 @@ export function TripsConcertsDashboard({ initialTravelConfig }: TripsConcertsDas
                       <div className="flex flex-col">
                         <div className="flex flex-wrap items-center gap-2">
                           <span className="text-foreground text-sm font-semibold">{episode.name}</span>
-                          <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
-                            #{episode.destinationTag}
-                          </Badge>
+                          <div className="inline-flex items-center gap-0.5">
+                            <Badge variant="secondary" className="px-1.5 py-0 text-[10px]">
+                              #{episode.destinationTag}
+                            </Badge>
+                            <Button
+                              type="button"
+                              variant="ghost"
+                              size="xs"
+                              onClick={() => openRenameDialog(episode.destinationTag)}
+                              aria-label={`Rename #${episode.destinationTag}`}
+                              title={`Rename #${episode.destinationTag}`}
+                              className="text-muted-foreground hover:text-foreground size-5 p-0"
+                            >
+                              <Pencil className="size-2.5" />
+                            </Button>
+                          </div>
                           <Badge className="bg-amber-500/10 text-[10px] text-amber-700 dark:text-amber-300">
                             Suggested
                           </Badge>
@@ -801,6 +851,15 @@ export function TripsConcertsDashboard({ initialTravelConfig }: TripsConcertsDas
           )}
         </div>
       </SectionShell>
+
+      <BulkTagRenameDialog
+        open={renameDialogOpen}
+        onOpenChange={setRenameDialogOpen}
+        initialFromTag={renameInitialTag}
+        onCompleted={async () => {
+          await Promise.all([refresh(), revalidateExternalProviderQueries(), revalidateTravelConfig()]);
+        }}
+      />
     </div>
   );
 }

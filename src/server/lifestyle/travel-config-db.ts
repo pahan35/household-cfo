@@ -112,6 +112,7 @@ export interface TravelConfigStore {
   dismissUntaggedCandidate(input: DismissUntaggedCandidateDto): Promise<TravelEpisodeDecision>;
   addTagExclusion(input: AddTagExclusionDto): Promise<TravelTagExclusion>;
   removeTagExclusion(tag: string): Promise<boolean>;
+  renameTag(fromTag: string, toTag: string): Promise<{ cascadedDecisions: number; cascadedExclusions: number }>;
 }
 
 function sortExclusions(exclusions: TravelTagExclusion[]): TravelTagExclusion[] {
@@ -262,6 +263,43 @@ export class InMemoryTravelConfigStore implements TravelConfigStore {
   async removeTagExclusion(tag: string): Promise<boolean> {
     const norm = normalizeTravelTag(tag);
     return this.exclusions.delete(norm);
+  }
+
+  async renameTag(fromTag: string, toTag: string): Promise<{ cascadedDecisions: number; cascadedExclusions: number }> {
+    const normFrom = normalizeTravelTag(fromTag);
+    const normTo = normalizeTravelTag(toTag);
+    if (!normFrom || !normTo || normFrom === normTo) {
+      return { cascadedDecisions: 0, cascadedExclusions: 0 };
+    }
+
+    const now = new Date().toISOString();
+    let cascadedDecisions = 0;
+
+    for (const [id, decision] of this.decisions.entries()) {
+      if (normalizeTravelTag(decision.destinationTag) === normFrom) {
+        this.decisions.set(id, {
+          ...decision,
+          destinationTag: normTo,
+          updatedAt: now,
+        });
+        cascadedDecisions += 1;
+      }
+    }
+
+    let cascadedExclusions = 0;
+    const fromExclusion = this.exclusions.get(normFrom);
+    if (fromExclusion) {
+      this.exclusions.delete(normFrom);
+      if (!this.exclusions.has(normTo)) {
+        this.exclusions.set(normTo, {
+          ...structuredClone(fromExclusion),
+          tag: normTo,
+        });
+      }
+      cascadedExclusions = 1;
+    }
+
+    return { cascadedDecisions, cascadedExclusions };
   }
 }
 
@@ -516,6 +554,56 @@ export class SupabaseRestTravelConfigStore implements TravelConfigStore {
       },
     );
     return Array.isArray(deleted) && deleted.length > 0;
+  }
+
+  async renameTag(fromTag: string, toTag: string): Promise<{ cascadedDecisions: number; cascadedExclusions: number }> {
+    const normFrom = normalizeTravelTag(fromTag);
+    const normTo = normalizeTravelTag(toTag);
+    if (!normFrom || !normTo || normFrom === normTo) {
+      return { cascadedDecisions: 0, cascadedExclusions: 0 };
+    }
+
+    const now = new Date().toISOString();
+    const updatedDecisions = await this.request<TravelEpisodeDecisionRow[]>(
+      `/travel_episode_decisions?destination_tag=eq.${encodeURIComponent(normFrom)}`,
+      {
+        method: "PATCH",
+        headers: {
+          Prefer: "return=representation",
+        },
+        body: JSON.stringify({
+          destination_tag: normTo,
+          updated_at: now,
+        }),
+      },
+    );
+    const cascadedDecisions = Array.isArray(updatedDecisions) ? updatedDecisions.length : 0;
+
+    let cascadedExclusions = 0;
+    const existingExclusions = await this.request<TravelTagExclusionRow[]>(
+      `/travel_tag_exclusions?tag=eq.${encodeURIComponent(normFrom)}&select=*`,
+    );
+    const existingExclusion = existingExclusions?.[0];
+    if (existingExclusion) {
+      await this.request<TravelTagExclusionRow[]>("/travel_tag_exclusions", {
+        method: "POST",
+        headers: {
+          Prefer: "resolution=ignore-duplicates",
+        },
+        body: JSON.stringify({
+          tag: normTo,
+          category: existingExclusion.category ?? "manual",
+          is_built_in: Boolean(existingExclusion.is_built_in),
+          created_at: existingExclusion.created_at ?? now,
+        }),
+      });
+      await this.request<TravelTagExclusionRow[]>(`/travel_tag_exclusions?tag=eq.${encodeURIComponent(normFrom)}`, {
+        method: "DELETE",
+      });
+      cascadedExclusions = 1;
+    }
+
+    return { cascadedDecisions, cascadedExclusions };
   }
 }
 

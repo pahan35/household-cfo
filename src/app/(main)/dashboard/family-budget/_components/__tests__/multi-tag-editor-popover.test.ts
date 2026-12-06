@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 
+import { validateTagLanguage } from "@/lib/tag-language-guard";
+
 import { addTagToList, filterKnownTags, normalizeTag, removeTagFromList } from "../multi-tag-editor-popover";
 
 describe("MultiTagEditorPopover helpers", () => {
@@ -80,6 +82,27 @@ describe("MultiTagEditorPopover helpers", () => {
     it("handles undefined or empty knownTags gracefully", () => {
       expect(filterKnownTags(undefined, "query", [])).toEqual([]);
       expect(filterKnownTags([], "query", [])).toEqual([]);
+    });
+  });
+
+  describe("English tag validation guard integration", () => {
+    it("blocks Polish diacritics and known Polish words while suggesting English equivalents", () => {
+      const malediwy = validateTagLanguage(normalizeTag("malediwy"));
+      expect(malediwy.valid).toBe(false);
+      expect(malediwy.suggestion).toBe("maldives");
+
+      const podroz = validateTagLanguage(normalizeTag("#Podróż"));
+      expect(podroz.valid).toBe(false);
+      expect(podroz.reason).toBe("diacritics");
+      expect(podroz.suggestion).toBe("travel");
+    });
+
+    it("permits Polish accounting tags without warnings", () => {
+      for (const tag of ["#zus", "VAT-7", "#pit-36", "ppe"]) {
+        const res = validateTagLanguage(normalizeTag(tag));
+        expect(res.valid).toBe(true);
+        expect(res.isAccountingExempt).toBe(true);
+      }
     });
   });
 });
