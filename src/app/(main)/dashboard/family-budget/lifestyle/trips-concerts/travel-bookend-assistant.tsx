@@ -403,7 +403,7 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
             </label>
             <Input
               id="travel-dest-tag"
-              placeholder="e.g. austria, malediwy"
+              placeholder="e.g. austria, maldives"
               value={destinationTag}
               onChange={(e) => setDestinationTag(e.target.value)}
               className="h-7 w-44 text-xs"
