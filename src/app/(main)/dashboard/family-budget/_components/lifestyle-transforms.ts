@@ -1,5 +1,7 @@
 import { format, isValid, parseISO } from "date-fns";
 
+import { matchEpisodeDecision, type TravelConfig } from "@/lib/schemas/travel-config";
+
 import {
   CategoryType,
   convertCurrencyAmount,
@@ -696,10 +698,20 @@ export interface TravelEpisode {
   onSiteTotal: number;
   totalCost: number;
   currency: string;
+  foreignCurrencySubtotals: Array<{ currency: string; amount: number }>;
+  tier: "confirmed" | "suggested";
+  hasExplicitBookend: boolean;
+  decisionId?: string;
   transactionCount: number;
   preBookingTransactions: ExternalProviderTransaction[];
   onSiteTransactions: ExternalProviderTransaction[];
   untaggedCandidates: UntaggedCandidateTransaction[];
+}
+
+export interface TravelEpisodeTiers {
+  confirmed: TravelEpisode[];
+  suggested: TravelEpisode[];
+  dismissedCount: number;
 }
 
 export type ConcertType = "local" | "trip" | "concert-in-travel";
@@ -738,43 +750,80 @@ export const EXCLUDED_LIFESTYLE_DESTINATION_TAGS = new Set([
   "cash",
   "refund",
   "wc",
-  "youtube",
-  "storytel",
-  "evernote",
-  "googledrive",
-  "polytopia",
-  "nizhelskyi",
-  "jetbrains",
-  "google",
-  "netflix",
-  "spotify",
-  "apple",
-  "icloud",
 ]);
 
 export const EXCLUDED_DESTINATION_CATEGORY_REGEX =
   /(?:\btax(?:es)?\b|podat|rent|czynsz|flat|apartment|utilit|prąd|gaz|mieszkanie|salary|wynagrodz|insurance|ubezpiecz|software|tools|debt|kredyt)/i;
 
+export const CORE_TRAVEL_CATEGORY_REGEX =
+  /(flight|airline|airplane|airport|hotel|hostel|lodging|stay|nocleg|apartament|railway|intercity|train|tour|wycieczk|car\s*rental|ferry|lotnicz)/i;
+
+export const SUPPORTING_TRAVEL_CATEGORY_REGEX =
+  /(restaurant|cafe|dining|uber|taxi|bolt|bus|metro|transport|transit|ticket|travel|bilety)/i;
+
 export const TRAVEL_CATEGORY_REGEX =
-  /(transport|flight|airline|airplane|hotel|hostel|restaurant|cafe|dining|uber|taxi|rail|railway|train|tour|rent|ticket|travel|bilety|nocleg|wycieczk|lotnicz)/i;
+  /(transport|flight|airline|airplane|airport|hotel|hostel|lodging|stay|nocleg|apartament|restaurant|cafe|dining|uber|taxi|bolt|bus|metro|rail|railway|intercity|train|tour|ferry|car\s*rental|rent|ticket|travel|bilety|wycieczk|lotnicz)/i;
 const FIXED_EXPENSE_CATEGORY_REGEX =
   /(?:\btax(?:es)?\b|podat|rent|czynsz|flat|apartment|utilit|prąd|gaz|mieszkanie|salary|wynagrodz|insurance|ubezpiecz|software|tools)/i;
 
+const YEAR_MS = 365 * 86_400_000;
+
+function isCoreTravelTransaction(tx: ExternalProviderTransaction, categoryMap: Map<string, ExternalProviderCategory>): boolean {
+  const cat = tx.destinationId ? categoryMap.get(tx.destinationId) : undefined;
+  return cat?.name ? CORE_TRAVEL_CATEGORY_REGEX.test(cat.name) : false;
+}
+
+function getNormalizedCategoryKey(tx: ExternalProviderTransaction, categoryMap: Map<string, ExternalProviderCategory>): string {
+  const cat = tx.destinationId ? categoryMap.get(tx.destinationId) : undefined;
+  if (cat?.name) {
+    return normalizeUnifiedCategory(cat.name);
+  }
+  return tx.destinationId ?? tx.destinationName ?? "unknown";
+}
+
+function hasFourDistinctMonthsInYear(txs: ExternalProviderTransaction[]): boolean {
+  if (txs.length < 4) return false;
+  const sorted = [...txs].sort((a, b) => getTransactionDate(a).getTime() - getTransactionDate(b).getTime());
+
+  for (let i = 0; i < sorted.length; i++) {
+    const startMs = getTransactionDate(sorted[i]).getTime();
+    const months = new Set<string>();
+    for (let j = i; j < sorted.length; j++) {
+      const txDate = getTransactionDate(sorted[j]);
+      if (txDate.getTime() - startMs > YEAR_MS) break;
+      if (isValid(txDate)) {
+        months.add(format(txDate, "yyyy-MM"));
+      }
+    }
+    if (months.size >= 4) return true;
+  }
+
+  return false;
+}
+
 /**
- * Detects travel episodes from transactions using bookends (#travel/#end-travel),
- * heuristic on-site stay anchor identification, and 300-day pre-booking lookback.
+ * Detects travel episodes partitioned into `confirmed` and `suggested` tiers using explicit
+ * `#travel`/`#end-travel` bookends, Stage A un-bookended heuristics, and Stage B persisted config.
  */
-export function detectTravelEpisodes(input: {
+export function detectTravelEpisodeTiers(input: {
   transactions: ExternalProviderTransaction[];
   categories: ExternalProviderCategory[] | Map<string, ExternalProviderCategory>;
   currencies: ExternalProviderCurrency[];
   defaultCurrency: string;
-}): TravelEpisode[] {
-  const { transactions, currencies, defaultCurrency } = input;
+  travelConfig?: TravelConfig;
+}): TravelEpisodeTiers {
+  const { transactions, currencies, defaultCurrency, travelConfig } = input;
+  const normDefault = defaultCurrency.trim().toUpperCase();
   const categoryMap =
     input.categories instanceof Map
       ? input.categories
       : new Map<string, ExternalProviderCategory>((input.categories ?? []).map((c) => [c.id, c]));
+
+  const excludedDestinationTags = new Set<string>(EXCLUDED_LIFESTYLE_DESTINATION_TAGS);
+  for (const ex of travelConfig?.tagExclusions ?? []) {
+    const norm = normalizeLifestyleTag(ex.tag);
+    if (norm) excludedDestinationTags.add(norm);
+  }
 
   // 1. Identify all destination tags associated with #travel, #end-travel, or trip tags
   const destinationTxMap = new Map<string, ExternalProviderTransaction[]>();
@@ -792,28 +841,16 @@ export function detectTravelEpisodes(input: {
     const rawTags = Array.isArray(tx.tags) ? tx.tags.filter((t): t is string => typeof t === "string") : [];
     const cleanTags = rawTags.map(normalizeLifestyleTag);
 
-    // Reject transactions tagged with non-travel / reserved tags
-    const hasReservedExclusionTag = cleanTags.some(
-      (t) =>
-        t === "subscription" ||
-        t === "sub" ||
-        t === "tax" ||
-        t === "zus" ||
-        t === "vat-7" ||
-        t === "vat" ||
-        t === "ppe" ||
-        t === "salary" ||
-        t === "transfer" ||
-        t === "cash" ||
-        t === "refund",
-    );
-    if (hasReservedExclusionTag) continue;
+    // Reject transactions tagged with structural / reserved tags
+    if (cleanTags.some((t) => EXCLUDED_LIFESTYLE_DESTINATION_TAGS.has(t))) {
+      continue;
+    }
 
     const hasTravelMarker =
       cleanTags.includes("travel") || cleanTags.includes("end-travel") || cleanTags.includes("trip");
 
     for (const tag of cleanTags) {
-      if (!EXCLUDED_TRAVEL_BOOKEND_TAGS.has(tag) && !EXCLUDED_LIFESTYLE_DESTINATION_TAGS.has(tag) && tag.length > 1) {
+      if (!EXCLUDED_TRAVEL_BOOKEND_TAGS.has(tag) && !excludedDestinationTags.has(tag) && tag.length > 1) {
         if (hasTravelMarker || cleanTags.length >= 1) {
           const list = destinationTxMap.get(tag) ?? [];
           list.push(tx);
@@ -835,6 +872,7 @@ export function detectTravelEpisodes(input: {
     clusterTxs: ExternalProviderTransaction[],
     hasBookendHint: boolean,
     explicitBookendDates: number[],
+    allTagTxs: ExternalProviderTransaction[],
   ): CandidateCluster {
     const startDate = getTransactionDate(clusterTxs[0]);
     const endDate = getTransactionDate(clusterTxs[clusterTxs.length - 1]);
@@ -861,20 +899,33 @@ export function detectTravelEpisodes(input: {
         return bTime >= endDate.getTime() && daysPrior <= 300;
       });
 
-      if (!hasUpcomingBookend) {
-        // Un-bookended heuristic anchor requires:
-        // 1. Spanning multiple calendar days (durationMs >= 86,400,000)
-        // 2. At least 2 transactions
-        // 3. Travel/on-site spending (foreign currency or travel category)
-        const hasTravelSpending = clusterTxs.some((tx) => {
-          const { currency } = getConvertedTransactionAmount(tx, defaultCurrency, currencies, categoryMap);
-          if (currency !== defaultCurrency.toUpperCase()) return true;
-          const c = tx.destinationId ? categoryMap.get(tx.destinationId) : undefined;
-          return c?.name ? TRAVEL_CATEGORY_REGEX.test(c.name) : false;
+      if (!hasUpcomingBookend && durationMs >= 86_400_000 && clusterTxs.length >= 2) {
+        const hasCoreInCluster = clusterTxs.some((tx) => isCoreTravelTransaction(tx, categoryMap));
+        const hasCoreInPreBookingWindow = allTagTxs.some((tx) => {
+          const txMs = getTransactionDate(tx).getTime();
+          const daysPrior = (startDate.getTime() - txMs) / (1000 * 3600 * 24);
+          return daysPrior >= 0 && daysPrior <= 300 && isCoreTravelTransaction(tx, categoryMap);
         });
 
-        if (durationMs >= 86400000 && clusterTxs.length >= 2 && hasTravelSpending) {
+        if (hasCoreInCluster || hasCoreInPreBookingWindow) {
           isAnchor = true;
+        } else {
+          const foreignCategories = new Set<string>();
+          const foreignDays = new Set<string>();
+          for (const tx of clusterTxs) {
+            const { currency } = getConvertedTransactionAmount(tx, defaultCurrency, currencies, categoryMap);
+            if (currency !== normDefault) {
+              foreignCategories.add(getNormalizedCategoryKey(tx, categoryMap));
+              const d = getTransactionDate(tx);
+              if (isValid(d)) {
+                foreignDays.add(format(d, "yyyy-MM-dd"));
+              }
+            }
+          }
+
+          if (foreignCategories.size >= 2 || foreignDays.size >= 3) {
+            isAnchor = true;
+          }
         }
       }
     }
@@ -888,7 +939,9 @@ export function detectTravelEpisodes(input: {
     };
   }
 
-  const episodes: TravelEpisode[] = [];
+  const confirmed: TravelEpisode[] = [];
+  const suggested: TravelEpisode[] = [];
+  let dismissedCount = 0;
 
   for (const [destTag, allTxs] of destinationTxMap.entries()) {
     // Sort chronologically
@@ -901,6 +954,17 @@ export function detectTravelEpisodes(input: {
         return tags.includes("travel") || tags.includes("end-travel");
       })
       .map((tx) => getTransactionDate(tx).getTime());
+
+    // Stage A tag-level anti-subscription & single-category guard for un-bookended tags
+    if (explicitBookendDates.length === 0) {
+      const hasAnyCoreTravel = allTxs.some((tx) => isCoreTravelTransaction(tx, categoryMap));
+      if (!hasAnyCoreTravel) {
+        const distinctCategories = new Set(allTxs.map((tx) => getNormalizedCategoryKey(tx, categoryMap)));
+        if (distinctCategories.size <= 1 || hasFourDistinctMonthsInYear(allTxs)) {
+          continue;
+        }
+      }
+    }
 
     // 1. Group transactions into contiguous candidate clusters
     const clusters: CandidateCluster[] = [];
@@ -923,7 +987,7 @@ export function detectTravelEpisodes(input: {
         // (or 30 days if inside a bookended trip)
         const maxGap = inBookendedTrip ? 30 : 14;
         if (isStart || gapDays > maxGap) {
-          clusters.push(evaluateCluster(currentTxs, inBookendedTrip, explicitBookendDates));
+          clusters.push(evaluateCluster(currentTxs, inBookendedTrip, explicitBookendDates, allTxs));
           currentTxs = [];
           inBookendedTrip = false;
         }
@@ -936,14 +1000,14 @@ export function detectTravelEpisodes(input: {
       currentTxs.push(tx);
 
       if (isEnd) {
-        clusters.push(evaluateCluster(currentTxs, true, explicitBookendDates));
+        clusters.push(evaluateCluster(currentTxs, true, explicitBookendDates, allTxs));
         currentTxs = [];
         inBookendedTrip = false;
       }
     }
 
     if (currentTxs.length > 0) {
-      clusters.push(evaluateCluster(currentTxs, inBookendedTrip, explicitBookendDates));
+      clusters.push(evaluateCluster(currentTxs, inBookendedTrip, explicitBookendDates, allTxs));
     }
 
     // 2. Identify anchors and gather pre-bookings
@@ -1006,19 +1070,66 @@ export function detectTravelEpisodes(input: {
       const validStartDate = isValid(effectiveStartDate) ? effectiveStartDate : new Date(0);
       const validEndDate = isValid(effectiveEndDate) ? effectiveEndDate : validStartDate;
 
+      const startDateStr = format(validStartDate, "yyyy-MM-dd");
+      const endDateStr = format(validEndDate, "yyyy-MM-dd");
+
+      const matchedDecision = matchEpisodeDecision(
+        travelConfig?.episodeDecisions ?? [],
+        destTag,
+        startDateStr,
+        endDateStr,
+        14,
+      );
+
+      if (!anchor.hasBookend && matchedDecision?.status === "dismissed") {
+        dismissedCount++;
+        continue;
+      }
+
+      const tier: "confirmed" | "suggested" =
+        anchor.hasBookend || matchedDecision?.status === "confirmed" ? "confirmed" : "suggested";
+
       let preBookingTotal = 0;
+      const foreignTotals = new Map<string, number>();
+
       for (const tx of preBookings) {
-        preBookingTotal += getConvertedTransactionAmount(tx, defaultCurrency, currencies, categoryMap).convertedAmount;
+        const { nativeAmount, currency, convertedAmount } = getConvertedTransactionAmount(
+          tx,
+          defaultCurrency,
+          currencies,
+          categoryMap,
+        );
+        preBookingTotal += convertedAmount;
+        if (currency !== normDefault && nativeAmount > 0) {
+          foreignTotals.set(currency, (foreignTotals.get(currency) ?? 0) + nativeAmount);
+        }
       }
 
       let onSiteTotal = 0;
       for (const tx of onSite) {
-        onSiteTotal += getConvertedTransactionAmount(tx, defaultCurrency, currencies, categoryMap).convertedAmount;
+        const { nativeAmount, currency, convertedAmount } = getConvertedTransactionAmount(
+          tx,
+          defaultCurrency,
+          currencies,
+          categoryMap,
+        );
+        onSiteTotal += convertedAmount;
+        if (currency !== normDefault && nativeAmount > 0) {
+          foreignTotals.set(currency, (foreignTotals.get(currency) ?? 0) + nativeAmount);
+        }
       }
 
-      const isMultiDay = validEndDate.getTime() - validStartDate.getTime() >= 86400000;
+      const foreignCurrencySubtotals = Array.from(foreignTotals.entries())
+        .map(([currency, amount]) => ({
+          currency,
+          amount: Math.round(amount * 100) / 100,
+        }))
+        .sort((a, b) => b.amount - a.amount);
+
+      const isMultiDay = validEndDate.getTime() - validStartDate.getTime() >= 86_400_000;
+      const dismissedCandidateIds = new Set(matchedDecision?.dismissedCandidateTxIds ?? []);
       const untaggedCandidates =
-        anchor.hasBookend || isMultiDay
+        tier === "confirmed" && (anchor.hasBookend || isMultiDay)
           ? findUntaggedTripCandidates({
               transactions,
               categories: categoryMap,
@@ -1026,34 +1137,61 @@ export function detectTravelEpisodes(input: {
               defaultCurrency,
               startDate: validStartDate,
               endDate: validEndDate,
-            })
+            }).filter((candidate) => !dismissedCandidateIds.has(candidate.transaction.id))
           : [];
 
       const capDestination = destTag.charAt(0).toUpperCase() + destTag.slice(1);
-      const name = `${capDestination} (${format(validStartDate, "MMM yyyy")})`;
+      const defaultName = `${capDestination} (${format(validStartDate, "MMM yyyy")})`;
+      const name = matchedDecision?.displayName?.trim() || defaultName;
       const episodeId = `trip-${destTag}-${format(validStartDate, "yyyy-MM")}-${i + 1}`;
 
-      episodes.push({
+      const episode: TravelEpisode = {
         id: episodeId,
         destinationTag: destTag,
         name,
-        startDate: format(validStartDate, "yyyy-MM-dd"),
-        endDate: format(validEndDate, "yyyy-MM-dd"),
+        startDate: startDateStr,
+        endDate: endDateStr,
         preBookingTotal: Math.round(preBookingTotal * 100) / 100,
         onSiteTotal: Math.round(onSiteTotal * 100) / 100,
         totalCost: Math.round((preBookingTotal + onSiteTotal) * 100) / 100,
         currency: defaultCurrency,
+        foreignCurrencySubtotals,
+        tier,
+        hasExplicitBookend: anchor.hasBookend,
+        ...(matchedDecision ? { decisionId: matchedDecision.id } : {}),
         transactionCount: preBookings.length + onSite.length,
         preBookingTransactions: preBookings,
         onSiteTransactions: onSite,
         untaggedCandidates,
-      });
+      };
+
+      if (tier === "confirmed") {
+        confirmed.push(episode);
+      } else {
+        suggested.push(episode);
+      }
     }
   }
 
-  // Sort episodes chronologically descending
-  episodes.sort((a, b) => b.startDate.localeCompare(a.startDate));
-  return episodes;
+  confirmed.sort((a, b) => b.startDate.localeCompare(a.startDate));
+  suggested.sort((a, b) => b.startDate.localeCompare(a.startDate));
+
+  return { confirmed, suggested, dismissedCount };
+}
+
+/**
+ * Detects travel episodes from transactions using bookends (#travel/#end-travel),
+ * heuristic on-site stay anchor identification, and 300-day pre-booking lookback.
+ */
+export function detectTravelEpisodes(input: {
+  transactions: ExternalProviderTransaction[];
+  categories: ExternalProviderCategory[] | Map<string, ExternalProviderCategory>;
+  currencies: ExternalProviderCurrency[];
+  defaultCurrency: string;
+  travelConfig?: TravelConfig;
+}): TravelEpisode[] {
+  const { confirmed, suggested } = detectTravelEpisodeTiers(input);
+  return [...confirmed, ...suggested].sort((a, b) => b.startDate.localeCompare(a.startDate));
 }
 
 /**
@@ -1131,12 +1269,18 @@ export function findUntaggedTripCandidates(input: {
  */
 export function detectConcertEvents(input: {
   transactions: ExternalProviderTransaction[];
-  episodes: TravelEpisode[];
+  episodes: Array<Pick<TravelEpisode, "id" | "destinationTag" | "startDate" | "endDate" | "onSiteTotal">>;
+  categories?: ExternalProviderCategory[] | Map<string, ExternalProviderCategory>;
   currencies: ExternalProviderCurrency[];
   defaultCurrency: string;
 }): ConcertEvent[] {
   const { transactions, episodes, currencies, defaultCurrency } = input;
+  const categoryMap =
+    input.categories instanceof Map
+      ? input.categories
+      : new Map<string, ExternalProviderCategory>((input.categories ?? []).map((c) => [c.id, c]));
 
+  const tripDestinationTags = new Set(episodes.map((ep) => normalizeLifestyleTag(ep.destinationTag)));
   const concertBuckets = new Map<string, ExternalProviderTransaction[]>();
 
   for (const tx of transactions) {
@@ -1145,8 +1289,15 @@ export function detectConcertEvents(input: {
     const cleanTags = rawTags.map(normalizeLifestyleTag);
 
     if (cleanTags.includes("concert")) {
-      // Find artist / event tag
-      const otherTags = cleanTags.filter((t) => t !== "concert" && t !== "ticket");
+      // Find artist / event tag while excluding concert/travel bookend and destination tags
+      const otherTags = cleanTags.filter(
+        (t) =>
+          t.length > 0 &&
+          t !== "concert" &&
+          !EXCLUDED_TRAVEL_BOOKEND_TAGS.has(t) &&
+          !EXCLUDED_LIFESTYLE_DESTINATION_TAGS.has(t) &&
+          !tripDestinationTags.has(t),
+      );
       const artistTag = otherTags[0] ?? "general-concert";
       const bucket = concertBuckets.get(artistTag) ?? [];
       bucket.push(tx);
@@ -1169,7 +1320,7 @@ export function detectConcertEvents(input: {
     let onSiteTotal = 0;
 
     for (const tx of txs) {
-      const { convertedAmount } = getConvertedTransactionAmount(tx, defaultCurrency, currencies);
+      const { convertedAmount } = getConvertedTransactionAmount(tx, defaultCurrency, currencies, categoryMap);
       const tags = (tx.tags ?? []).map((t) => normalizeLifestyleTag(String(t)));
       if (tags.includes("ticket") || txs.length === 1) {
         ticketCount++;

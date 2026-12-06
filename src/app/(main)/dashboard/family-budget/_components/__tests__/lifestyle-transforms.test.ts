@@ -9,10 +9,12 @@ import {
 import {
   aggregateDonutData,
   buildMonthlyTrendSeries,
+  CORE_TRAVEL_CATEGORY_REGEX,
   computeLearningMetrics,
   computeWellnessMetrics,
   detectConcertEvents,
   detectTravelEpisodes,
+  detectTravelEpisodeTiers,
   EXCLUDED_LIFESTYLE_DESTINATION_TAGS,
   extractCategoryCurrency,
   findUntaggedTripCandidates,
@@ -26,6 +28,7 @@ import {
   isSpouseOrFamilyTag,
   normalizeLifestyleTag,
   normalizeUnifiedCategory,
+  SUPPORTING_TRAVEL_CATEGORY_REGEX,
   stripCurrencySuffix,
 } from "../lifestyle-transforms";
 
@@ -772,9 +775,226 @@ describe("lifestyle-transforms", () => {
       // Must produce zero episodes for recurring subscriptions, taxes, and software tools
       expect(episodes.length).toBe(0);
       expect(EXCLUDED_LIFESTYLE_DESTINATION_TAGS.has("zus")).toBe(true);
-      expect(EXCLUDED_LIFESTYLE_DESTINATION_TAGS.has("youtube")).toBe(true);
-      expect(EXCLUDED_LIFESTYLE_DESTINATION_TAGS.has("evernote")).toBe(true);
+      expect(EXCLUDED_LIFESTYLE_DESTINATION_TAGS.has("subscription")).toBe(true);
       expect(EXCLUDED_LIFESTYLE_DESTINATION_TAGS.has("vat-7")).toBe(true);
+    });
+
+    it("rejects single-category delivery (#wolt), single-category foreign (#myheritage), and >=4-month recurring non-core tags", () => {
+      const extraCategories: ExternalProviderCategory[] = [
+        ...mockCategories,
+        { id: "cat-dining-pln", name: "Dining & Restaurants PLN", categoryType: CategoryType.Expense },
+        { id: "cat-family-usd", name: "Family Research USD", categoryType: CategoryType.Expense },
+        { id: "cat-coffee-pln", name: "Cafe PLN", categoryType: CategoryType.Expense },
+      ];
+
+      const trapTxs: ExternalProviderTransaction[] = [
+        // 1. #wolt across 2 days in Dining only -> must be rejected
+        {
+          id: "tx-wolt-1",
+          destinationId: "cat-dining-pln",
+          destinationAmount: 65,
+          destinationCurrencyId: "PLN",
+          destinationType: CategoryType.Expense,
+          tags: ["wolt"],
+          dateTimestamp: new Date("2024-01-10").getTime(),
+        },
+        {
+          id: "tx-wolt-2",
+          destinationId: "cat-dining-pln",
+          destinationAmount: 78,
+          destinationCurrencyId: "PLN",
+          destinationType: CategoryType.Expense,
+          tags: ["wolt"],
+          dateTimestamp: new Date("2024-01-13").getTime(),
+        },
+        // 2. #myheritage across 2 days in single foreign non-core category -> must be rejected
+        {
+          id: "tx-mh-dna-1",
+          destinationId: "cat-family-usd",
+          destinationAmount: 99,
+          destinationType: CategoryType.Expense,
+          tags: ["myheritage"],
+          dateTimestamp: new Date("2024-06-02").getTime(),
+        },
+        {
+          id: "tx-mh-dna-2",
+          destinationId: "cat-family-usd",
+          destinationAmount: 29,
+          destinationType: CategoryType.Expense,
+          tags: ["myheritage"],
+          dateTimestamp: new Date("2024-06-05").getTime(),
+        },
+        // 3. #clubcard recurring across 4 distinct months without core travel -> must be rejected
+        {
+          id: "tx-club-1",
+          destinationId: "cat-dining-pln",
+          destinationAmount: 80,
+          destinationType: CategoryType.Expense,
+          tags: ["clubcard"],
+          dateTimestamp: new Date("2025-01-10").getTime(),
+        },
+        {
+          id: "tx-club-2",
+          destinationId: "cat-coffee-pln",
+          destinationAmount: 30,
+          destinationType: CategoryType.Expense,
+          tags: ["clubcard"],
+          dateTimestamp: new Date("2025-01-12").getTime(),
+        },
+        {
+          id: "tx-club-3",
+          destinationId: "cat-dining-pln",
+          destinationAmount: 85,
+          destinationType: CategoryType.Expense,
+          tags: ["clubcard"],
+          dateTimestamp: new Date("2025-03-14").getTime(),
+        },
+        {
+          id: "tx-club-4",
+          destinationId: "cat-coffee-pln",
+          destinationAmount: 35,
+          destinationType: CategoryType.Expense,
+          tags: ["clubcard"],
+          dateTimestamp: new Date("2025-05-08").getTime(),
+        },
+        {
+          id: "tx-club-5",
+          destinationId: "cat-dining-pln",
+          destinationAmount: 90,
+          destinationType: CategoryType.Expense,
+          tags: ["clubcard"],
+          dateTimestamp: new Date("2025-07-19").getTime(),
+        },
+      ];
+
+      expect(CORE_TRAVEL_CATEGORY_REGEX.test("Hotels EUR")).toBe(true);
+      expect(CORE_TRAVEL_CATEGORY_REGEX.test("Dining & Restaurants PLN")).toBe(false);
+      expect(SUPPORTING_TRAVEL_CATEGORY_REGEX.test("Dining & Restaurants PLN")).toBe(true);
+
+      const tiers = detectTravelEpisodeTiers({
+        transactions: trapTxs,
+        categories: extraCategories,
+        currencies: mockCurrencies,
+        defaultCurrency: "PLN",
+      });
+
+      expect(tiers.confirmed).toEqual([]);
+      expect(tiers.suggested).toEqual([]);
+    });
+
+    it("tiers un-bookended heuristics into suggested, honors confirmed/dismissed DB windows, dismissed candidates, dynamic exclusions, and foreign rollups", () => {
+      const unbookendedMaldives: ExternalProviderTransaction[] = [
+        {
+          id: "tx-mv-hotel-1",
+          destinationId: "cat-hotel",
+          destinationAmount: 800,
+          destinationCurrencyId: "EUR",
+          destinationType: CategoryType.Expense,
+          tags: ["maldives"],
+          dateTimestamp: new Date("2025-09-25").getTime(),
+        },
+        {
+          id: "tx-mv-train-1",
+          destinationId: "cat-transport",
+          destinationAmount: 200,
+          destinationCurrencyId: "PLN",
+          destinationType: CategoryType.Expense,
+          tags: ["maldives"],
+          dateTimestamp: new Date("2025-09-28").getTime(),
+        },
+        // Untagged candidate inside Sep 25-28 window
+        {
+          id: "tx-mv-untagged-coffee",
+          destinationId: "cat-transport",
+          destinationAmount: 50,
+          destinationCurrencyId: "PLN",
+          destinationType: CategoryType.Expense,
+          tags: [],
+          dateTimestamp: new Date("2025-09-26").getTime(),
+        },
+        // Second cluster 4 months later with the same tag
+        {
+          id: "tx-mv-2026-1",
+          destinationId: "cat-hotel",
+          destinationAmount: 400,
+          destinationCurrencyId: "EUR",
+          destinationType: CategoryType.Expense,
+          tags: ["maldives"],
+          dateTimestamp: new Date("2026-02-10").getTime(),
+        },
+        {
+          id: "tx-mv-2026-2",
+          destinationId: "cat-hotel",
+          destinationAmount: 300,
+          destinationCurrencyId: "EUR",
+          destinationType: CategoryType.Expense,
+          tags: ["maldives"],
+          dateTimestamp: new Date("2026-02-14").getTime(),
+        },
+      ];
+
+      // 1. Without DB decisions: both appear in `suggested` with empty untaggedCandidates
+      const initial = detectTravelEpisodeTiers({
+        transactions: unbookendedMaldives,
+        categories: mockCategories,
+        currencies: mockCurrencies,
+        defaultCurrency: "PLN",
+      });
+      expect(initial.confirmed).toHaveLength(0);
+      expect(initial.suggested).toHaveLength(2);
+      expect(initial.suggested[1].untaggedCandidates).toEqual([]);
+      expect(initial.suggested[1].foreignCurrencySubtotals).toEqual([{ currency: "EUR", amount: 800 }]);
+
+      // 2. With confirmed DB decision (shifted 5 days within ±14d tolerance) + dismissed candidate + dismissed 2026 window
+      const withConfig = detectTravelEpisodeTiers({
+        transactions: unbookendedMaldives,
+        categories: mockCategories,
+        currencies: mockCurrencies,
+        defaultCurrency: "PLN",
+        travelConfig: {
+          tagExclusions: [],
+          episodeDecisions: [
+            {
+              id: "dec-mv-2025",
+              destinationTag: "maldives",
+              status: "confirmed",
+              startDate: "2025-09-20",
+              endDate: "2025-09-26",
+              displayName: "Maldives Escape",
+              dismissedCandidateTxIds: ["tx-mv-untagged-coffee"],
+            },
+            {
+              id: "dec-mv-2026",
+              destinationTag: "maldives",
+              status: "dismissed",
+              startDate: "2026-02-10",
+              endDate: "2026-02-14",
+              dismissedCandidateTxIds: [],
+            },
+          ],
+        },
+      });
+
+      expect(withConfig.confirmed).toHaveLength(1);
+      expect(withConfig.confirmed[0].name).toBe("Maldives Escape");
+      expect(withConfig.confirmed[0].decisionId).toBe("dec-mv-2025");
+      expect(withConfig.confirmed[0].untaggedCandidates).toEqual([]);
+      expect(withConfig.suggested).toHaveLength(0);
+      expect(withConfig.dismissedCount).toBe(1);
+
+      // 3. Dynamic tag exclusion suppresses #maldives completely without code changes
+      const withExclusion = detectTravelEpisodeTiers({
+        transactions: unbookendedMaldives,
+        categories: mockCategories,
+        currencies: mockCurrencies,
+        defaultCurrency: "PLN",
+        travelConfig: {
+          tagExclusions: [{ tag: "maldives", category: "manual", isBuiltIn: false }],
+          episodeDecisions: [],
+        },
+      });
+      expect(withExclusion.confirmed).toEqual([]);
+      expect(withExclusion.suggested).toEqual([]);
     });
 
     it("hierarchically resolves category currency and converts accurately using exchange rates", () => {
@@ -860,6 +1080,7 @@ describe("lifestyle-transforms", () => {
       const concerts = detectConcertEvents({
         transactions: concertTxs,
         episodes,
+        categories: mockCategories,
         currencies: mockCurrencies,
         defaultCurrency: "PLN",
       });
@@ -872,6 +1093,33 @@ describe("lifestyle-transforms", () => {
       expect(c.type).toBe("concert-in-travel");
       expect(c.overlappingTripId).toBe("trip-austria-2025-07-1");
       expect(c.allocatedTripOverhead).toBe(500); // 25% of 2000 on-site
+    });
+
+    it("resolves category currency for concert FX and excludes travel/destination tags when picking artistTag", () => {
+      const concertForeignTxs: ExternalProviderTransaction[] = [
+        {
+          id: "tx-concert-fx-1",
+          destinationId: "cat-hotel", // Hotels EUR (resolved from categoryMap, no explicit destinationCurrencyId)
+          destinationAmount: 100, // 100 EUR / 0.92 * 4 PLN = ~434.78 PLN
+          destinationType: CategoryType.Expense,
+          tags: ["concert", "travel", "austria", "mozart", "ticket"],
+          dateTimestamp: new Date("2025-07-05").getTime(),
+        },
+      ];
+
+      const concerts = detectConcertEvents({
+        transactions: concertForeignTxs,
+        episodes,
+        categories: mockCategories,
+        currencies: mockCurrencies,
+        defaultCurrency: "PLN",
+      });
+
+      expect(concerts).toHaveLength(1);
+      expect(concerts[0].artistTag).toBe("mozart");
+      expect(concerts[0].displayName).toBe("Mozart Concert");
+      expect(concerts[0].ticketTotal).toBeCloseTo((100 / 0.92) * 4, 2);
+      expect(concerts[0].type).toBe("concert-in-travel");
     });
   });
 
