@@ -768,12 +768,18 @@ const FIXED_EXPENSE_CATEGORY_REGEX =
 
 const YEAR_MS = 365 * 86_400_000;
 
-function isCoreTravelTransaction(tx: ExternalProviderTransaction, categoryMap: Map<string, ExternalProviderCategory>): boolean {
+function isCoreTravelTransaction(
+  tx: ExternalProviderTransaction,
+  categoryMap: Map<string, ExternalProviderCategory>,
+): boolean {
   const cat = tx.destinationId ? categoryMap.get(tx.destinationId) : undefined;
   return cat?.name ? CORE_TRAVEL_CATEGORY_REGEX.test(cat.name) : false;
 }
 
-function getNormalizedCategoryKey(tx: ExternalProviderTransaction, categoryMap: Map<string, ExternalProviderCategory>): string {
+function getNormalizedCategoryKey(
+  tx: ExternalProviderTransaction,
+  categoryMap: Map<string, ExternalProviderCategory>,
+): string {
   const cat = tx.destinationId ? categoryMap.get(tx.destinationId) : undefined;
   if (cat?.name) {
     return normalizeUnifiedCategory(cat.name);
