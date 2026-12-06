@@ -245,6 +245,92 @@ describe("SupabaseRestExternalProviderStore", () => {
     expect(parsed[0].id).toBe("cat-1");
     expect(parsed[0].name).toBe("Groceries");
   });
+
+  it("completes upserts when PostgREST returns 201 Created with an empty body", async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 201 }));
+
+    await expect(
+      store.upsertCategories([{ id: "cat-1", name: "Groceries", categoryType: 3, order: 1 }]),
+    ).resolves.toBeUndefined();
+    await expect(store.upsertTransactions([{ id: "tx-1", dateTimestamp: 1000 }])).resolves.toBeUndefined();
+    await expect(
+      store.upsertStatPoints([{ monthKey: "2026-11-01", point: { id: "sp-1", date: "2026-11-01", categories: [] } }]),
+    ).resolves.toBeUndefined();
+  });
+
+  it("completes upserts when PostgREST returns 204 No Content with an empty body", async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async () => new Response(null, { status: 204 }));
+
+    await expect(
+      store.upsertCategories([{ id: "cat-1", name: "Groceries", categoryType: 3, order: 1 }]),
+    ).resolves.toBeUndefined();
+    await expect(store.upsertTransactions([{ id: "tx-1", dateTimestamp: 1000 }])).resolves.toBeUndefined();
+    await expect(
+      store.upsertStatPoints([{ monthKey: "2026-11-01", point: { id: "sp-1", date: "2026-11-01", categories: [] } }]),
+    ).resolves.toBeUndefined();
+  });
+
+  it("tolerates whitespace-only 2xx response bodies", async () => {
+    globalThis.fetch = vi.fn().mockImplementation(async () => new Response("   \n", { status: 200 }));
+
+    await expect(
+      store.upsertCategories([{ id: "cat-1", name: "Groceries", categoryType: 3 }]),
+    ).resolves.toBeUndefined();
+  });
+
+  it("pages through PostgREST in 1,000-row batches when no limit is requested", async () => {
+    const totalRows = 2350;
+    const fetchMock = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      const url = new URL(input.toString());
+      const limit = Number(url.searchParams.get("limit"));
+      const offset = Number(url.searchParams.get("offset"));
+      const count = Math.max(0, Math.min(limit, totalRows - offset));
+      const rows = Array.from({ length: count }, (_, index) => ({
+        raw_json: { id: `tx-${offset + index}`, dateTimestamp: offset + index },
+      }));
+      return new Response(JSON.stringify(rows), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    globalThis.fetch = fetchMock;
+
+    const transactions = await store.getTransactions();
+
+    expect(transactions).toHaveLength(totalRows);
+    expect(transactions[0].id).toBe("tx-0");
+    expect(transactions[totalRows - 1].id).toBe(`tx-${totalRows - 1}`);
+    expect(fetchMock).toHaveBeenCalledTimes(3);
+
+    const requestedPages = fetchMock.mock.calls.map(([input]) => {
+      const url = new URL(input.toString());
+      return { limit: Number(url.searchParams.get("limit")), offset: Number(url.searchParams.get("offset")) };
+    });
+    expect(requestedPages).toEqual([
+      { limit: 1000, offset: 0 },
+      { limit: 1000, offset: 1000 },
+      { limit: 1000, offset: 2000 },
+    ]);
+  });
+
+  it("keeps small explicit transaction limits to a single request", async () => {
+    const fetchMock = vi.fn().mockImplementation(
+      async () =>
+        new Response(JSON.stringify([{ raw_json: { id: "tx-1" } }]), {
+          status: 200,
+          headers: { "Content-Type": "application/json" },
+        }),
+    );
+    globalThis.fetch = fetchMock;
+
+    const transactions = await store.getTransactions({ limit: 50 });
+
+    expect(transactions).toHaveLength(1);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const requested = new URL(fetchMock.mock.calls[0][0].toString());
+    expect(requested.searchParams.get("limit")).toBe("50");
+    expect(requested.searchParams.get("offset")).toBe("0");
+  });
 });
 
 describe("getExternalProviderStore factory", () => {

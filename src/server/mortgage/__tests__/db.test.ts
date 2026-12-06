@@ -270,7 +270,7 @@ describe("SupabaseRestMortgageStore", () => {
     (fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce({
       ok: true,
       status: 200,
-      json: async () => mockRows,
+      text: async () => JSON.stringify(mockRows),
     });
 
     const list = await store.list();

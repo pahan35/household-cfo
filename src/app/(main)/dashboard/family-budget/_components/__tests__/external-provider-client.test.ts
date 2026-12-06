@@ -628,4 +628,87 @@ describe("IndexedDB hydration & Unified Local Ledger (external-provider-client)"
     expect(syncRes2.syncVersion).toBe(4);
     expect(await loadSnapshotFromIDB()).toEqual(updatedSnapshot);
   });
+
+  it("cold browser passive sync bootstraps through GET /api/external-provider/sync?sinceVersion=0", async () => {
+    const coldSnapshot: ExternalProviderSnapshot = {
+      ...mockSnapshot,
+      syncConfig: { ...mockSnapshot.syncConfig, sync_version: 5 },
+    };
+
+    const fetchSpy = vi.fn().mockResolvedValueOnce(
+      new Response(JSON.stringify({ upToDate: false, syncVersion: 5, snapshot: coldSnapshot }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    globalThis.fetch = fetchSpy;
+
+    const result = await syncClientWithServer({ force: false });
+
+    expect(result).toEqual({ upToDate: false, syncVersion: 5 });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit | undefined];
+    expect(url).toBe("/api/external-provider/sync?sinceVersion=0");
+    expect(init?.method ?? "GET").toBe("GET");
+    expect(await loadSnapshotFromIDB()).toEqual(coldSnapshot);
+  });
+
+  it("concurrent non-forced getters share one bootstrap hydration without proxy requests", async () => {
+    const coldSnapshot: ExternalProviderSnapshot = {
+      ...mockSnapshot,
+      syncConfig: { ...mockSnapshot.syncConfig, sync_version: 6 },
+    };
+
+    const fetchSpy = vi.fn().mockImplementation(async (input: RequestInfo | URL) => {
+      const url = typeof input === "string" ? input : input.toString();
+      if (!url.startsWith("/api/external-provider/sync?")) {
+        throw new Error(`Unexpected proxy request during bootstrap: ${url}`);
+      }
+      return new Response(JSON.stringify({ upToDate: false, syncVersion: 6, snapshot: coldSnapshot }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+    globalThis.fetch = fetchSpy;
+
+    const [settings, categories, currencies, page, budget] = await Promise.all([
+      getSettings(),
+      getCategories(),
+      getCurrencies(),
+      getTransactionPage({ take: 2 }),
+      getBudgetSelection({ from: "2026-11-01" }),
+    ]);
+
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    expect((fetchSpy.mock.calls[0] as [string])[0]).toBe("/api/external-provider/sync?sinceVersion=0");
+    expect(settings.defaultCurrency).toBe("c-pln");
+    expect(categories.map((c) => c.id)).toEqual(["cat-groceries", "acc-bank"]);
+    expect(currencies).toHaveLength(1);
+    expect(page.transactions).toHaveLength(2);
+    expect(budget.selection?.points).toHaveLength(2);
+  });
+
+  it("forced sync still triggers POST /api/external-provider/sync", async () => {
+    const forcedSnapshot: ExternalProviderSnapshot = {
+      ...mockSnapshot,
+      syncConfig: { ...mockSnapshot.syncConfig, sync_version: 7 },
+    };
+
+    const fetchSpy = vi.fn().mockResolvedValueOnce(
+      new Response(JSON.stringify({ success: true, syncVersion: 7, snapshot: forcedSnapshot }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      }),
+    );
+    globalThis.fetch = fetchSpy;
+
+    const result = await syncClientWithServer({ tier: "cold", force: true });
+
+    expect(result).toEqual({ upToDate: false, syncVersion: 7 });
+    expect(fetchSpy).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchSpy.mock.calls[0] as [string, RequestInit];
+    expect(url).toBe("/api/external-provider/sync");
+    expect(init.method).toBe("POST");
+    expect(JSON.parse(init.body as string)).toEqual({ tier: "cold", force: true });
+  });
 });

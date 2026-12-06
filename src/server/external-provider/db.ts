@@ -86,6 +86,9 @@ export const DEFAULT_SYNC_CONFIG: ExternalProviderSyncConfig = {
   updated_at: new Date(0).toISOString(),
 };
 
+/** Supabase PostgREST caps a single response at its `db-max-rows` setting (1,000 by default). */
+export const POSTGREST_PAGE_SIZE = 1000;
+
 interface LocalStoreState {
   config: ExternalProviderSyncConfig;
   categories: Map<string, ExternalProviderCategory>;
@@ -315,10 +318,11 @@ export class SupabaseRestExternalProviderStore implements ExternalProviderStore 
       throw new Error(`Supabase REST error (${res.status} ${res.statusText}): ${text}`);
     }
 
-    if (res.status === 204) {
+    const text = await res.text();
+    if (!text || text.trim().length === 0) {
       return null as T;
     }
-    return (await res.json()) as T;
+    return JSON.parse(text) as T;
   }
 
   async getSyncConfig(): Promise<ExternalProviderSyncConfig> {
@@ -420,28 +424,56 @@ export class SupabaseRestExternalProviderStore implements ExternalProviderStore 
   }
 
   async getTransactions(query?: TransactionQueryParams): Promise<ExternalProviderTransaction[]> {
-    const params = new URLSearchParams();
-    params.set("select", "raw_json");
-    params.set("order", "date_timestamp.desc,updated_ticks.desc");
+    const buildPath = (limit: number, offset: number): string => {
+      const params = new URLSearchParams();
+      params.set("select", "raw_json");
+      params.set("order", "date_timestamp.desc,updated_ticks.desc");
 
-    if (query?.sinceTicks !== undefined) {
-      params.append("updated_ticks", `gt.${query.sinceTicks}`);
-    }
-    if (query?.fromDate !== undefined) {
-      params.append("date_timestamp", `gte.${query.fromDate}`);
-    }
-    if (query?.toDate !== undefined) {
-      params.append("date_timestamp", `lte.${query.toDate}`);
-    }
-    if (query?.limit !== undefined) {
-      params.set("limit", String(query.limit));
-    }
-    if (query?.offset !== undefined) {
-      params.set("offset", String(query.offset));
+      if (query?.sinceTicks !== undefined) {
+        params.append("updated_ticks", `gt.${query.sinceTicks}`);
+      }
+      if (query?.fromDate !== undefined) {
+        params.append("date_timestamp", `gte.${query.fromDate}`);
+      }
+      if (query?.toDate !== undefined) {
+        params.append("date_timestamp", `lte.${query.toDate}`);
+      }
+      params.set("limit", String(limit));
+      params.set("offset", String(offset));
+
+      return `/ext_transactions?${params}`;
+    };
+
+    const requestedLimit = query?.limit;
+    const initialOffset = query?.offset ?? 0;
+
+    // Small explicit pages (e.g. executeSync's 50-row reads) stay a single request.
+    if (requestedLimit !== undefined && requestedLimit <= POSTGREST_PAGE_SIZE) {
+      const records = await this.request<Array<{ raw_json: ExternalProviderTransaction }>>(
+        buildPath(requestedLimit, initialOffset),
+      );
+      return (records || []).map((r) => r.raw_json);
     }
 
-    const records = await this.request<Array<{ raw_json: ExternalProviderTransaction }>>(`/ext_transactions?${params}`);
-    return (records || []).map((r) => r.raw_json);
+    // Full-ledger reads (getFullSnapshot) page through PostgREST so the default
+    // db-max-rows cap of 1,000 never silently truncates multi-year ledgers.
+    const maxRows = requestedLimit ?? Number.POSITIVE_INFINITY;
+    const results: ExternalProviderTransaction[] = [];
+    let offset = initialOffset;
+
+    while (results.length < maxRows) {
+      const pageSize = Math.min(POSTGREST_PAGE_SIZE, maxRows - results.length);
+      const records = await this.request<Array<{ raw_json: ExternalProviderTransaction }>>(buildPath(pageSize, offset));
+      const page = records || [];
+      results.push(...page.map((r) => r.raw_json));
+
+      if (page.length < pageSize) {
+        break;
+      }
+      offset += pageSize;
+    }
+
+    return results;
   }
 
   async upsertTransactions(transactions: ExternalProviderTransaction[]): Promise<void> {

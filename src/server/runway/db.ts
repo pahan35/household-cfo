@@ -491,10 +491,11 @@ export class SupabaseRestRunwayStore implements RunwayStore {
       throw new Error(`Supabase REST error (${res.status} ${res.statusText}): ${text}`);
     }
 
-    if (res.status === 204) {
+    const text = await res.text();
+    if (!text || text.trim().length === 0) {
       return null as T;
     }
-    return (await res.json()) as T;
+    return JSON.parse(text) as T;
   }
 
   async list(): Promise<RunwayScenario[]> {

@@ -24,6 +24,8 @@ import {
 export const CLIENT_CACHE_TTL_MS = 5 * 60 * 60 * 1000; // 5 hours
 
 let localSnapshot: ExternalProviderSnapshot | null = null;
+let clientBootstrapPromise: Promise<ExternalProviderSnapshot | null> | null = null;
+let isClientBootstrapping = false;
 
 export function getClientSnapshot(): ExternalProviderSnapshot | null {
   return localSnapshot;
@@ -31,6 +33,11 @@ export function getClientSnapshot(): ExternalProviderSnapshot | null {
 
 export function setClientSnapshot(snapshot: ExternalProviderSnapshot | null): void {
   localSnapshot = snapshot;
+  // An external snapshot update invalidates a settled bootstrap result. An
+  // in-flight bootstrap keeps running as the shared single-flight promise.
+  if (!isClientBootstrapping) {
+    clientBootstrapPromise = null;
+  }
   if (snapshot) {
     void saveSnapshotToIDB(snapshot);
   }
@@ -44,8 +51,44 @@ export async function hydrateClientFromIDB(): Promise<ExternalProviderSnapshot |
   return snapshot;
 }
 
+/**
+ * Single-flight bootstrap barrier for client reads.
+ *
+ * Hydrates the module snapshot from IndexedDB and, on a cold browser (no
+ * versioned snapshot), hydrates it once from the server through the passive
+ * `GET /api/external-provider/sync` path. Server failures are swallowed so callers can
+ * still fall through to the existing proxy endpoints when offline.
+ */
+export function ensureClientBootstrapped(): Promise<ExternalProviderSnapshot | null> {
+  if (clientBootstrapPromise !== null) {
+    return clientBootstrapPromise;
+  }
+
+  isClientBootstrapping = true;
+  clientBootstrapPromise = (async () => {
+    try {
+      const hydrated = await hydrateClientFromIDB();
+      if (localSnapshot && (localSnapshot.syncConfig.sync_version ?? 0) > 0) {
+        return localSnapshot;
+      }
+      try {
+        await syncClientWithServer({ force: false });
+      } catch {
+        // Offline or server unavailable: keep whatever snapshot is cached locally.
+      }
+      return localSnapshot ?? hydrated;
+    } finally {
+      isClientBootstrapping = false;
+    }
+  })();
+
+  return clientBootstrapPromise;
+}
+
 export function resetClientState(): void {
   localSnapshot = null;
+  clientBootstrapPromise = null;
+  isClientBootstrapping = false;
   invalidateExternalProviderClientCache();
 }
 
@@ -212,8 +255,11 @@ export async function getSettings(options?: {
   signal?: AbortSignal;
   forceRefresh?: boolean;
 }): Promise<ExternalProviderSettings> {
-  if (localSnapshot?.settings && Object.keys(localSnapshot.settings).length > 0 && !options?.forceRefresh) {
-    return localSnapshot.settings;
+  if (!options?.forceRefresh) {
+    await ensureClientBootstrapped();
+    if (localSnapshot?.settings && Object.keys(localSnapshot.settings).length > 0) {
+      return localSnapshot.settings;
+    }
   }
 
   return cachedClientFetch(
@@ -247,8 +293,11 @@ export async function getCategories(options?: {
   signal?: AbortSignal;
   forceRefresh?: boolean;
 }): Promise<ExternalProviderCategory[]> {
-  if (localSnapshot?.categories && localSnapshot.categories.length > 0 && !options?.forceRefresh) {
-    return localSnapshot.categories;
+  if (!options?.forceRefresh) {
+    await ensureClientBootstrapped();
+    if (localSnapshot?.categories && localSnapshot.categories.length > 0) {
+      return localSnapshot.categories;
+    }
   }
 
   return cachedClientFetch(
@@ -292,8 +341,11 @@ export async function getCurrencies(options?: {
   signal?: AbortSignal;
   forceRefresh?: boolean;
 }): Promise<ExternalProviderCurrency[]> {
-  if (localSnapshot?.currencies && localSnapshot.currencies.length > 0 && !options?.forceRefresh) {
-    return localSnapshot.currencies;
+  if (!options?.forceRefresh) {
+    await ensureClientBootstrapped();
+    if (localSnapshot?.currencies && localSnapshot.currencies.length > 0) {
+      return localSnapshot.currencies;
+    }
   }
 
   return cachedClientFetch(
@@ -614,8 +666,11 @@ export async function getTransactionPage(options?: {
   signal?: AbortSignal;
   forceRefresh?: boolean;
 }): Promise<TransactionPageResponse> {
-  if (localSnapshot && localSnapshot.transactions.length > 0 && !options?.forceRefresh) {
-    return filterTransactionsLocally(localSnapshot.transactions, options);
+  if (!options?.forceRefresh) {
+    await ensureClientBootstrapped();
+    if (localSnapshot && localSnapshot.transactions.length > 0) {
+      return filterTransactionsLocally(localSnapshot.transactions, options);
+    }
   }
 
   const skip = options?.skip ?? 0;
@@ -670,20 +725,23 @@ export async function getBudgetSelection(options: {
   signal?: AbortSignal;
   forceRefresh?: boolean;
 }): Promise<StatPingData> {
-  if (localSnapshot?.statPoints && localSnapshot.statPoints.length > 0 && !options.forceRefresh) {
-    return {
-      selection: {
-        periodType: 0,
-        statisticType: 0,
-        period: {
-          from: options.from,
-          to: null,
-          before: 40,
-          after: null,
+  if (!options.forceRefresh) {
+    await ensureClientBootstrapped();
+    if (localSnapshot?.statPoints && localSnapshot.statPoints.length > 0) {
+      return {
+        selection: {
+          periodType: 0,
+          statisticType: 0,
+          period: {
+            from: options.from,
+            to: null,
+            before: 40,
+            after: null,
+          },
+          points: localSnapshot.statPoints,
         },
-        points: localSnapshot.statPoints,
-      },
-    };
+      };
+    }
   }
 
   const cacheKey = `stat:${options.from}`;
@@ -735,28 +793,37 @@ export async function syncClientWithServer(options?: {
 }): Promise<{ upToDate: boolean; syncVersion: number }> {
   const currentVersion = localSnapshot?.syncConfig.sync_version ?? 0;
 
-  if (!options?.force && currentVersion > 0) {
+  // Passive synchronization always reads the persisted server snapshot via GET,
+  // including for cold browsers (version 0). Only an explicit forced sync may
+  // trigger an upstream ExternalProvider POST.
+  if (!options?.force) {
     const res = await fetch(`/api/external-provider/sync?sinceVersion=${currentVersion}`, {
       headers: { Accept: "application/json" },
     });
-    if (res.ok) {
-      const data = (await res.json()) as {
-        upToDate: boolean;
-        syncVersion: number;
-        syncConfig?: ExternalProviderSyncConfig;
-        snapshot?: ExternalProviderSnapshot;
-      };
-      if (data.upToDate && localSnapshot && data.syncConfig) {
+    if (!res.ok) {
+      return { upToDate: false, syncVersion: currentVersion };
+    }
+
+    const data = (await res.json()) as {
+      upToDate: boolean;
+      syncVersion: number;
+      syncConfig?: ExternalProviderSyncConfig;
+      snapshot?: ExternalProviderSnapshot;
+    };
+
+    if (data.upToDate) {
+      if (localSnapshot && data.syncConfig) {
         localSnapshot.syncConfig = data.syncConfig;
         await saveSnapshotToIDB(localSnapshot);
-        return { upToDate: true, syncVersion: data.syncVersion };
       }
-      if (data.snapshot) {
-        setClientSnapshot(data.snapshot);
-        await saveSnapshotToIDB(data.snapshot);
-        return { upToDate: false, syncVersion: data.syncVersion };
-      }
+      return { upToDate: true, syncVersion: data.syncVersion };
     }
+
+    if (data.snapshot) {
+      setClientSnapshot(data.snapshot);
+      await saveSnapshotToIDB(data.snapshot);
+    }
+    return { upToDate: false, syncVersion: data.syncVersion };
   }
 
   const res = await fetch("/api/external-provider/sync", {

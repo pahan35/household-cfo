@@ -79,6 +79,50 @@ describe("/api/external-provider/sync routes", () => {
       expect(data.snapshot).toBeUndefined();
     });
 
+    it("runs cold bootstrap and never reports upToDate for sinceVersion=0 on an uninitialized database", async () => {
+      const syncSpy = vi.spyOn(syncModule, "runExternalProviderSync").mockResolvedValue({
+        success: true,
+        tier: "cold",
+        escalated: false,
+        changed: false,
+        syncVersion: 0,
+        recordsSynced: { categories: 0, transactions: 0, currencies: 0, statPoints: 0 },
+      });
+
+      const req = new NextRequest("http://localhost:3000/api/external-provider/sync?sinceVersion=0");
+      const res = await GET(req);
+
+      expect(res.status).toBe(200);
+      expect(syncSpy).toHaveBeenCalledWith({ tier: "cold" });
+      const data = await res.json();
+      expect(data.upToDate).toBe(false);
+      expect(data.syncVersion).toBe(0);
+      expect(data.snapshot).toBeDefined();
+    });
+
+    it("runs cold bootstrap when last_full_reconcile_at is null even with a non-zero version", async () => {
+      await store.updateSyncConfig({ sync_version: 4, last_full_reconcile_at: null });
+      const syncSpy = vi.spyOn(syncModule, "runExternalProviderSync").mockImplementation(async () => {
+        await store.updateSyncConfig({ last_full_reconcile_at: new Date().toISOString() });
+        return {
+          success: true,
+          tier: "cold",
+          escalated: false,
+          changed: false,
+          syncVersion: 4,
+          recordsSynced: { categories: 0, transactions: 0, currencies: 0, statPoints: 0 },
+        };
+      });
+
+      const req = new NextRequest("http://localhost:3000/api/external-provider/sync?sinceVersion=4");
+      const res = await GET(req);
+
+      expect(syncSpy).toHaveBeenCalledWith({ tier: "cold" });
+      const data = await res.json();
+      expect(data.upToDate).toBe(true);
+      expect(data.syncVersion).toBe(4);
+    });
+
     it("returns full snapshot when sinceVersion is outdated", async () => {
       await store.updateSyncConfig({
         sync_version: 8,

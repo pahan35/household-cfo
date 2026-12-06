@@ -27,7 +27,12 @@ import {
   PopoverTrigger,
 } from "@/components/ui/popover";
 
-import { getClientSnapshot, hydrateClientFromIDB, syncClientWithServer } from "./external-provider-client";
+import {
+  ensureClientBootstrapped,
+  getClientSnapshot,
+  hydrateClientFromIDB,
+  syncClientWithServer,
+} from "./external-provider-client";
 import type { ExternalProviderSnapshot, ExternalProviderSyncConfig } from "./external-provider-idb";
 import { revalidateExternalProviderQueries } from "./external-provider-query-cache";
 
@@ -147,23 +152,35 @@ export function ExternalProviderSyncProvider({ children }: { children: ReactNode
     let cancelled = false;
 
     async function bootstrap() {
-      const local = await hydrateClientFromIDB();
-      if (!cancelled && local) {
+      // Warm IndexedDB snapshots skip the server round-trip inside the shared
+      // bootstrap barrier, so they are revalidated explicitly below.
+      const warmLocal = await hydrateClientFromIDB();
+      const hasWarmSnapshot = (warmLocal?.syncConfig.sync_version ?? 0) > 0;
+
+      const local = await ensureClientBootstrapped();
+      if (cancelled) return;
+
+      if (local) {
         setSnapshot(local);
         applyConfig(local.syncConfig);
       }
+      void revalidateExternalProviderQueries();
 
-      // Revalidate in background with server
+      if (!hasWarmSnapshot) {
+        // A cold browser was already hydrated (and persisted) by the barrier.
+        return;
+      }
+
+      // Revalidate a warm snapshot against the server version in the background.
       try {
         await syncClientWithServer({ force: false });
-        if (!cancelled) {
-          const fresh = getClientSnapshot();
-          if (fresh) {
-            setSnapshot(fresh);
-            applyConfig(fresh.syncConfig);
-          }
-          void revalidateExternalProviderQueries();
+        if (cancelled) return;
+        const fresh = getClientSnapshot();
+        if (fresh) {
+          setSnapshot(fresh);
+          applyConfig(fresh.syncConfig);
         }
+        void revalidateExternalProviderQueries();
       } catch {
         // Fallback gracefully to offline/local snapshot
       }
@@ -263,7 +280,7 @@ export function ExternalProviderSyncToolbar() {
   const statusBadge = useMemo(() => {
     if (isSyncing || syncStatus === "syncing") {
       return (
-        <Badge variant="outline" className="gap-1.5 border-primary/30 bg-primary/10 text-primary">
+        <Badge variant="outline" className="border-primary/30 bg-primary/10 text-primary gap-1.5">
           <Loader2 className="size-3 animate-spin" />
           <span>Syncing with ExternalProvider…</span>
         </Badge>
@@ -284,8 +301,8 @@ export function ExternalProviderSyncToolbar() {
 
     if (syncStatus === "error" || lastError) {
       return (
-        <Badge variant="outline" className="gap-1.5 border-destructive/30 bg-destructive/10 text-destructive">
-          <span className="size-1.5 rounded-full bg-destructive" />
+        <Badge variant="outline" className="border-destructive/30 bg-destructive/10 text-destructive gap-1.5">
+          <span className="bg-destructive size-1.5 rounded-full" />
           <span>Stale · showing cached data</span>
         </Badge>
       );
@@ -303,10 +320,10 @@ export function ExternalProviderSyncToolbar() {
   }, [isSyncing, syncStatus, lastError, formattedRelativeTime]);
 
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-border/60 bg-card/60 px-3.5 py-2 text-xs shadow-xs">
+    <div className="border-border/60 bg-card/60 flex flex-wrap items-center justify-between gap-2 rounded-lg border px-3.5 py-2 text-xs shadow-xs">
       <div className="flex items-center gap-2">
-        <Database className="size-4 text-muted-foreground" />
-        <span className="font-medium text-foreground">ExternalProvider Sync Engine</span>
+        <Database className="text-muted-foreground size-4" />
+        <span className="text-foreground font-medium">ExternalProvider Sync Engine</span>
         {statusBadge}
       </div>
 
@@ -325,14 +342,14 @@ export function ExternalProviderSyncToolbar() {
         <Popover>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="sm" className="h-7 w-7 p-0" title="Sync settings and tier actions">
-              <Settings2 className="size-3.5 text-muted-foreground" />
+              <Settings2 className="text-muted-foreground size-3.5" />
               <span className="sr-only">Sync Settings</span>
             </Button>
           </PopoverTrigger>
           <PopoverContent align="end" className="w-80 gap-3 p-4">
             <PopoverHeader className="gap-1 pb-1">
               <PopoverTitle className="text-sm font-semibold">Synchronization Controls</PopoverTitle>
-              <PopoverDescription className="text-xs text-muted-foreground">
+              <PopoverDescription className="text-muted-foreground text-xs">
                 Manage tiered synchronization, hot window size, and automatic background refresh.
               </PopoverDescription>
             </PopoverHeader>
@@ -340,24 +357,24 @@ export function ExternalProviderSyncToolbar() {
             <div className="space-y-3 pt-1">
               {/* Sync Actions */}
               <div className="space-y-1.5">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
                   Sync Tiers
                 </span>
                 <div className="grid grid-cols-1 gap-1.5">
                   <Button
                     variant="outline"
                     size="sm"
-                    className="justify-start gap-2 h-8 text-xs font-normal"
+                    className="h-8 justify-start gap-2 text-xs font-normal"
                     disabled={isSyncing}
                     onClick={() => triggerSync({ tier: "hot", force: true })}
                   >
-                    <Sparkles className="size-3.5 text-primary" />
+                    <Sparkles className="text-primary size-3.5" />
                     <span>Hot Pull (Recent transactions)</span>
                   </Button>
                   <Button
                     variant="outline"
                     size="sm"
-                    className="justify-start gap-2 h-8 text-xs font-normal"
+                    className="h-8 justify-start gap-2 text-xs font-normal"
                     disabled={isSyncing}
                     onClick={() => triggerSync({ tier: "warm", force: true })}
                   >
@@ -367,7 +384,7 @@ export function ExternalProviderSyncToolbar() {
                   <Button
                     variant="outline"
                     size="sm"
-                    className="justify-start gap-2 h-8 text-xs font-normal"
+                    className="h-8 justify-start gap-2 text-xs font-normal"
                     disabled={isSyncing}
                     onClick={() => triggerSync({ tier: "cold", force: true })}
                   >
@@ -379,7 +396,7 @@ export function ExternalProviderSyncToolbar() {
 
               {/* Hot Pull Window */}
               <div className="space-y-1.5 pt-1">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
                   Hot Pull Window
                 </span>
                 <div className="grid grid-cols-4 gap-1">
@@ -399,7 +416,7 @@ export function ExternalProviderSyncToolbar() {
 
               {/* Auto Poll Interval */}
               <div className="space-y-1.5 pt-1">
-                <span className="text-[11px] font-semibold text-muted-foreground uppercase tracking-wider">
+                <span className="text-muted-foreground text-[11px] font-semibold tracking-wider uppercase">
                   Auto-Pull While Page Open
                 </span>
                 <div className="grid grid-cols-4 gap-1">

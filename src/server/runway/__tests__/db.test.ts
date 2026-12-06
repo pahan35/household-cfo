@@ -377,34 +377,34 @@ describe("Runway DB Layer & Store Tests", () => {
           return Promise.resolve({
             ok: true,
             status: 200,
-            json: async () => [mockScenarioRow],
+            text: async () => JSON.stringify([mockScenarioRow]),
           });
         }
         if (url.includes("/runway_category_cuts?select=*")) {
           return Promise.resolve({
             ok: true,
             status: 200,
-            json: async () => [mockCutRow],
+            text: async () => JSON.stringify([mockCutRow]),
           });
         }
         if (url.includes("/runway_scenarios?id=eq.scen-rest-1")) {
           return Promise.resolve({
             ok: true,
             status: 200,
-            json: async () => [mockScenarioRow],
+            text: async () => JSON.stringify([mockScenarioRow]),
           });
         }
         if (url.includes("/runway_category_cuts?scenario_id=eq.scen-rest-1")) {
           return Promise.resolve({
             ok: true,
             status: 200,
-            json: async () => [mockCutRow],
+            text: async () => JSON.stringify([mockCutRow]),
           });
         }
         return Promise.resolve({
           ok: true,
           status: 200,
-          json: async () => [],
+          text: async () => "[]",
         });
       });
 

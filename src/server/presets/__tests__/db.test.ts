@@ -201,7 +201,7 @@ describe("Preset DB Layer & Store Tests", () => {
       const fetchSpy = vi.fn().mockResolvedValue({
         ok: true,
         status: 200,
-        json: async () => mockRows,
+        text: async () => JSON.stringify(mockRows),
       });
       vi.stubGlobal("fetch", fetchSpy);
 
@@ -228,6 +228,7 @@ describe("Preset DB Layer & Store Tests", () => {
       const fetchSpy = vi.fn().mockResolvedValue({
         ok: true,
         status: 204,
+        text: async () => "",
       });
       vi.stubGlobal("fetch", fetchSpy);
 
@@ -274,13 +275,13 @@ describe("Preset DB Layer & Store Tests", () => {
           return {
             ok: true,
             status: 201,
-            json: async () => [insertedRow],
+            text: async () => JSON.stringify([insertedRow]),
           };
         }
         return {
           ok: true,
           status: 200,
-          json: async () => [],
+          text: async () => "[]",
         };
       });
       vi.stubGlobal("fetch", fetchSpy);

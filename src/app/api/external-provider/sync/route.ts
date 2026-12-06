@@ -28,13 +28,19 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
   const store = getExternalProviderStore();
   let config = await store.getSyncConfig();
 
-  // If database has never had a full sync, trigger bootstrap
-  if (!config.last_full_reconcile_at && config.sync_version === 0) {
+  // Bootstrap whenever the database has never reconciled or is still at an
+  // uninitialized version, so version 0 never masquerades as up-to-date.
+  if (!config.last_full_reconcile_at || config.sync_version === 0) {
     await runExternalProviderSync({ tier: "cold" });
     config = await store.getSyncConfig();
   }
 
-  if (sinceVersion !== null && !Number.isNaN(sinceVersion) && sinceVersion === config.sync_version) {
+  if (
+    config.sync_version > 0 &&
+    sinceVersion !== null &&
+    !Number.isNaN(sinceVersion) &&
+    sinceVersion === config.sync_version
+  ) {
     return NextResponse.json({
       upToDate: true,
       syncVersion: config.sync_version,

@@ -283,9 +283,9 @@ describe("SupabaseRestTimeValueStore", () => {
     const store = new SupabaseRestTimeValueStore(mockUrl, mockKey);
 
     (fetch as unknown as ReturnType<typeof vi.fn>)
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [] }) // profiles
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [] }) // goals
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => [] }); // weekly logs
+      .mockResolvedValueOnce({ ok: true, status: 200, text: async () => "[]" }) // profiles
+      .mockResolvedValueOnce({ ok: true, status: 200, text: async () => "[]" }) // goals
+      .mockResolvedValueOnce({ ok: true, status: 200, text: async () => "[]" }); // weekly logs
 
     const config = await store.loadConfig();
     expect(config).toBeNull();
@@ -346,9 +346,9 @@ describe("SupabaseRestTimeValueStore", () => {
     ];
 
     (fetch as unknown as ReturnType<typeof vi.fn>)
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => mockProfiles })
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => mockGoals })
-      .mockResolvedValueOnce({ ok: true, status: 200, json: async () => mockWeeklyLogs });
+      .mockResolvedValueOnce({ ok: true, status: 200, text: async () => JSON.stringify(mockProfiles) })
+      .mockResolvedValueOnce({ ok: true, status: 200, text: async () => JSON.stringify(mockGoals) })
+      .mockResolvedValueOnce({ ok: true, status: 200, text: async () => JSON.stringify(mockWeeklyLogs) });
 
     const config = await store.loadConfig();
     expect(config).not.toBeNull();
@@ -365,7 +365,7 @@ describe("SupabaseRestTimeValueStore", () => {
     (fetch as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
       ok: true,
       status: 200,
-      json: async () => [],
+      text: async () => "[]",
     });
 
     await store.saveConfig(defaults);
