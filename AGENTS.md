@@ -146,7 +146,7 @@ In sandboxed agent environments (such as Antigravity):
    - Never attempt to run `bd` in sandboxed mode; always bypass sandbox isolation for any `bd` invocation.
 2. **Execute mutating `git` commands outside the sandbox (`BypassSandbox: true`)**:
    - The sandbox blocks creating `.git/index.lock` and writing to `.git/` (failing with exit code `128: Operation not permitted`).
-   - Run mutating `git` commands (`git add`, `git commit`, `git stash`, `git rm`, `git mv`) directly with `BypassSandbox: true` as standalone, prefix-matchable commands (never chained with `&&`).
+   - Run mutating `git` commands (`git add`, `git commit`, `git switch`, `git checkout`, `git merge`, `git stash`, `git rm`, `git mv`) directly with `BypassSandbox: true` as standalone, prefix-matchable commands (never chained with `&&`).
    - Keep read-only `git` commands (`git status`, `git diff`, `git log`, `git show`) inside the sandbox (`BypassSandbox: false`).
 3. **Execute Supabase CLI commands outside the sandbox (`BypassSandbox: true`)**:
    - `supabase` is invoked via `npx supabase` and is not installed in local `node_modules`. Package retrieval from registry and remote database interaction (`--remote`) require external network access.
