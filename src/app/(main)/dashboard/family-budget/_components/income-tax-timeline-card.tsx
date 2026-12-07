@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { cn } from "cn";
-import { ArrowLeftRight, Calendar, Check, Filter, Layers, Percent, Receipt, TrendingUp } from "lucide-react";
+import { Calendar, Check, Filter } from "lucide-react";
 import { Bar, CartesianGrid, ComposedChart, Line, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
@@ -65,7 +65,6 @@ export function IncomeTaxTimelineCard({
   taxCategoryIds,
   isLoading = false,
   periodMode = "month",
-  activeMonthKey,
   activeYear,
   timingMode: controlledTimingMode,
   onTimingModeChange,
@@ -77,6 +76,7 @@ export function IncomeTaxTimelineCard({
 
   const [yearChartView, setYearChartView] = useState<"timeline" | "yoy">("timeline");
   const [selectedSourceIds, setSelectedSourceIds] = useState<Set<string> | null>(null);
+  const priorYear = (activeYear ?? new Date().getFullYear()) - 1;
 
   // Compute timeline aggregation based on active controls
   const timelineResult = useMemo(
@@ -93,7 +93,7 @@ export function IncomeTaxTimelineCard({
     [transactions, categories, currencies, defaultCurrency, taxCategoryIds, timingMode, selectedSourceIds],
   );
 
-  const { points, availableSources, totalSelectedGross, totalPersonalTaxes, overallEffectiveRate } = timelineResult;
+  const { points, availableSources, totalPersonalTaxes, overallEffectiveRate } = timelineResult;
 
   // YoY comparison data for Jan–Dec overlay when in Year Mode
   const yoyPoints = useMemo(() => {
@@ -230,9 +230,9 @@ export function IncomeTaxTimelineCard({
                       : "text-muted-foreground opacity-60 hover:opacity-100",
                   )}
                 >
-                  {isSelected && <Check className="size-3 text-primary" />}
+                  {isSelected && <Check className="text-primary size-3" />}
                   <span>{source.name}</span>
-                  <span className="text-muted-foreground text-[10px] font-mono">
+                  <span className="text-muted-foreground font-mono text-[10px]">
                     ({formatMoney(source.totalConverted, defaultCurrency)})
                   </span>
                 </Button>
@@ -310,7 +310,7 @@ export function IncomeTaxTimelineCard({
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="h-3 w-3 rounded-xs bg-slate-400" />
-                <span className="text-muted-foreground">{activeYear! - 1} Gross Inflow</span>
+                <span className="text-muted-foreground">{priorYear} Gross Inflow</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <div className="h-0.5 w-3 bg-emerald-500" />
@@ -355,7 +355,8 @@ export function IncomeTaxTimelineCard({
                   data={yoyPoints}
                   margin={{ top: 10, right: 16, bottom: 20, left: 10 }}
                   onClick={(e) => {
-                    const clickedKey = (e as any)?.activePayload?.[0]?.payload?.monthKey;
+                    const clickedKey = (e as { activePayload?: Array<{ payload?: { monthKey?: string } }> } | undefined)
+                      ?.activePayload?.[0]?.payload?.monthKey;
                     if (clickedKey && onSelectMonth) {
                       onSelectMonth(clickedKey);
                     }
@@ -377,14 +378,14 @@ export function IncomeTaxTimelineCard({
                   <Tooltip
                     content={({ active, payload }) => {
                       if (!active || !payload || payload.length === 0) return null;
-                      const item = payload[0]?.payload as any;
+                      const item = payload[0]?.payload as (typeof yoyPoints)[number] | undefined;
                       if (!item) return null;
 
                       return (
                         <div className="border-border/60 bg-popover/95 text-popover-foreground flex min-w-[220px] flex-col gap-1.5 rounded-lg border p-3 text-xs shadow-md backdrop-blur-sm">
                           <div className="flex items-center justify-between border-b pb-1 font-semibold">
                             <span>
-                              {item.month} ({activeYear} vs {activeYear! - 1})
+                              {item.month} ({activeYear} vs {priorYear})
                             </span>
                             {item.deltaGrossPct !== null && (
                               <Badge
@@ -399,13 +400,13 @@ export function IncomeTaxTimelineCard({
                           <div className="flex flex-col gap-1 pt-1">
                             <div className="flex items-center justify-between">
                               <span className="text-muted-foreground">{activeYear} Inflow:</span>
-                              <span className="font-semibold tabular-nums text-foreground">
+                              <span className="text-foreground font-semibold tabular-nums">
                                 {formatMoney(item.currentGross, defaultCurrency)}
                               </span>
                             </div>
                             <div className="flex items-center justify-between">
-                              <span className="text-muted-foreground">{activeYear! - 1} Inflow:</span>
-                              <span className="tabular-nums text-muted-foreground">
+                              <span className="text-muted-foreground">{priorYear} Inflow:</span>
+                              <span className="text-muted-foreground tabular-nums">
                                 {formatMoney(item.priorGross, defaultCurrency)}
                               </span>
                             </div>
@@ -413,7 +414,7 @@ export function IncomeTaxTimelineCard({
                               <span className="text-muted-foreground">Inflow Delta:</span>
                               <span
                                 className={cn(
-                                  "tabular-nums font-semibold",
+                                  "font-semibold tabular-nums",
                                   item.deltaGross >= 0
                                     ? "text-emerald-600 dark:text-emerald-400"
                                     : "text-rose-600 dark:text-rose-400",
@@ -425,7 +426,7 @@ export function IncomeTaxTimelineCard({
                             </div>
                             <div className="flex items-center justify-between border-t pt-1">
                               <span className="text-muted-foreground">Net Cash ({activeYear}):</span>
-                              <span className="tabular-nums font-semibold text-emerald-600 dark:text-emerald-400">
+                              <span className="font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
                                 {formatMoney(item.currentNet, defaultCurrency)}
                               </span>
                             </div>
@@ -446,7 +447,7 @@ export function IncomeTaxTimelineCard({
                   <Bar
                     yAxisId="left"
                     dataKey="priorGross"
-                    name={`${activeYear! - 1} Inflow`}
+                    name={`${priorYear} Inflow`}
                     fill="#94a3b8"
                     radius={[4, 4, 0, 0]}
                     maxBarSize={28}
@@ -472,7 +473,8 @@ export function IncomeTaxTimelineCard({
                   data={points}
                   margin={{ top: 10, right: 16, bottom: 20, left: 10 }}
                   onClick={(e) => {
-                    const clickedKey = (e as any)?.activePayload?.[0]?.payload?.monthKey;
+                    const clickedKey = (e as { activePayload?: Array<{ payload?: { monthKey?: string } }> } | undefined)
+                      ?.activePayload?.[0]?.payload?.monthKey;
                     if (clickedKey && onSelectMonth) {
                       onSelectMonth(clickedKey);
                     }
@@ -511,7 +513,7 @@ export function IncomeTaxTimelineCard({
                   />
 
                   <Tooltip
-                    content={({ active, payload, label }) => {
+                    content={({ active, payload }) => {
                       if (!active || !payload || payload.length === 0) return null;
                       const point = payload[0]?.payload as IncomeTaxTimelinePoint | undefined;
                       if (!point) return null;
@@ -534,7 +536,7 @@ export function IncomeTaxTimelineCard({
                             </div>
 
                             <div className="mt-1 flex flex-col gap-0.5 border-t pt-1">
-                              <span className="text-muted-foreground text-[10px] font-medium uppercase tracking-wider">
+                              <span className="text-muted-foreground text-[10px] font-medium tracking-wider uppercase">
                                 Tax Deductions
                               </span>
                               <div className="flex items-center justify-between text-blue-600 dark:text-blue-400">
@@ -552,7 +554,7 @@ export function IncomeTaxTimelineCard({
                               {point.pfronCashback > 0 && (
                                 <div className="text-muted-foreground flex items-center justify-between text-[10px]">
                                   <span>(PFRON Cashback offset):</span>
-                                  <span className="tabular-nums font-mono text-emerald-600 dark:text-emerald-400">
+                                  <span className="font-mono text-emerald-600 tabular-nums dark:text-emerald-400">
                                     +{formatMoney(point.pfronCashback, defaultCurrency)}
                                   </span>
                                 </div>
@@ -561,7 +563,7 @@ export function IncomeTaxTimelineCard({
 
                             <div className="mt-1 flex items-center justify-between border-t pt-1 font-medium">
                               <span className="text-muted-foreground">Total Taxes:</span>
-                              <span className="tabular-nums text-rose-600 dark:text-rose-400">
+                              <span className="text-rose-600 tabular-nums dark:text-rose-400">
                                 -{formatMoney(point.totalPersonalTaxes, defaultCurrency)}
                               </span>
                             </div>

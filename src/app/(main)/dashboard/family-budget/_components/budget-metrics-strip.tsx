@@ -145,7 +145,7 @@ export function BudgetMetricsStrip({
                     <TooltipTrigger asChild>
                       <Badge
                         variant="outline"
-                        className="border-amber-500/40 text-amber-600 dark:text-amber-400 gap-1 font-normal text-[10px] px-1.5 py-0 h-4 cursor-help"
+                        className="h-4 cursor-help gap-1 border-amber-500/40 px-1.5 py-0 text-[10px] font-normal text-amber-600 dark:text-amber-400"
                       >
                         <AlertTriangle className="size-2.5" />
                         Incomplete month

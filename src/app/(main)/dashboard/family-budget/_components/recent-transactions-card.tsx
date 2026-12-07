@@ -91,10 +91,11 @@ export function RecentTransactionsCard({
   );
 
   const categoryIdsKey = (selectedCategoryIds ?? []).join(",");
-  const queryCategoryIds = useMemo(
-    () => (categoryIdsKey ? categoryIdsKey.split(",") : selectedAccountId ? [selectedAccountId] : undefined),
-    [categoryIdsKey, selectedAccountId],
-  );
+  const queryCategoryIds = useMemo(() => {
+    if (categoryIdsKey) return categoryIdsKey.split(",");
+    if (selectedAccountId) return [selectedAccountId];
+    return undefined;
+  }, [categoryIdsKey, selectedAccountId]);
 
   const selectedCategoryLabel = useMemo(() => {
     if (!categoryIdsKey) return undefined;
@@ -293,7 +294,7 @@ export function RecentTransactionsCard({
                 onClick={handleClearPeriodFilter}
                 className="h-6 gap-1 px-2 text-[11px]"
               >
-                <Calendar className="size-3 text-muted-foreground" />
+                <Calendar className="text-muted-foreground size-3" />
                 <span className="tabular-nums">{activeDateLabel}</span>
                 <X className="size-3" />
                 <span className="sr-only">Clear date filter</span>
@@ -307,15 +308,13 @@ export function RecentTransactionsCard({
       onRetry={handleRetry}
       isEmpty={rows.length === 0}
       emptyTitle={emptyTitle ?? "No transactions found"}
-      emptyDescription={
-        emptyDescription ??
-        (isDateFiltered
-          ? "No transactions recorded for the selected date range."
-          : selectedAccountId
-            ? "No transactions recorded for the selected account."
-            : "No transactions recorded yet.")
-      }
-      emptyIcon={<Receipt className="size-6 text-muted-foreground" />}
+      emptyDescription={(() => {
+        if (emptyDescription) return emptyDescription;
+        if (isDateFiltered) return "No transactions recorded for the selected date range.";
+        if (selectedAccountId) return "No transactions recorded for the selected account.";
+        return "No transactions recorded yet.";
+      })()}
+      emptyIcon={<Receipt className="text-muted-foreground size-6" />}
       skeletonCount={5}
       skeletonHeight="h-12"
     >
@@ -326,18 +325,12 @@ export function RecentTransactionsCard({
         </div>
 
         {/* Transaction stream rows */}
-        <div className="flex flex-col divide-y divide-border/60">
+        <div className="divide-border/60 flex flex-col divide-y">
           {rows.map((row) => {
             const { tx, endpoints, direction } = row;
 
-            const counterpartyCategory =
-              direction === "income"
-                ? tx.sourceId
-                  ? categoryMap.get(tx.sourceId)
-                  : undefined
-                : tx.destinationId
-                  ? categoryMap.get(tx.destinationId)
-                  : undefined;
+            const counterpartyId = direction === "income" ? tx.sourceId : tx.destinationId;
+            const counterpartyCategory = counterpartyId ? categoryMap.get(counterpartyId) : undefined;
 
             // Resolve the amount and balance shown for this row (account-aware).
             let amountText: string;
@@ -389,17 +382,17 @@ export function RecentTransactionsCard({
                       icon={counterpartyCategory?.icon}
                       fallbackType={
                         counterpartyCategory?.categoryType ??
-                        (direction === "income"
-                          ? CategoryType.Income
-                          : direction === "expense"
-                            ? CategoryType.Expense
-                            : CategoryType.Account)
+                        {
+                          income: CategoryType.Income,
+                          expense: CategoryType.Expense,
+                          transfer: CategoryType.Account,
+                        }[direction]
                       }
                       className="size-4"
                     />
                     <span
                       className={cn(
-                        "absolute -right-1 -bottom-1 flex size-3.5 items-center justify-center rounded-full bg-background shadow-xs ring-1 ring-border",
+                        "bg-background ring-border absolute -right-1 -bottom-1 flex size-3.5 items-center justify-center rounded-full shadow-xs ring-1",
                         direction === "income" && "text-emerald-600 dark:text-emerald-400",
                         direction === "expense" && "text-muted-foreground",
                         direction === "transfer" && "text-blue-600 dark:text-blue-400",
@@ -413,13 +406,13 @@ export function RecentTransactionsCard({
 
                   <div className="flex min-w-0 flex-col gap-0.5">
                     <div className="flex items-center gap-2">
-                      <span className="truncate font-medium text-sm">
+                      <span className="truncate text-sm font-medium">
                         {endpoints.sourceName} → {endpoints.destinationName}
                       </span>
                       {counterpartyCategory && (
                         <Badge
                           variant="secondary"
-                          className="hidden sm:inline-flex items-center gap-1 px-1.5 py-0 font-normal text-[10px] text-muted-foreground"
+                          className="text-muted-foreground hidden items-center gap-1 px-1.5 py-0 text-[10px] font-normal sm:inline-flex"
                         >
                           <ExternalProviderIcon
                             icon={counterpartyCategory.icon}
@@ -430,12 +423,12 @@ export function RecentTransactionsCard({
                         </Badge>
                       )}
                       {direction === "transfer" && (
-                        <Badge variant="outline" className="px-1 py-0 font-normal text-[10px]">
+                        <Badge variant="outline" className="px-1 py-0 text-[10px] font-normal">
                           Transfer
                         </Badge>
                       )}
                     </div>
-                    <div className="flex flex-wrap items-center gap-2 text-muted-foreground text-xs">
+                    <div className="text-muted-foreground flex flex-wrap items-center gap-2 text-xs">
                       <span>{formatTransactionDate(tx.dateTimestampISO)}</span>
                       {tx.comment && (
                         <>
@@ -455,7 +448,7 @@ export function RecentTransactionsCard({
                 <div className="ml-3 shrink-0 text-right">
                   <span
                     className={cn(
-                      "font-semibold text-sm tabular-nums",
+                      "text-sm font-semibold tabular-nums",
                       isInflowRow && "text-emerald-600 dark:text-emerald-400",
                       isOutflowRow && "text-foreground",
                       !isInflowRow && !isOutflowRow && "text-muted-foreground",

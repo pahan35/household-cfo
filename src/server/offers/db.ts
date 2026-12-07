@@ -661,7 +661,7 @@ export class SupabaseRestOfferStore implements OfferStore {
     const rows = await this.request<OfferRevisionRow[]>(
       `/offer_revisions?track_id=eq.${encodeURIComponent(trackId)}&select=*&order=revision_number.asc,created_at.asc`,
     );
-    if (!rows || !Array.isArray(rows)) return [];
+    if (!Array.isArray(rows)) return [];
     return rows.map(revisionRowToDomain);
   }
 
@@ -676,7 +676,7 @@ export class SupabaseRestOfferStore implements OfferStore {
       body: JSON.stringify([row]),
     });
 
-    const saved = rows?.[0];
+    const saved = rows[0];
     return saved ? revisionRowToDomain(saved) : revision;
   }
 
@@ -692,7 +692,7 @@ export class SupabaseRestOfferStore implements OfferStore {
     const rows = await this.request<OfferComparatorAssumptionsRow[]>(
       "/offer_comparator_assumptions?id=eq.default&select=*",
     );
-    return assumptionsRowToConfig(rows?.[0]);
+    return assumptionsRowToConfig(rows[0]);
   }
 
   async saveGlobalConfig(config: ComparatorGlobalConfig): Promise<ComparatorGlobalConfig> {
@@ -704,7 +704,7 @@ export class SupabaseRestOfferStore implements OfferStore {
       },
       body: JSON.stringify([row]),
     });
-    return assumptionsRowToConfig(rows?.[0]);
+    return assumptionsRowToConfig(rows[0]);
   }
 
   async loadAll(): Promise<{ tracks: OfferTrack[]; globalConfig: ComparatorGlobalConfig }> {
@@ -718,7 +718,7 @@ export class SupabaseRestOfferStore implements OfferStore {
 
     // 2. Fetch existing tracks to handle deletions
     const existing = await this.request<OfferTrackRow[]>("/offer_tracks?select=id");
-    const existingIds = new Set((existing || []).map((t) => t.id));
+    const existingIds = new Set(existing.map((t) => t.id));
     const newIds = new Set(tracks.map((t) => t.id));
 
     // Delete tracks that no longer exist

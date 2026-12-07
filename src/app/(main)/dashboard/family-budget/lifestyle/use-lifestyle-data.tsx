@@ -34,8 +34,8 @@ export interface LifestyleDataContextValue {
 
 const LifestyleDataContext = createContext<LifestyleDataContextValue | undefined>(undefined);
 
-const BATCH_SIZE = 500;
-const MAX_PAGES = 10; // Load up to 5,000 transactions
+const _BATCH_SIZE = 500;
+const _MAX_PAGES = 10; // Load up to 5,000 transactions
 
 export function LifestyleDataProvider({ children }: { children: ReactNode }) {
   const { syncVersion } = useExternalProviderSync();

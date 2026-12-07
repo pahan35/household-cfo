@@ -1,21 +1,8 @@
 "use client";
 
-import { useCallback, useEffect, useEffectEvent, useMemo, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useState } from "react";
 
-import {
-  Banknote,
-  Clock,
-  Coins,
-  GraduationCap,
-  Heart,
-  History,
-  Home,
-  Palmtree,
-  Sparkles,
-  Target,
-  Timer,
-  TrendingUp,
-} from "lucide-react";
+import { Banknote, Heart, Home, Timer } from "lucide-react";
 import { toast } from "sonner";
 
 import { useLifestyleData } from "@/app/(main)/dashboard/family-budget/lifestyle/use-lifestyle-data";
@@ -34,7 +21,6 @@ import { CloudSyncBadge } from "@/components/cloud-sync-badge";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCloudSyncState } from "@/hooks/use-cloud-sync-state";
-import type { ConflictRecord, ConflictResolutionChoice } from "@/lib/cloud-sync-reconciler";
 
 import { DualPlayerReflectionCards } from "./dual-player-reflection-cards";
 import { GoalAcceleratorsGrid } from "./goal-accelerators-grid";
@@ -46,7 +32,7 @@ import { TIME_VALUE_STORAGE_KEY, type TimeValueMotivatorConfig, type WeeklyCheck
 import { WeeklyCheckInLogCard } from "./weekly-checkin-log-card";
 
 export function TimeValueDashboard() {
-  const { transactions, categories, currencies, isLoading } = useLifestyleData();
+  const { transactions, categories, currencies } = useLifestyleData();
 
   const timeValueRepo = useMemo(() => new TimeValueRepository(), []);
   const mortgageRepo = useMemo(() => new MortgageRepository(), []);
@@ -76,7 +62,7 @@ export function TimeValueDashboard() {
       if (result.config) {
         setConfig(result.config);
         if (result.conflicts && result.conflicts.length > 0) {
-          setConflictDetected(result.conflicts);
+          setConflictDetected(result.conflicts as Parameters<typeof setConflictDetected>[0]);
         } else if (result.status === "offline" || result.isOfflineFallback) {
           setOffline();
         } else {
@@ -106,10 +92,11 @@ export function TimeValueDashboard() {
   });
 
   const onStorageChange = useEffectEvent((e: StorageEvent) => {
+    // biome-ignore lint/complexity/useLiteralKeys: storageKey is private on TimeValueRepository
     if (e.key === timeValueRepo["storageKey"]) {
       setConfig(timeValueRepo.loadConfig());
     }
-    if (e.key === offerRepo["storageKey"]) {
+    if (e.key === offerRepo.storageKey) {
       void onLoadOffer();
     }
   });
@@ -229,8 +216,8 @@ export function TimeValueDashboard() {
       {/* 0. HEADER & CLOUD SYNC STATUS */}
       <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-xl font-bold tracking-tight text-foreground">Time &amp; Opportunity Motivator</h2>
-          <p className="text-xs text-muted-foreground">
+          <h2 className="text-foreground text-xl font-bold tracking-tight">Time &amp; Opportunity Motivator</h2>
+          <p className="text-muted-foreground text-xs">
             Dual-player screen-time reflection, foundational care recognition &amp; goal acceleration
           </p>
         </div>
@@ -249,9 +236,9 @@ export function TimeValueDashboard() {
       <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         {/* KPI 1: Reclaimed Weekly Drift */}
         <Card className="border-border/60 bg-muted/10 p-3.5 shadow-2xs">
-          <CardContent className="p-0 space-y-1">
-            <span className="text-muted-foreground text-xs flex items-center gap-1.5 font-medium">
-              <Timer className="size-4 text-primary" />
+          <CardContent className="space-y-1 p-0">
+            <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
+              <Timer className="text-primary size-4" />
               Reclaimed Drift Time
             </span>
             <div className="text-foreground text-xl font-bold">
@@ -266,12 +253,12 @@ export function TimeValueDashboard() {
 
         {/* KPI 2: Monthly Cashflow Boost */}
         <Card className="border-border/60 bg-muted/10 p-3.5 shadow-2xs">
-          <CardContent className="p-0 space-y-1">
-            <span className="text-muted-foreground text-xs flex items-center gap-1.5 font-medium">
+          <CardContent className="space-y-1 p-0">
+            <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
               <Banknote className="size-4 text-emerald-500" />
               Monthly Extra Cashflow
             </span>
-            <div className="text-emerald-600 dark:text-emerald-400 text-xl font-bold">
+            <div className="text-xl font-bold text-emerald-600 dark:text-emerald-400">
               +{computed.household.totalMonthlyCashflowBoostPln.toLocaleString()} PLN / mo
             </div>
             <p className="text-muted-foreground text-[11px]">
@@ -282,8 +269,8 @@ export function TimeValueDashboard() {
 
         {/* KPI 3: Spouse Compound Value */}
         <Card className="border-border/60 bg-muted/10 p-3.5 shadow-2xs">
-          <CardContent className="p-0 space-y-1">
-            <span className="text-muted-foreground text-xs flex items-center gap-1.5 font-medium">
+          <CardContent className="space-y-1 p-0">
+            <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
               <Heart className="size-4 text-rose-500" />
               Spouse Opportunity Value
             </span>
@@ -296,12 +283,12 @@ export function TimeValueDashboard() {
 
         {/* KPI 4: 1st Mortgage Acceleration */}
         <Card className="border-border/60 bg-muted/10 p-3.5 shadow-2xs">
-          <CardContent className="p-0 space-y-1">
-            <span className="text-muted-foreground text-xs flex items-center gap-1.5 font-medium">
+          <CardContent className="space-y-1 p-0">
+            <span className="text-muted-foreground flex items-center gap-1.5 text-xs font-medium">
               <Home className="size-4 text-blue-500" />
               1st Mortgage Acceleration
             </span>
-            <div className="text-blue-600 dark:text-blue-400 text-xl font-bold">
+            <div className="text-xl font-bold text-blue-600 dark:text-blue-400">
               -{computed.mortgageAcceleration.monthsSavedMilestone1} months
             </div>
             <p className="text-muted-foreground text-[11px]">
@@ -314,7 +301,7 @@ export function TimeValueDashboard() {
 
       {/* 2. SECTION NAVIGATION TABS */}
       <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
-        <TabsList className="grid grid-cols-2 md:grid-cols-5 w-full">
+        <TabsList className="grid w-full grid-cols-2 md:grid-cols-5">
           <TabsTrigger value="reflection" className="text-xs">
             Reflection &amp; Care
           </TabsTrigger>

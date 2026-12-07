@@ -31,29 +31,23 @@ import {
   filterAndClassifyIncomeSources,
   filterZeroSpendCategories,
   findAccountsBelowArchived,
-  findExpenseCategoriesBelowArchived,
   findIncomeSourcesBelowArchived,
   formatThrowawayDebtAccountName,
   generateProposedCategoryRenames,
   getAccountBalance,
   getAddCurrencyTag,
-  getCategoryCurrencyTier,
   getExpenseCategoryHierarchyRank,
   getLastTransactionSummaryForCategory,
   isArchivedCategoryName,
-  isCyrillic,
   isInNormalizationScope,
   isPre2022Timestamp,
   isThrowawayDebtAccount,
-  KNOWN_FOREIGN_CURRENCY_CODES,
-  LOCALIZED_CATEGORY_DICTIONARY,
   moveAccountsAboveArchived,
   moveExpenseCategoriesAboveArchived,
   moveExpenseCategoriesToBottom,
   moveIncomeSourcesAboveArchived,
   optimizeCategoryOrderByActivity,
   organizeExpenseCategoriesByCurrencyTier,
-  parseExternalProviderTimestamp,
   RENAME_TAGS,
   reorderCategoriesSubset,
   resolveCategoryCurrency,
@@ -1821,17 +1815,20 @@ describe("expense category lifecycle", () => {
 
         const scores = computeCategoryActivityScores([c1, c2, c3], txs, { now: fixedNow });
 
-        const s1 = scores.get("c1")!;
+        const s1 = scores.get("c1");
+        if (!s1) throw new Error("Expected score for c1");
         expect(s1.transactionCount).toBe(3);
         expect(s1.score).toBeCloseTo(1.75, 4);
         expect(s1.lastActiveTimestamp).toBe(fixedNow);
         expect(s1.lastActiveDate).toEqual(new Date(fixedNow));
 
-        const s2 = scores.get("c2")!;
+        const s2 = scores.get("c2");
+        if (!s2) throw new Error("Expected score for c2");
         expect(s2.transactionCount).toBe(1);
         expect(s2.score).toBeCloseTo(2 ** (-15 / 30), 4);
 
-        const s3 = scores.get("c3")!;
+        const s3 = scores.get("c3");
+        if (!s3) throw new Error("Expected score for c3");
         expect(s3.transactionCount).toBe(0);
         expect(s3.score).toBe(0);
         expect(s3.lastActiveTimestamp).toBeNull();
@@ -1847,13 +1844,13 @@ describe("expense category lifecycle", () => {
         ];
 
         const scoreAllTime = computeCategoryActivityScores([c1], txs, { now: fixedNow, lookbackScope: "all-time" });
-        expect(scoreAllTime.get("c1")!.transactionCount).toBe(3);
+        expect(scoreAllTime.get("c1")?.transactionCount).toBe(3);
 
         const score180 = computeCategoryActivityScores([c1], txs, { now: fixedNow, lookbackScope: "180-days" });
-        expect(score180.get("c1")!.transactionCount).toBe(2);
+        expect(score180.get("c1")?.transactionCount).toBe(2);
 
         const score90 = computeCategoryActivityScores([c1], txs, { now: fixedNow, lookbackScope: "90-days" });
-        expect(score90.get("c1")!.transactionCount).toBe(1);
+        expect(score90.get("c1")?.transactionCount).toBe(1);
       });
 
       it("ignores deleted transactions", () => {
@@ -1864,7 +1861,7 @@ describe("expense category lifecycle", () => {
         ];
 
         const scores = computeCategoryActivityScores([c1], txs, { now: fixedNow });
-        expect(scores.get("c1")!.transactionCount).toBe(1);
+        expect(scores.get("c1")?.transactionCount).toBe(1);
       });
     });
 
@@ -1887,18 +1884,21 @@ describe("expense category lifecycle", () => {
 
         const audit = classifyCategoryActivity([cZero, cLow, cActive], txs, { defaultCurrency: "PLN" });
 
-        const aZero = audit.get("c0")!;
+        const aZero = audit.get("c0");
+        if (!aZero) throw new Error("Expected audit for c0");
         expect(aZero.status).toBe("zero-transaction");
         expect(aZero.lifetimeTransactionCount).toBe(0);
         expect(aZero.isOrphanCandidate).toBe(true);
         expect(aZero.isStandaloneForeign).toBe(false);
 
-        const aLow = audit.get("cLow")!;
+        const aLow = audit.get("cLow");
+        if (!aLow) throw new Error("Expected audit for cLow");
         expect(aLow.status).toBe("low-frequency");
         expect(aLow.lifetimeTransactionCount).toBe(3);
         expect(aLow.isOrphanCandidate).toBe(false);
 
-        const aActive = audit.get("cActive")!;
+        const aActive = audit.get("cActive");
+        if (!aActive) throw new Error("Expected audit for cActive");
         expect(aActive.status).toBe("active");
         expect(aActive.lifetimeTransactionCount).toBe(4);
         expect(aActive.isOrphanCandidate).toBe(false);
@@ -1917,13 +1917,15 @@ describe("expense category lifecycle", () => {
         });
 
         // Hotels EUR has no "Hotels" or "Hotels PLN" -> standalone foreign protected
-        const aStandalone = audit.get("f1")!;
+        const aStandalone = audit.get("f1");
+        if (!aStandalone) throw new Error("Expected audit for f1");
         expect(aStandalone.status).toBe("standalone-foreign");
         expect(aStandalone.isStandaloneForeign).toBe(true);
         expect(aStandalone.isOrphanCandidate).toBe(false);
 
         // Dining EUR has a PLN counterpart "Dining" -> normal zero-transaction orphan candidate
-        const aPaired = audit.get("f2")!;
+        const aPaired = audit.get("f2");
+        if (!aPaired) throw new Error("Expected audit for f2");
         expect(aPaired.status).toBe("zero-transaction");
         expect(aPaired.isStandaloneForeign).toBe(false);
         expect(aPaired.isOrphanCandidate).toBe(true);

@@ -240,7 +240,7 @@ function CustomYoYTooltip({ active, payload, currency, activeMetric, availableYe
                   </div>
                   <div className="text-muted-foreground flex items-center justify-between text-[10px]">
                     <span>Excluded Fixed:</span>
-                    <span className="text-rose-500 font-medium">
+                    <span className="font-medium text-rose-500">
                       -{formatMoney(yearMetric.excludedExpenseSum, currency)}
                     </span>
                   </div>
@@ -329,7 +329,7 @@ function TimelineTooltipContent({
               </div>
               <div className="text-muted-foreground flex items-center justify-between px-1 text-[11px]">
                 <span>Excluded Fixed Obligations:</span>
-                <span className="text-rose-500 font-medium">-{formatMoney(point.excludedExpenseSum, currency)}</span>
+                <span className="font-medium text-rose-500">-{formatMoney(point.excludedExpenseSum, currency)}</span>
               </div>
             </>
           )}
@@ -887,9 +887,9 @@ export function YoYTrendsCard({
             <button
               type="button"
               className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap",
+                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                 activeMetric === "expenses_income"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground font-semibold shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
               onClick={() => handleMetricChange("expenses_income")}
@@ -899,9 +899,9 @@ export function YoYTrendsCard({
             <button
               type="button"
               className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap",
+                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                 activeMetric === "controllable"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground font-semibold shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
               onClick={() => handleMetricChange("controllable")}
@@ -911,9 +911,9 @@ export function YoYTrendsCard({
             <button
               type="button"
               className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap",
+                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                 activeMetric === "netIncome"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground font-semibold shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
               onClick={() => handleMetricChange("netIncome")}
@@ -923,9 +923,9 @@ export function YoYTrendsCard({
             <button
               type="button"
               className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap",
+                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                 activeMetric === "balance"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground font-semibold shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
               onClick={() => handleMetricChange("balance")}
@@ -935,9 +935,9 @@ export function YoYTrendsCard({
             <button
               type="button"
               className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap",
+                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                 activeMetric === "netWorth"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground font-semibold shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
               onClick={() => handleMetricChange("netWorth")}
@@ -947,9 +947,9 @@ export function YoYTrendsCard({
             <button
               type="button"
               className={cn(
-                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors whitespace-nowrap",
+                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                 activeMetric === "margin"
-                  ? "bg-background text-foreground shadow-xs font-semibold"
+                  ? "bg-background text-foreground font-semibold shadow-xs"
                   : "text-muted-foreground hover:text-foreground",
               )}
               onClick={() => handleMetricChange("margin")}

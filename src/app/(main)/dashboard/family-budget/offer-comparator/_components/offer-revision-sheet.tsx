@@ -2,22 +2,8 @@
 
 import { useEffect, useState } from "react";
 
-import {
-  Briefcase,
-  Calendar,
-  Check,
-  Coins,
-  DollarSign,
-  HeartPulse,
-  Layers,
-  Plus,
-  Scale,
-  Sparkles,
-  Trash2,
-  TrendingUp,
-} from "lucide-react";
+import { Check, Plus, Scale, Trash2 } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -29,7 +15,6 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import type { BenefitCeilingsSummary } from "./benefit-matcher";
 import type {
-  BenefitCategory,
   BenefitCoverageTier,
   BenefitItem,
   ComparatorGlobalConfig,
@@ -68,7 +53,6 @@ export function OfferRevisionSheet({
   ceilings,
   onSave,
   config,
-  liveRates = {},
 }: OfferRevisionSheetProps) {
   // Track fields
   const [companyName, setCompanyName] = useState("");
@@ -144,7 +128,7 @@ export function OfferRevisionSheet({
       setRateAmount(revision.rateSpec.amount);
       setCurrency(revision.rateSpec.currency);
       setExpectedWeeklyHours(revision.expectedWeeklyHours || 40);
-      setAllowsSideGig(revision.allowsSideGig ?? true);
+      setAllowsSideGig(revision.allowsSideGig);
 
       // Time off
       setTimeOffModel(revision.timeOff.model);
@@ -174,11 +158,11 @@ export function OfferRevisionSheet({
         setUopCreativeWorkPct(revision.taxProfile.creativeWorkPct);
         setUopPpkEmployeePct(revision.taxProfile.ppkEmployeePct);
         setUopPpkEmployerPct(revision.taxProfile.ppkEmployerPct);
-        setUopDisability(revision.taxProfile.disabilityRights?.enabled || false);
+        setUopDisability(revision.taxProfile.disabilityRights.enabled);
       }
 
-      setBenefits(revision.benefits || []);
-      setEquityGrants(revision.equityGrants || []);
+      setBenefits(revision.benefits);
+      setEquityGrants(revision.equityGrants);
 
       if (revision.sideGig) {
         setSideGigEnabled(revision.sideGig.enabled);
@@ -392,12 +376,16 @@ export function OfferRevisionSheet({
 
   return (
     <Sheet open={isOpen} onOpenChange={onOpenChange}>
-      <SheetContent className="w-full sm:max-w-xl md:max-w-2xl overflow-y-auto">
-        <SheetHeader className="pb-2 border-b">
+      <SheetContent className="w-full overflow-y-auto sm:max-w-xl md:max-w-2xl">
+        <SheetHeader className="border-b pb-2">
           <div className="flex items-center gap-2">
-            <Scale className="size-5 text-primary" />
+            <Scale className="text-primary size-5" />
             <SheetTitle className="text-base font-semibold">
-              {isNewTrack ? "Create New Offer Track" : revision ? `Edit ${revision.title}` : "New Offer Revision"}
+              {(() => {
+                if (isNewTrack) return "Create New Offer Track";
+                if (revision) return `Edit ${revision.title}`;
+                return "New Offer Revision";
+              })()}
             </SheetTitle>
           </div>
           <SheetDescription className="text-xs">
@@ -406,7 +394,7 @@ export function OfferRevisionSheet({
         </SheetHeader>
 
         <Tabs defaultValue="rate" className="mt-4">
-          <TabsList className="grid w-full grid-cols-4 h-9 text-xs">
+          <TabsList className="grid h-9 w-full grid-cols-4 text-xs">
             <TabsTrigger value="rate">Rate &amp; Role</TabsTrigger>
             <TabsTrigger value="timeoff">Time-Off</TabsTrigger>
             <TabsTrigger value="tax">Tax &amp; ZUS</TabsTrigger>
@@ -453,17 +441,17 @@ export function OfferRevisionSheet({
                 <Input
                   value={effectiveDate}
                   onChange={(e) => setEffectiveDate(e.target.value)}
-                  className="h-8 text-xs font-mono"
+                  className="h-8 font-mono text-xs"
                   placeholder="2025-01"
                 />
               </div>
             </div>
 
-            <div className="rounded-lg border bg-muted/20 p-3 space-y-3">
-              <span className="font-semibold text-foreground text-xs block">Base Compensation</span>
+            <div className="bg-muted/20 space-y-3 rounded-lg border p-3">
+              <span className="text-foreground block text-xs font-semibold">Base Compensation</span>
               <div className="grid grid-cols-3 gap-2.5">
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] text-muted-foreground">Period</Label>
+                  <Label className="text-muted-foreground text-[11px]">Period</Label>
                   <Select value={ratePeriod} onValueChange={(v: RatePeriod) => setRatePeriod(v)}>
                     <SelectTrigger className="h-8 text-xs">
                       <SelectValue />
@@ -477,19 +465,19 @@ export function OfferRevisionSheet({
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] text-muted-foreground">Gross Amount</Label>
+                  <Label className="text-muted-foreground text-[11px]">Gross Amount</Label>
                   <Input
                     type="number"
                     value={rateAmount || ""}
                     onChange={(e) => setRateAmount(parseFloat(e.target.value) || 0)}
-                    className="h-8 text-xs font-mono"
+                    className="h-8 font-mono text-xs"
                   />
                 </div>
 
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] text-muted-foreground">Currency</Label>
+                  <Label className="text-muted-foreground text-[11px]">Currency</Label>
                   <Select value={currency} onValueChange={(v) => setCurrency(v)}>
-                    <SelectTrigger className="h-8 text-xs font-mono font-semibold">
+                    <SelectTrigger className="h-8 font-mono text-xs font-semibold">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -509,14 +497,14 @@ export function OfferRevisionSheet({
                   type="number"
                   value={expectedWeeklyHours}
                   onChange={(e) => setExpectedWeeklyHours(parseInt(e.target.value, 10) || 40)}
-                  className="h-8 text-xs font-mono"
+                  className="h-8 font-mono text-xs"
                 />
               </div>
 
               <div className="flex items-center justify-between rounded-lg border p-2.5">
                 <div className="flex flex-col">
-                  <span className="font-medium text-xs">Allows Side-Gig</span>
-                  <span className="text-[10px] text-muted-foreground">No strict exclusivity</span>
+                  <span className="text-xs font-medium">Allows Side-Gig</span>
+                  <span className="text-muted-foreground text-[10px]">No strict exclusivity</span>
                 </div>
                 <Switch checked={allowsSideGig} onCheckedChange={setAllowsSideGig} />
               </div>
@@ -540,33 +528,33 @@ export function OfferRevisionSheet({
             </div>
 
             {timeOffModel === "model_a_separate" && (
-              <div className="rounded-lg border bg-muted/20 p-3 space-y-3">
+              <div className="bg-muted/20 space-y-3 rounded-lg border p-3">
                 <div className="grid grid-cols-3 gap-2.5">
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] text-muted-foreground">Paid Vacation Days</Label>
+                    <Label className="text-muted-foreground text-[11px]">Paid Vacation Days</Label>
                     <Input
                       type="number"
                       value={paidVacationDays}
                       onChange={(e) => setPaidVacationDays(parseInt(e.target.value, 10) || 0)}
-                      className="h-8 text-xs font-mono"
+                      className="h-8 font-mono text-xs"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] text-muted-foreground">Paid Sick Days</Label>
+                    <Label className="text-muted-foreground text-[11px]">Paid Sick Days</Label>
                     <Input
                       type="number"
                       value={paidSickDays}
                       onChange={(e) => setPaidSickDays(parseInt(e.target.value, 10) || 0)}
-                      className="h-8 text-xs font-mono"
+                      className="h-8 font-mono text-xs"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] text-muted-foreground">Sick Pay %</Label>
+                    <Label className="text-muted-foreground text-[11px]">Sick Pay %</Label>
                     <Input
                       type="number"
                       value={sickPayPct}
                       onChange={(e) => setSickPayPct(parseInt(e.target.value, 10) || 0)}
-                      className="h-8 text-xs font-mono"
+                      className="h-8 font-mono text-xs"
                     />
                   </div>
                 </div>
@@ -574,20 +562,20 @@ export function OfferRevisionSheet({
             )}
 
             {timeOffModel === "model_b_combined" && (
-              <div className="rounded-lg border bg-muted/20 p-3 space-y-3">
+              <div className="bg-muted/20 space-y-3 rounded-lg border p-3">
                 <div className="space-y-1.5">
-                  <Label className="text-[11px] text-muted-foreground">Combined Annual Paid PTO Days</Label>
+                  <Label className="text-muted-foreground text-[11px]">Combined Annual Paid PTO Days</Label>
                   <Input
                     type="number"
                     value={combinedPtoDays}
                     onChange={(e) => setCombinedPtoDays(parseInt(e.target.value, 10) || 0)}
-                    className="h-8 text-xs font-mono"
+                    className="h-8 font-mono text-xs"
                   />
                 </div>
                 <div className="flex items-center justify-between border-t pt-2">
                   <div className="flex flex-col">
-                    <span className="font-medium text-xs">Deduct State Holidays from Pool</span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs font-medium">Deduct State Holidays from Pool</span>
+                    <span className="text-muted-foreground text-[10px]">
                       If true, 13 public holidays reduce the {combinedPtoDays}-day pool
                     </span>
                   </div>
@@ -597,28 +585,28 @@ export function OfferRevisionSheet({
             )}
 
             {timeOffModel === "model_c_unpaid" && (
-              <div className="rounded-lg border bg-muted/20 p-3 space-y-3">
+              <div className="bg-muted/20 space-y-3 rounded-lg border p-3">
                 <div className="grid grid-cols-2 gap-2.5">
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] text-muted-foreground">Planned Vacation Days Off</Label>
+                    <Label className="text-muted-foreground text-[11px]">Planned Vacation Days Off</Label>
                     <Input
                       type="number"
                       value={plannedVacationDays}
                       onChange={(e) => setPlannedVacationDays(parseInt(e.target.value, 10) || 0)}
-                      className="h-8 text-xs font-mono"
+                      className="h-8 font-mono text-xs"
                     />
                   </div>
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] text-muted-foreground">Estimated Unpaid Sick Days</Label>
+                    <Label className="text-muted-foreground text-[11px]">Estimated Unpaid Sick Days</Label>
                     <Input
                       type="number"
                       value={estimatedSickDays}
                       onChange={(e) => setEstimatedSickDays(parseInt(e.target.value, 10) || 0)}
-                      className="h-8 text-xs font-mono"
+                      className="h-8 font-mono text-xs"
                     />
                   </div>
                 </div>
-                <span className="text-[11px] text-muted-foreground block">
+                <span className="text-muted-foreground block text-[11px]">
                   Total unpaid non-working days directly reduce annual billable hours (252 -{" "}
                   {plannedVacationDays + estimatedSickDays + 13} ={" "}
                   {252 - (plannedVacationDays + estimatedSickDays + 13)} days).
@@ -646,12 +634,12 @@ export function OfferRevisionSheet({
             </div>
 
             {taxRegime === "b2b_ryczalt" && (
-              <div className="rounded-lg border bg-muted/20 p-3 space-y-3">
+              <div className="bg-muted/20 space-y-3 rounded-lg border p-3">
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] text-muted-foreground">Ryczałt Tax Rate %</Label>
+                    <Label className="text-muted-foreground text-[11px]">Ryczałt Tax Rate %</Label>
                     <Select value={String(ryczaltRatePct)} onValueChange={(v) => setRyczaltRatePct(parseFloat(v))}>
-                      <SelectTrigger className="h-8 text-xs font-mono">
+                      <SelectTrigger className="h-8 font-mono text-xs">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -664,7 +652,7 @@ export function OfferRevisionSheet({
                   </div>
 
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] text-muted-foreground">ZUS Stage</Label>
+                    <Label className="text-muted-foreground text-[11px]">ZUS Stage</Label>
                     <Select value={zusStage} onValueChange={(v: ZusStage) => setZusStage(v)}>
                       <SelectTrigger className="h-8 text-xs">
                         <SelectValue />
@@ -680,30 +668,30 @@ export function OfferRevisionSheet({
 
                 <div className="grid grid-cols-2 gap-3">
                   <div className="space-y-1.5">
-                    <Label className="text-[11px] text-muted-foreground">Monthly Accounting (PLN)</Label>
+                    <Label className="text-muted-foreground text-[11px]">Monthly Accounting (PLN)</Label>
                     <Input
                       type="number"
                       value={accountingCostPln}
                       onChange={(e) => setAccountingCostPln(parseFloat(e.target.value) || 0)}
-                      className="h-8 text-xs font-mono"
+                      className="h-8 font-mono text-xs"
                     />
                   </div>
 
-                  <div className="flex items-center justify-between border rounded-lg p-2">
+                  <div className="flex items-center justify-between rounded-lg border p-2">
                     <div className="flex flex-col">
-                      <span className="font-medium text-[11px]">Voluntary Sickness</span>
-                      <span className="text-[9px] text-muted-foreground">Chorobowe (2.45%)</span>
+                      <span className="text-[11px] font-medium">Voluntary Sickness</span>
+                      <span className="text-muted-foreground text-[9px]">Chorobowe (2.45%)</span>
                     </div>
                     <Switch checked={voluntarySickness} onCheckedChange={setVoluntarySickness} />
                   </div>
                 </div>
 
                 {/* PFRON Rebate */}
-                <div className="border-t pt-2 space-y-2">
+                <div className="space-y-2 border-t pt-2">
                   <div className="flex items-center justify-between">
                     <div className="flex flex-col">
-                      <span className="font-medium text-xs">PFRON ZUS Cashback Rebate</span>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-xs font-medium">PFRON ZUS Cashback Rebate</span>
+                      <span className="text-muted-foreground text-[10px]">
                         Reimbursement of pension &amp; disability ZUS contributions
                       </span>
                     </div>
@@ -728,11 +716,11 @@ export function OfferRevisionSheet({
             )}
 
             {taxRegime === "uop" && (
-              <div className="rounded-lg border bg-muted/20 p-3 space-y-3">
+              <div className="bg-muted/20 space-y-3 rounded-lg border p-3">
                 <div className="flex items-center justify-between">
                   <div className="flex flex-col">
-                    <span className="font-medium text-xs">50% AKUP (Author's Copyright Deduction)</span>
-                    <span className="text-[10px] text-muted-foreground">Capped at 120,000 PLN deduction per year</span>
+                    <span className="text-xs font-medium">50% AKUP (Author's Copyright Deduction)</span>
+                    <span className="text-muted-foreground text-[10px]">Capped at 120,000 PLN deduction per year</span>
                   </div>
                   <Switch checked={uopAkup} onCheckedChange={setUopAkup} />
                 </div>
@@ -755,32 +743,32 @@ export function OfferRevisionSheet({
 
                 <div className="grid grid-cols-2 gap-3 border-t pt-2">
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-muted-foreground">Employee PPK %</Label>
+                    <Label className="text-muted-foreground text-[11px]">Employee PPK %</Label>
                     <Input
                       type="number"
                       step="0.5"
                       value={uopPpkEmployeePct}
                       onChange={(e) => setUopPpkEmployeePct(parseFloat(e.target.value) || 0)}
-                      className="h-8 text-xs font-mono"
+                      className="h-8 font-mono text-xs"
                     />
                   </div>
 
                   <div className="space-y-1">
-                    <Label className="text-[11px] text-muted-foreground">Employer PPK %</Label>
+                    <Label className="text-muted-foreground text-[11px]">Employer PPK %</Label>
                     <Input
                       type="number"
                       step="0.5"
                       value={uopPpkEmployerPct}
                       onChange={(e) => setUopPpkEmployerPct(parseFloat(e.target.value) || 0)}
-                      className="h-8 text-xs font-mono"
+                      className="h-8 font-mono text-xs"
                     />
                   </div>
                 </div>
 
                 <div className="flex items-center justify-between border-t pt-2">
                   <div className="flex flex-col">
-                    <span className="font-medium text-xs">Statutory Disability Rights (UoP)</span>
-                    <span className="text-[10px] text-muted-foreground">
+                    <span className="text-xs font-medium">Statutory Disability Rights (UoP)</span>
+                    <span className="text-muted-foreground text-[10px]">
                       35h/week (7h/day) norm + 10 extra paid vacation days
                     </span>
                   </div>
@@ -795,7 +783,7 @@ export function OfferRevisionSheet({
             {/* Benefits List */}
             <div className="space-y-2">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-foreground text-xs">Non-Cash Benefits &amp; Insurance</span>
+                <span className="text-foreground text-xs font-semibold">Non-Cash Benefits &amp; Insurance</span>
                 <Button variant="outline" size="sm" onClick={handleAddBenefit} className="h-7 gap-1 text-[11px]">
                   <Plus className="size-3" />
                   <span>Add Benefit</span>
@@ -803,13 +791,13 @@ export function OfferRevisionSheet({
               </div>
 
               {benefits.length === 0 ? (
-                <div className="rounded-lg border border-dashed p-4 text-center text-muted-foreground text-xs">
+                <div className="text-muted-foreground rounded-lg border border-dashed p-4 text-center text-xs">
                   No modular benefits attached. Click "Add Benefit" to model health, sports, or learning perks.
                 </div>
               ) : (
                 <div className="space-y-2">
                   {benefits.map((b) => (
-                    <div key={b.id} className="rounded-lg border bg-card p-3 space-y-2 text-xs">
+                    <div key={b.id} className="bg-card space-y-2 rounded-lg border p-3 text-xs">
                       <div className="flex items-center justify-between">
                         <Input
                           value={b.name}
@@ -819,13 +807,13 @@ export function OfferRevisionSheet({
                             );
                             setBenefits(updated);
                           }}
-                          className="h-7 text-xs font-medium max-w-[240px]"
+                          className="h-7 max-w-[240px] text-xs font-medium"
                         />
                         <Button
                           variant="ghost"
                           size="sm"
                           onClick={() => handleRemoveBenefit(b.id)}
-                          className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                          className="text-muted-foreground hover:text-destructive h-7 w-7 p-0"
                         >
                           <Trash2 className="size-3.5" />
                         </Button>
@@ -833,7 +821,7 @@ export function OfferRevisionSheet({
 
                       <div className="grid grid-cols-3 gap-2">
                         <div>
-                          <Label className="text-[10px] text-muted-foreground">Nominal Value (PLN)</Label>
+                          <Label className="text-muted-foreground text-[10px]">Nominal Value (PLN)</Label>
                           <Input
                             type="number"
                             value={b.nominalValuePln || ""}
@@ -843,12 +831,12 @@ export function OfferRevisionSheet({
                                 benefits.map((item) => (item.id === b.id ? { ...item, nominalValuePln: val } : item)),
                               );
                             }}
-                            className="h-7 text-xs font-mono"
+                            className="h-7 font-mono text-xs"
                           />
                         </div>
 
                         <div>
-                          <Label className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium">
+                          <Label className="text-[10px] font-medium text-emerald-600 dark:text-emerald-400">
                             Layer 1 Budget Offset (PLN)
                           </Label>
                           <Input
@@ -862,15 +850,15 @@ export function OfferRevisionSheet({
                                 ),
                               );
                             }}
-                            className="h-7 text-xs font-mono"
+                            className="h-7 font-mono text-xs"
                           />
                         </div>
 
                         <div>
-                          <Label className="text-[10px] text-muted-foreground">Layer 2 Utility %</Label>
+                          <Label className="text-muted-foreground text-[10px]">Layer 2 Utility %</Label>
                           <Input
                             type="number"
-                            value={b.subjectiveUtilityWeightPct ?? 0}
+                            value={b.subjectiveUtilityWeightPct}
                             onChange={(e) => {
                               const val = parseInt(e.target.value, 10) || 0;
                               setBenefits(
@@ -879,7 +867,7 @@ export function OfferRevisionSheet({
                                 ),
                               );
                             }}
-                            className="h-7 text-xs font-mono"
+                            className="h-7 font-mono text-xs"
                           />
                         </div>
                       </div>
@@ -887,7 +875,7 @@ export function OfferRevisionSheet({
                       {b.category === "health" && (
                         <div className="grid grid-cols-2 gap-2 border-t pt-2">
                           <div className="space-y-1">
-                            <Label className="text-[10px] text-muted-foreground">Coverage Tier</Label>
+                            <Label className="text-muted-foreground text-[10px]">Coverage Tier</Label>
                             <Select
                               value={b.tier ?? "individual"}
                               onValueChange={(t: BenefitCoverageTier) => {
@@ -920,7 +908,7 @@ export function OfferRevisionSheet({
                                     ),
                                   );
                                 }}
-                                className="h-7 text-xs font-mono"
+                                className="h-7 font-mono text-xs"
                                 placeholder="e.g. 220"
                               />
                             </div>
@@ -936,7 +924,7 @@ export function OfferRevisionSheet({
             {/* Equity Grants */}
             <div className="space-y-2 border-t pt-3">
               <div className="flex items-center justify-between">
-                <span className="font-semibold text-foreground text-xs">Equity Grants (RSU vs. ESOP)</span>
+                <span className="text-foreground text-xs font-semibold">Equity Grants (RSU vs. ESOP)</span>
                 <Button variant="outline" size="sm" onClick={handleAddEquity} className="h-7 gap-1 text-[11px]">
                   <Plus className="size-3" />
                   <span>Add Equity</span>
@@ -944,7 +932,7 @@ export function OfferRevisionSheet({
               </div>
 
               {equityGrants.map((eq) => (
-                <div key={eq.id} className="rounded-lg border bg-card p-3 space-y-2 text-xs">
+                <div key={eq.id} className="bg-card space-y-2 rounded-lg border p-3 text-xs">
                   <div className="flex items-center justify-between">
                     <Select
                       value={eq.type}
@@ -956,7 +944,7 @@ export function OfferRevisionSheet({
                         );
                       }}
                     >
-                      <SelectTrigger className="h-7 text-xs max-w-[200px]">
+                      <SelectTrigger className="h-7 max-w-[200px] text-xs">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -969,7 +957,7 @@ export function OfferRevisionSheet({
                       variant="ghost"
                       size="sm"
                       onClick={() => handleRemoveEquity(eq.id)}
-                      className="h-7 w-7 p-0 text-muted-foreground hover:text-destructive"
+                      className="text-muted-foreground hover:text-destructive h-7 w-7 p-0"
                     >
                       <Trash2 className="size-3.5" />
                     </Button>
@@ -977,7 +965,7 @@ export function OfferRevisionSheet({
 
                   <div className="grid grid-cols-3 gap-2">
                     <div>
-                      <Label className="text-[10px] text-muted-foreground">Grant Value</Label>
+                      <Label className="text-muted-foreground text-[10px]">Grant Value</Label>
                       <Input
                         type="number"
                         value={eq.totalGrantValue || ""}
@@ -987,12 +975,12 @@ export function OfferRevisionSheet({
                             equityGrants.map((item) => (item.id === eq.id ? { ...item, totalGrantValue: val } : item)),
                           );
                         }}
-                        className="h-7 text-xs font-mono"
+                        className="h-7 font-mono text-xs"
                       />
                     </div>
 
                     <div>
-                      <Label className="text-[10px] text-muted-foreground">Currency</Label>
+                      <Label className="text-muted-foreground text-[10px]">Currency</Label>
                       <Select
                         value={eq.currency}
                         onValueChange={(c: "USD" | "PLN" | "EUR") => {
@@ -1001,7 +989,7 @@ export function OfferRevisionSheet({
                           );
                         }}
                       >
-                        <SelectTrigger className="h-7 text-xs font-mono">
+                        <SelectTrigger className="h-7 font-mono text-xs">
                           <SelectValue />
                         </SelectTrigger>
                         <SelectContent>
@@ -1013,7 +1001,7 @@ export function OfferRevisionSheet({
                     </div>
 
                     <div>
-                      <Label className="text-[10px] text-muted-foreground">Vesting Years</Label>
+                      <Label className="text-muted-foreground text-[10px]">Vesting Years</Label>
                       <Input
                         type="number"
                         value={eq.vestingYears || 4}
@@ -1023,7 +1011,7 @@ export function OfferRevisionSheet({
                             equityGrants.map((item) => (item.id === eq.id ? { ...item, vestingYears: val } : item)),
                           );
                         }}
-                        className="h-7 text-xs font-mono"
+                        className="h-7 font-mono text-xs"
                       />
                     </div>
                   </div>
@@ -1032,11 +1020,11 @@ export function OfferRevisionSheet({
             </div>
 
             {/* Side-Gig Addon Slot */}
-            <div className="rounded-lg border bg-muted/20 p-3 space-y-2">
+            <div className="bg-muted/20 space-y-2 rounded-lg border p-3">
               <div className="flex items-center justify-between">
                 <div className="flex flex-col">
-                  <span className="font-semibold text-xs">Fractional Side-Gig Slot</span>
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-xs font-semibold">Fractional Side-Gig Slot</span>
+                  <span className="text-muted-foreground text-[10px]">
                     Simulate adding consulting hours without duplicate ZUS Społeczny
                   </span>
                 </div>
@@ -1046,18 +1034,18 @@ export function OfferRevisionSheet({
               {sideGigEnabled && (
                 <div className="grid grid-cols-3 gap-2 border-t pt-2">
                   <div>
-                    <Label className="text-[10px] text-muted-foreground">Hourly Rate</Label>
+                    <Label className="text-muted-foreground text-[10px]">Hourly Rate</Label>
                     <Input
                       type="number"
                       value={sideGigAmount}
                       onChange={(e) => setSideGigAmount(parseFloat(e.target.value) || 0)}
-                      className="h-7 text-xs font-mono"
+                      className="h-7 font-mono text-xs"
                     />
                   </div>
                   <div>
-                    <Label className="text-[10px] text-muted-foreground">Currency</Label>
+                    <Label className="text-muted-foreground text-[10px]">Currency</Label>
                     <Select value={sideGigCurrency} onValueChange={setSideGigCurrency}>
-                      <SelectTrigger className="h-7 text-xs font-mono">
+                      <SelectTrigger className="h-7 font-mono text-xs">
                         <SelectValue />
                       </SelectTrigger>
                       <SelectContent>
@@ -1068,12 +1056,12 @@ export function OfferRevisionSheet({
                     </Select>
                   </div>
                   <div>
-                    <Label className="text-[10px] text-muted-foreground">Hours / Week</Label>
+                    <Label className="text-muted-foreground text-[10px]">Hours / Week</Label>
                     <Input
                       type="number"
                       value={sideGigHours}
                       onChange={(e) => setSideGigHours(parseInt(e.target.value, 10) || 0)}
-                      className="h-7 text-xs font-mono"
+                      className="h-7 font-mono text-xs"
                     />
                   </div>
                 </div>

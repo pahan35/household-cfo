@@ -47,8 +47,8 @@ export function MoneyValue({
   prefix,
   align = "right",
 }: MoneyValueProps) {
-  const normCurrency = currency?.trim().toUpperCase() || "PLN";
-  const normReporting = reportingCurrency?.trim().toUpperCase() || "PLN";
+  const normCurrency = currency.trim().toUpperCase() || "PLN";
+  const normReporting = reportingCurrency.trim().toUpperCase() || "PLN";
 
   const isCrossCurrency = normCurrency !== normReporting;
   const isZeroAmount = Math.abs(amount) < 0.005;
@@ -60,14 +60,19 @@ export function MoneyValue({
     effectiveConverted = amount * rate;
   }
 
-  const alignClass =
-    align === "left"
-      ? "items-start text-left"
-      : align === "center"
-        ? "items-center text-center"
-        : "items-end text-right";
+  const alignClassMap = {
+    left: "items-start text-left",
+    center: "items-center text-center",
+    right: "items-end text-right",
+  } as const;
+  const alignClass = alignClassMap[align];
 
-  const primarySizeClass = size === "sm" ? "text-xs" : size === "lg" ? "text-base" : "text-sm";
+  const primarySizeClassMap = {
+    sm: "text-xs",
+    md: "text-sm",
+    lg: "text-base",
+  } as const;
+  const primarySizeClass = primarySizeClassMap[size];
 
   const secondarySizeClass = size === "sm" ? "text-[10px]" : "text-xs";
 
@@ -77,7 +82,7 @@ export function MoneyValue({
 
     return (
       <div className={cn("inline-flex flex-col font-mono leading-tight", alignClass, className)}>
-        <span className={cn("font-semibold text-foreground", primarySizeClass, primaryClassName)}>
+        <span className={cn("text-foreground font-semibold", primarySizeClass, primaryClassName)}>
           {prefix}
           {formatMoney(rollupPrimaryAmount, rollupPrimaryCurrency)}
         </span>
@@ -93,7 +98,7 @@ export function MoneyValue({
   // Ledger mode (default)
   return (
     <div className={cn("inline-flex flex-col font-mono leading-tight", alignClass, className)}>
-      <span className={cn("font-semibold text-foreground", primarySizeClass, primaryClassName)}>
+      <span className={cn("text-foreground font-semibold", primarySizeClass, primaryClassName)}>
         {prefix}
         {formatMoney(amount, normCurrency)}
       </span>

@@ -64,7 +64,7 @@ export async function fetchFromExternalProvider<T>(
       )) as T;
     }
     if (pathname === "/api/transaction/get") {
-      return (await adapter.getTransactions(options?.body as any)) as T;
+      return (await adapter.getTransactions(options?.body as Parameters<typeof adapter.getTransactions>[0])) as T;
     }
     if (pathname === "/api/transaction/create") {
       const txs = Array.isArray(options?.body) ? options.body : [options?.body];

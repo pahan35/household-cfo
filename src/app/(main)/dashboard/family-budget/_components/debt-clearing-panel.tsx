@@ -749,7 +749,7 @@ export function DebtClearingPanel({
                     Auto-converted using ExternalProvider exchange rate; editable.
                   </span>
                   {outflowSourceAmount && outflowDestAmount && outflowSrcCurr !== debtCurrency && (
-                    <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <div className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
                       <span>Preview:</span>
                       <MoneyValue
                         mode="ledger"
@@ -877,7 +877,7 @@ export function DebtClearingPanel({
                       Increases receivable balance of {debtAccount.name}.
                     </span>
                     {feeAmount && feeConvertedAmount && feeSourceCurr !== debtCurrency && (
-                      <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <div className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
                         <span>Preview:</span>
                         <MoneyValue
                           mode="ledger"
@@ -923,7 +923,7 @@ export function DebtClearingPanel({
                       Recorded as your personal expense; debt balance unchanged.
                     </span>
                     {feeAmount && feeConvertedAmount && feeSourceCurr !== feeExpenseCurr && (
-                      <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                      <div className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
                         <span>Preview:</span>
                         <MoneyValue
                           mode="ledger"
@@ -1093,7 +1093,7 @@ export function DebtClearingPanel({
                   />
                   <span className="text-muted-foreground text-[11px]">Pre-filled with exchange rate; editable.</span>
                   {settleDebtAmount && settleDestAmount && debtCurrency !== settleTargetCurr && (
-                    <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+                    <div className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
                       <span>Preview:</span>
                       <MoneyValue
                         mode="ledger"

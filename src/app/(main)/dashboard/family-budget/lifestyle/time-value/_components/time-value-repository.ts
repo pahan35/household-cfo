@@ -230,25 +230,25 @@ export class TimeValueRepository {
               me: {
                 ...defaults.me,
                 ...parsed.config.me,
-                device: { ...defaults.me.device, ...parsed.config.me?.device },
-                care: { ...defaults.me.care, ...parsed.config.me?.care },
-                screenTime: { ...defaults.me.screenTime, ...parsed.config.me?.screenTime },
-                reallocation: { ...defaults.me.reallocation, ...parsed.config.me?.reallocation },
-                monetization: { ...defaults.me.monetization, ...parsed.config.me?.monetization },
+                device: { ...defaults.me.device, ...parsed.config.me.device },
+                care: { ...defaults.me.care, ...parsed.config.me.care },
+                screenTime: { ...defaults.me.screenTime, ...parsed.config.me.screenTime },
+                reallocation: { ...defaults.me.reallocation, ...parsed.config.me.reallocation },
+                monetization: { ...defaults.me.monetization, ...parsed.config.me.monetization },
               },
               wife: {
                 ...defaults.wife,
                 ...parsed.config.wife,
-                device: { ...defaults.wife.device, ...parsed.config.wife?.device },
-                care: { ...defaults.wife.care, ...parsed.config.wife?.care },
-                screenTime: { ...defaults.wife.screenTime, ...parsed.config.wife?.screenTime },
-                reallocation: { ...defaults.wife.reallocation, ...parsed.config.wife?.reallocation },
+                device: { ...defaults.wife.device, ...parsed.config.wife.device },
+                care: { ...defaults.wife.care, ...parsed.config.wife.care },
+                screenTime: { ...defaults.wife.screenTime, ...parsed.config.wife.screenTime },
+                reallocation: { ...defaults.wife.reallocation, ...parsed.config.wife.reallocation },
                 opportunity: {
                   ...defaults.wife.opportunity,
                   ...parsed.config.wife.opportunity,
                   freelance: {
                     ...defaults.wife.opportunity.freelance,
-                    ...parsed.config.wife.opportunity?.freelance,
+                    ...parsed.config.wife.opportunity.freelance,
                   },
                 },
               },
@@ -393,7 +393,7 @@ export class TimeValueRepository {
     config: TimeValueMotivatorConfig;
     isOfflineFallback?: boolean;
     wasAutoMigrated?: boolean;
-    conflicts?: ConflictRecord<any>[];
+    conflicts?: ConflictRecord<unknown>[];
     status?: CloudSyncStatus;
   }> {
     try {
@@ -580,28 +580,32 @@ export class TimeValueRepository {
    * Resolves a conflict between local and remote versions.
    */
   public async resolveConflict(
-    conflict: ConflictRecord<any>,
+    conflict: ConflictRecord<unknown>,
     choice: ConflictResolutionChoice,
   ): Promise<TimeValueMotivatorConfig> {
     const current = this.loadConfig();
     let resolved: TimeValueMotivatorConfig;
 
     if (conflict.entityId === "time-value-config") {
-      resolved = choice === "keep_local" ? conflict.localVersion : conflict.remoteVersion;
+      resolved = (choice === "keep_local" ? conflict.localVersion : conflict.remoteVersion) as TimeValueMotivatorConfig;
     } else if (current.weeklyLogs.some((l) => l.id === conflict.entityId)) {
-      const chosenLog = choice === "keep_local" ? conflict.localVersion : conflict.remoteVersion;
+      const chosenLog = (
+        choice === "keep_local" ? conflict.localVersion : conflict.remoteVersion
+      ) as TimeValueMotivatorConfig["weeklyLogs"][number];
       resolved = {
         ...current,
         weeklyLogs: current.weeklyLogs.map((l) => (l.id === conflict.entityId ? chosenLog : l)),
       };
     } else if (current.personalGoals.some((g) => g.id === conflict.entityId)) {
-      const chosenGoal = choice === "keep_local" ? conflict.localVersion : conflict.remoteVersion;
+      const chosenGoal = (
+        choice === "keep_local" ? conflict.localVersion : conflict.remoteVersion
+      ) as TimeValueMotivatorConfig["personalGoals"][number];
       resolved = {
         ...current,
         personalGoals: current.personalGoals.map((g) => (g.id === conflict.entityId ? chosenGoal : g)),
       };
     } else {
-      resolved = choice === "keep_local" ? conflict.localVersion : conflict.remoteVersion;
+      resolved = (choice === "keep_local" ? conflict.localVersion : conflict.remoteVersion) as TimeValueMotivatorConfig;
     }
 
     resolved.updatedAt = new Date().toISOString();

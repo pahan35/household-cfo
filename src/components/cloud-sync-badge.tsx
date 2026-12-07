@@ -199,7 +199,6 @@ export function CloudSyncBadge<T = unknown>({
   activeConflict,
   onResolveConflict,
   className,
-  lastSyncedAt,
 }: CloudSyncBadgeProps<T>) {
   const [dialogOpen, setDialogOpen] = useState(false);
 

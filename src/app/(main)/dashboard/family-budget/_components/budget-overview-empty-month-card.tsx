@@ -33,11 +33,11 @@ export function BudgetOverviewEmptyMonthCard({
       <CardContent className="py-12">
         <Empty className="py-4">
           <EmptyHeader>
-            <EmptyMedia variant="icon" className="size-12 rounded-xl bg-muted/60 text-muted-foreground">
+            <EmptyMedia variant="icon" className="bg-muted/60 text-muted-foreground size-12 rounded-xl">
               <CalendarX2 className="size-6" />
             </EmptyMedia>
             <EmptyTitle className="text-base font-semibold">No recorded activity for {monthDisplay}</EmptyTitle>
-            <EmptyDescription className="max-w-md text-xs text-muted-foreground">
+            <EmptyDescription className="text-muted-foreground max-w-md text-xs">
               This calendar period contains no recorded budget statistics or transaction records. Stale data from
               previous months is hidden to prevent misleading budget totals.
             </EmptyDescription>

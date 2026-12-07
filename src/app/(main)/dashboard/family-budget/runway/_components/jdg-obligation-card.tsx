@@ -49,7 +49,7 @@ export function JdgObligationCard({
       <CardHeader className="pb-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Building2 className="size-5 text-primary" />
+            <Building2 className="text-primary size-5" />
             <CardTitle className="text-base font-semibold">Statutory JDG Zero-Revenue Engine</CardTitle>
           </div>
           <Badge variant="outline" className="text-xs font-normal">
@@ -65,7 +65,7 @@ export function JdgObligationCard({
       <CardContent className="space-y-6">
         {/* 1. Posture Selector */}
         <div className="space-y-2">
-          <Label className="text-xs font-medium text-muted-foreground uppercase tracking-wider">
+          <Label className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
             Operational Posture
           </Label>
           <Tabs
@@ -86,7 +86,7 @@ export function JdgObligationCard({
             </TabsList>
           </Tabs>
 
-          <div className="rounded-md border border-border/60 bg-muted/30 p-2.5 text-xs text-muted-foreground">
+          <div className="border-border/60 bg-muted/30 text-muted-foreground rounded-md border p-2.5 text-xs">
             {config.posture === "active" && (
               <p>
                 <strong>Active JDG:</strong> Obligated to pay monthly ZUS Społeczny, Składka Zdrowotna, and accounting.
@@ -188,17 +188,17 @@ export function JdgObligationCard({
             ) : (
               <div className="space-y-1.5">
                 <Label className="text-xs font-medium">Statutory Min Health</Label>
-                <div className="flex h-8 items-center rounded-md border border-border/60 bg-muted/40 px-3 text-xs tabular-nums text-foreground">
+                <div className="border-border/60 bg-muted/40 text-foreground flex h-8 items-center rounded-md border px-3 text-xs tabular-nums">
                   {formatMoney(STATUTORY_DEFAULTS.LINIOWY_MIN_HEALTH_MONTHLY, "PLN")} / mo
                 </div>
               </div>
             )}
 
             {/* Voluntary Sickness */}
-            <div className="flex items-center justify-between rounded-md border border-border/60 p-2.5">
+            <div className="border-border/60 flex items-center justify-between rounded-md border p-2.5">
               <div className="space-y-0.5">
                 <Label className="text-xs font-medium">Voluntary Sickness (Chorobowe)</Label>
-                <p className="text-[11px] text-muted-foreground">+~115 PLN/mo</p>
+                <p className="text-muted-foreground text-[11px]">+~115 PLN/mo</p>
               </div>
               <Switch
                 checked={config.voluntarySickness}
@@ -233,10 +233,10 @@ export function JdgObligationCard({
             )}
 
             {/* PFRON Rebate */}
-            <div className="flex items-center justify-between rounded-md border border-border/60 p-2.5">
+            <div className="border-border/60 flex items-center justify-between rounded-md border p-2.5">
               <div className="space-y-0.5">
                 <Label className="text-xs font-medium">PFRON Disability ZUS Rebate</Label>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-muted-foreground text-[11px]">
                   {config.pfronRebate.enabled ? `${config.pfronRebate.percentage}% pension/disability` : "Disabled"}
                 </p>
               </div>
@@ -259,10 +259,10 @@ export function JdgObligationCard({
         {/* Suspended Posture Extras */}
         {config.posture === "suspended" && (
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <div className="flex items-center justify-between rounded-md border border-border/60 p-3">
+            <div className="border-border/60 flex items-center justify-between rounded-md border p-3">
               <div className="space-y-0.5">
                 <Label className="text-xs font-medium">Voluntary NFZ Insurance</Label>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-muted-foreground text-[11px]">
                   {config.voluntaryNfzWhenSuspended
                     ? `Self-paid voluntary NFZ (~${formatMoney(config.statutoryVoluntaryNfzPln, "PLN")}/mo)`
                     : "0 PLN (covered under spouse's UoP contract)"}
@@ -305,7 +305,7 @@ export function JdgObligationCard({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-medium">Benefit Replacement Cost</Label>
-              <span className="text-[10px] text-muted-foreground">Private medical/sport</span>
+              <span className="text-muted-foreground text-[10px]">Private medical/sport</span>
             </div>
             <Input
               type="number"
@@ -319,7 +319,7 @@ export function JdgObligationCard({
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-medium">Residual Income (PLN/mo)</Label>
-              <span className="text-[10px] text-muted-foreground">Spouse/rental/dividends</span>
+              <span className="text-muted-foreground text-[10px]">Spouse/rental/dividends</span>
             </div>
             <Input
               type="number"
@@ -332,13 +332,13 @@ export function JdgObligationCard({
         </div>
 
         {/* 4. Month-1 Lagged Tax Settlement Tail */}
-        <div className="rounded-lg border border-border/60 bg-card p-4 space-y-3">
+        <div className="border-border/60 bg-card space-y-3 rounded-lg border p-4">
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Receipt className="size-4 text-amber-500" />
               <div>
                 <Label className="text-xs font-semibold">Month-1 Tax Settlement Tail (#VAT-7 & #PPE)</Label>
-                <p className="text-[11px] text-muted-foreground">
+                <p className="text-muted-foreground text-[11px]">
                   Cash-basis lag: taxes for the final billing month are paid in Month 1, then drop to 0 PLN.
                 </p>
               </div>
@@ -375,9 +375,9 @@ export function JdgObligationCard({
               </div>
 
               {(autoDetectedVat7Pln > 0 || autoDetectedPpePln > 0) && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-md bg-muted/40 px-3 py-2 text-xs">
-                  <div className="flex items-center gap-1.5 text-muted-foreground">
-                    <Sparkles className="size-3.5 text-primary" />
+                <div className="bg-muted/40 flex flex-wrap items-center justify-between gap-2 rounded-md px-3 py-2 text-xs">
+                  <div className="text-muted-foreground flex items-center gap-1.5">
+                    <Sparkles className="text-primary size-3.5" />
                     <span>
                       Detected from {referenceTaxMonth ?? "recent"} tax transactions:{" "}
                       <strong>VAT-7: {formatMoney(autoDetectedVat7Pln, "PLN")}</strong>,{" "}
@@ -387,7 +387,7 @@ export function JdgObligationCard({
                   <button
                     type="button"
                     onClick={handleApplyAutoDetectedTaxes}
-                    className="cursor-pointer text-xs font-medium text-primary underline-offset-2 hover:underline"
+                    className="text-primary cursor-pointer text-xs font-medium underline-offset-2 hover:underline"
                   >
                     Apply Detected
                   </button>

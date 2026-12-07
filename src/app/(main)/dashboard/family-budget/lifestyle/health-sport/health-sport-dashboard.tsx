@@ -7,7 +7,6 @@ import {
   Activity,
   AlertTriangle,
   Brain,
-  Calendar,
   Check,
   Dumbbell,
   HeartPulse,
@@ -16,7 +15,6 @@ import {
   Tag,
   Zap,
 } from "lucide-react";
-import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -28,7 +26,6 @@ import {
   normalizeLifestyleTag,
   type WellnessAuditItem,
   type WellnessStreamId,
-  type WellnessStreamMetric,
 } from "../../_components/lifestyle-transforms";
 import { SectionShell } from "../../_components/section-shell";
 import { useLifestyleData } from "../use-lifestyle-data";
@@ -280,44 +277,44 @@ export function HealthSportDashboard() {
     <div className="flex flex-col gap-6">
       {/* 1. Summary KPI Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-lg border bg-card p-3 shadow-xs">
-          <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="bg-card rounded-lg border p-3 shadow-xs">
+          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <HeartPulse className="size-3.5 text-rose-500" />
             <span>Wellness &amp; Sport Spend</span>
           </div>
-          <div className="mt-1 font-bold font-mono text-lg text-foreground">
+          <div className="text-foreground mt-1 font-mono text-lg font-bold">
             {formatMoney(kpis.totalCost, defaultCurrency)}
           </div>
-          <span className="text-[10px] text-muted-foreground">Multi-currency unified</span>
+          <span className="text-muted-foreground text-[10px]">Multi-currency unified</span>
         </div>
 
-        <div className="rounded-lg border bg-card p-3 shadow-xs">
-          <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="bg-card rounded-lg border p-3 shadow-xs">
+          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <Zap className="size-3.5 text-amber-500" />
             <span>Total Sessions</span>
           </div>
-          <div className="mt-1 font-bold font-mono text-lg text-foreground">{kpis.totalSessions}</div>
-          <span className="text-[10px] text-muted-foreground">Factoring pass multipliers</span>
+          <div className="text-foreground mt-1 font-mono text-lg font-bold">{kpis.totalSessions}</div>
+          <span className="text-muted-foreground text-[10px]">Factoring pass multipliers</span>
         </div>
 
-        <div className="rounded-lg border bg-card p-3 shadow-xs">
-          <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="bg-card rounded-lg border p-3 shadow-xs">
+          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <Activity className="size-3.5 text-emerald-500" />
             <span>Avg Cost / Session</span>
           </div>
-          <div className="mt-1 font-bold font-mono text-lg text-foreground">
+          <div className="text-foreground mt-1 font-mono text-lg font-bold">
             {formatMoney(kpis.avgCostPerSession, defaultCurrency)}
           </div>
-          <span className="text-[10px] text-muted-foreground">Effective session efficiency</span>
+          <span className="text-muted-foreground text-[10px]">Effective session efficiency</span>
         </div>
 
-        <div className="rounded-lg border bg-card p-3 shadow-xs">
-          <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="bg-card rounded-lg border p-3 shadow-xs">
+          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <AlertTriangle className="size-3.5 text-amber-500" />
             <span>Audit Queue</span>
           </div>
-          <div className="mt-1 font-bold font-mono text-lg text-amber-600 dark:text-amber-400">{kpis.auditCount}</div>
-          <span className="text-[10px] text-muted-foreground">Untagged &amp; package outliers</span>
+          <div className="mt-1 font-mono text-lg font-bold text-amber-600 dark:text-amber-400">{kpis.auditCount}</div>
+          <span className="text-muted-foreground text-[10px]">Untagged &amp; package outliers</span>
         </div>
       </div>
 
@@ -334,7 +331,7 @@ export function HealthSportDashboard() {
             return (
               <div
                 key={stream.streamId}
-                className="flex flex-col justify-between rounded-lg border bg-card p-4 shadow-xs"
+                className="bg-card flex flex-col justify-between rounded-lg border p-4 shadow-xs"
               >
                 <div>
                   {/* Stream Header */}
@@ -342,8 +339,8 @@ export function HealthSportDashboard() {
                     <div className="flex items-center gap-2.5">
                       <div className={`flex size-9 items-center justify-center rounded-lg ${colorClass}`}>{Icon}</div>
                       <div>
-                        <span className="font-semibold text-foreground text-sm">{stream.label}</span>
-                        <span className="block text-[11px] text-muted-foreground">
+                        <span className="text-foreground text-sm font-semibold">{stream.label}</span>
+                        <span className="text-muted-foreground block text-[11px]">
                           {stream.transactionCount} payments • {stream.totalSessions} estimated sessions
                         </span>
                       </div>
@@ -357,37 +354,37 @@ export function HealthSportDashboard() {
                   </div>
 
                   {/* Metrics Grid */}
-                  <div className="mt-4 grid grid-cols-2 gap-2 rounded-lg border bg-muted/30 p-2.5 text-xs">
+                  <div className="bg-muted/30 mt-4 grid grid-cols-2 gap-2 rounded-lg border p-2.5 text-xs">
                     <div>
-                      <span className="text-[10px] text-muted-foreground">Total Spend:</span>
-                      <span className="block font-bold font-mono text-foreground text-sm">
+                      <span className="text-muted-foreground text-[10px]">Total Spend:</span>
+                      <span className="text-foreground block font-mono text-sm font-bold">
                         {formatMoney(stream.totalCost, defaultCurrency)}
                       </span>
                     </div>
 
                     <div>
-                      <span className="text-[10px] text-muted-foreground">Effective Cost / Session:</span>
-                      <span className="block font-bold font-mono text-emerald-600 text-sm dark:text-emerald-400">
+                      <span className="text-muted-foreground text-[10px]">Effective Cost / Session:</span>
+                      <span className="block font-mono text-sm font-bold text-emerald-600 dark:text-emerald-400">
                         {formatMoney(stream.effectiveCostPerSession, defaultCurrency)}
                       </span>
                     </div>
 
                     <div className="border-t pt-1.5">
-                      <span className="text-[10px] text-muted-foreground">Cadence Gap:</span>
-                      <span className="block font-medium text-foreground">
+                      <span className="text-muted-foreground text-[10px]">Cadence Gap:</span>
+                      <span className="text-foreground block font-medium">
                         {stream.daysBetweenSessions ? `~${stream.daysBetweenSessions} days` : "Single visit"}
                       </span>
                     </div>
 
                     <div className="border-t pt-1.5">
-                      <span className="text-[10px] text-muted-foreground">Monthly Frequency:</span>
-                      <span className="block font-medium text-foreground">{stream.monthlyCadence} visits / mo</span>
+                      <span className="text-muted-foreground text-[10px]">Monthly Frequency:</span>
+                      <span className="text-foreground block font-medium">{stream.monthlyCadence} visits / mo</span>
                     </div>
                   </div>
                 </div>
 
                 {/* Recent transaction preview */}
-                <div className="mt-3 border-t pt-2 text-[11px] text-muted-foreground">
+                <div className="text-muted-foreground mt-3 border-t pt-2 text-[11px]">
                   Latest:{" "}
                   {stream.transactions.length > 0
                     ? format(getTransactionDate(stream.transactions[stream.transactions.length - 1]), "MMM d, yyyy")
@@ -405,14 +402,14 @@ export function HealthSportDashboard() {
         description="Untagged medicine/sport transactions and detected package outliers (>= 4x median single visit cost)"
       >
         {visibleAuditQueue.length === 0 ? (
-          <div className="flex h-28 items-center justify-center rounded-lg border bg-card p-6 text-center text-muted-foreground text-xs">
+          <div className="bg-card text-muted-foreground flex h-28 items-center justify-center rounded-lg border p-6 text-center text-xs">
             <div className="flex flex-col items-center gap-1.5">
               <Check className="size-5 text-emerald-500" />
               <span>All wellness and sport transactions are properly tagged and audited!</span>
             </div>
           </div>
         ) : (
-          <div className="flex flex-col divide-y rounded-lg border bg-card">
+          <div className="bg-card flex flex-col divide-y rounded-lg border">
             {visibleAuditQueue.map((item) => {
               const tx = item.transaction;
               const txDate = format(getTransactionDate(tx), "yyyy-MM-dd");
@@ -442,21 +439,21 @@ export function HealthSportDashboard() {
                     </div>
 
                     <div className="flex flex-col">
-                      <div className="flex flex-wrap items-center gap-1.5 font-medium text-foreground">
+                      <div className="text-foreground flex flex-wrap items-center gap-1.5 font-medium">
                         <span>{tx.destinationName ?? "Expense"}</span>
-                        {tx.comment && <span className="font-normal text-muted-foreground">({tx.comment})</span>}
+                        {tx.comment && <span className="text-muted-foreground font-normal">({tx.comment})</span>}
                         {item.isOutlierPackage && (
                           <Badge className="bg-amber-500/15 text-[10px] text-amber-700 dark:text-amber-300">
                             Package Outlier
                           </Badge>
                         )}
                         {activeTags.map((tag) => (
-                          <Badge key={tag} variant="secondary" className="px-1.5 py-0 font-normal text-[10px]">
+                          <Badge key={tag} variant="secondary" className="px-1.5 py-0 text-[10px] font-normal">
                             #{normalizeLifestyleTag(tag)}
                           </Badge>
                         ))}
                       </div>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-muted-foreground text-[10px]">
                         {txDate} • {item.reason}
                       </span>
                     </div>
@@ -464,12 +461,12 @@ export function HealthSportDashboard() {
 
                   <div className="flex flex-col items-end gap-2 sm:flex-row sm:items-center sm:gap-3">
                     <div className="flex shrink-0 flex-col items-end">
-                      <span className="font-bold font-mono text-foreground text-sm">
+                      <span className="text-foreground font-mono text-sm font-bold">
                         {formatMoney(item.convertedAmount, defaultCurrency)}
                       </span>
-                      {isForeign && (
-                        <span className="font-mono text-[10px] text-muted-foreground">
-                          {formatMoney(item.nativeAmount!, item.nativeCurrency!)}
+                      {isForeign && item.nativeAmount !== undefined && item.nativeCurrency !== undefined && (
+                        <span className="text-muted-foreground font-mono text-[10px]">
+                          {formatMoney(item.nativeAmount, item.nativeCurrency)}
                         </span>
                       )}
                     </div>
@@ -477,8 +474,8 @@ export function HealthSportDashboard() {
                     {/* Auto-Dismissal Timer & Quick Action Buttons */}
                     <div className="flex flex-wrap items-center gap-1.5">
                       {timerEntry ? (
-                        <div className="flex items-center gap-1.5 rounded-md border bg-muted/40 px-2 py-1">
-                          <span className="font-medium text-[11px] text-muted-foreground">
+                        <div className="bg-muted/40 flex items-center gap-1.5 rounded-md border px-2 py-1">
+                          <span className="text-muted-foreground text-[11px] font-medium">
                             {timerEntry.isPaused ? "Paused" : `Dismissing in ${timerEntry.secondsLeft}s...`}
                           </span>
                           {timerEntry.isPaused ? (
@@ -504,7 +501,7 @@ export function HealthSportDashboard() {
                             variant="ghost"
                             size="sm"
                             onClick={() => handleDismissNow(tx.id)}
-                            className="h-6 px-1.5 text-[10px] text-muted-foreground hover:text-foreground"
+                            className="text-muted-foreground hover:text-foreground h-6 px-1.5 text-[10px]"
                           >
                             Dismiss now
                           </Button>

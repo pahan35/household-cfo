@@ -5,13 +5,11 @@ import { useCallback, useEffect, useEffectEvent, useMemo, useState } from "react
 import { toast } from "sonner";
 
 import { useCloudSyncState } from "@/hooks/use-cloud-sync-state";
-import type { ConflictRecord, ConflictResolutionChoice } from "@/lib/cloud-sync-reconciler";
 
-import { getSettings, getTransactionPage } from "../../_components/external-provider-client";
+import { getTransactionPage } from "../../_components/external-provider-client";
 import type {
   ExternalProviderCategory,
   ExternalProviderCurrency,
-  ExternalProviderSettings,
   ExternalProviderTransaction,
 } from "../../_components/external-provider-data";
 import { useExternalProviderSync } from "../../_components/external-provider-sync-toolbar";
@@ -263,7 +261,7 @@ export function OfferComparatorDashboard() {
 
   if (!isRepoLoaded) {
     return (
-      <div className="flex h-48 items-center justify-center rounded-lg border bg-card p-6 text-xs text-muted-foreground">
+      <div className="bg-card text-muted-foreground flex h-48 items-center justify-center rounded-lg border p-6 text-xs">
         Loading offer comparator tracks and configuration...
       </div>
     );

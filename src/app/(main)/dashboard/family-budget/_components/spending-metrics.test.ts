@@ -19,8 +19,6 @@ import {
   type ExternalProviderCategory,
   type ExternalProviderCurrency,
   extractExchangeEntities,
-  isExpenseCategory,
-  optimizeCategoryOrderByActivity,
   organizeExpenseCategoriesByCurrencyTier,
   type StatCategoryPoint,
   type StatPingData,

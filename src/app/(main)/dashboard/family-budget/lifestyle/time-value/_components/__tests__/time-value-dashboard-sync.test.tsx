@@ -22,7 +22,7 @@ class MockLocalStorage {
 describe("TimeValueDashboard Sunday Check-In & Goal Sync across Reload", () => {
   it("persists Sunday weekly check-in log across simulated page reloads", async () => {
     const sharedStorage = new MockLocalStorage();
-    const mockFetch = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
+    const mockFetch = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
       if (init?.method === "POST") {
         const body = JSON.parse(init.body as string);
         return {
@@ -89,7 +89,7 @@ describe("TimeValueDashboard Sunday Check-In & Goal Sync across Reload", () => {
 
   it("updates personal goals and retains accelerated progress across simulated reloads", async () => {
     const sharedStorage = new MockLocalStorage();
-    const mockFetch = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
+    const mockFetch = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
       if (init?.method === "POST") {
         return {
           ok: true,
@@ -109,10 +109,10 @@ describe("TimeValueDashboard Sunday Check-In & Goal Sync across Reload", () => {
 
     // Accelerate Rome trip goal with spouse bounties
     const romeGoal = initialConfig.personalGoals.find((g) => g.id === "goal-wife-rome-spa");
-    expect(romeGoal).toBeDefined();
+    if (!romeGoal) throw new Error("Expected goal-wife-rome-spa");
 
     const acceleratedGoal: PersonalGoal = {
-      ...romeGoal!,
+      ...romeGoal,
       currentSavedPln: 3500, // saved up from 1500 to 3500 PLN
       notes: "Accelerated by freelance client retainer and meal pantry bounty.",
     };

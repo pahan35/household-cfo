@@ -135,13 +135,14 @@ describe("useCloudSyncState state logic", () => {
       />,
     );
     expect(html).toContain('data-status="syncing"');
-    expect(captured).not.toBeNull();
-    expect(typeof captured!.setSyncing).toBe("function");
-    expect(typeof captured!.setSynced).toBe("function");
-    expect(typeof captured!.setOffline).toBe("function");
-    expect(typeof captured!.setConflictDetected).toBe("function");
-    expect(typeof captured!.resolveConflict).toBe("function");
-    expect(typeof captured!.clearConflicts).toBe("function");
-    expect(typeof captured!.selectConflict).toBe("function");
+    const state = captured as ReturnType<typeof useCloudSyncState> | null;
+    if (!state) throw new Error("Expected captured hook state");
+    expect(typeof state.setSyncing).toBe("function");
+    expect(typeof state.setSynced).toBe("function");
+    expect(typeof state.setOffline).toBe("function");
+    expect(typeof state.setConflictDetected).toBe("function");
+    expect(typeof state.resolveConflict).toBe("function");
+    expect(typeof state.clearConflicts).toBe("function");
+    expect(typeof state.selectConflict).toBe("function");
   });
 });

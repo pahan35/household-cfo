@@ -5,10 +5,7 @@ import nextConfig, { validateNextConfigAuth } from "../../../next.config.mjs";
 describe("next.config headers", () => {
   it("defines global X-Robots-Tag header for all routes", async () => {
     expect(nextConfig.headers).toBeDefined();
-    if (!nextConfig.headers) {
-      throw new Error("headers() is not defined on nextConfig");
-    }
-    const headersConfig = await nextConfig.headers();
+    const headersConfig = await (nextConfig as Required<typeof nextConfig>).headers();
     const globalHeader = headersConfig.find((item: { source: string }) => item.source === "/:path*");
     expect(globalHeader).toBeDefined();
     expect(globalHeader?.headers).toContainEqual({
@@ -19,10 +16,7 @@ describe("next.config headers", () => {
 
   it("defines redirects for dashboard and legacy auth paths", async () => {
     expect(nextConfig.redirects).toBeDefined();
-    if (!nextConfig.redirects) {
-      throw new Error("redirects() is not defined on nextConfig");
-    }
-    const redirects = await nextConfig.redirects();
+    const redirects = await (nextConfig as Required<typeof nextConfig>).redirects();
     expect(redirects).toContainEqual({
       source: "/dashboard",
       destination: "/dashboard/default",

@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from "react";
 
-import { AlertCircle, Check, Loader2, ShieldCheck, Tag } from "lucide-react";
+import { AlertCircle, Check, Loader2, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -80,19 +80,21 @@ export function TaxAuditCard({
     <SectionShell
       title="Missing Tax Tag Audit"
       description="Tax transactions lacking recognized tags (#PPE, #zus, #health, #VAT-7, #belka)"
-      action={
-        !isLoading ? (
-          untaggedTransactions.length > 0 ? (
+      action={(() => {
+        if (isLoading) return undefined;
+        if (untaggedTransactions.length > 0) {
+          return (
             <Badge variant="destructive" className="font-mono text-xs">
               {untaggedTransactions.length} untagged
             </Badge>
-          ) : (
-            <Badge variant="outline" className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 text-xs">
-              All tagged
-            </Badge>
-          )
-        ) : undefined
-      }
+          );
+        }
+        return (
+          <Badge variant="outline" className="border-emerald-500/30 text-xs text-emerald-600 dark:text-emerald-400">
+            All tagged
+          </Badge>
+        );
+      })()}
       isLoading={isLoading}
       isEmpty={untaggedTransactions.length === 0}
       emptyTitle="Audit Passed: All Taxes Tagged"
@@ -106,16 +108,17 @@ export function TaxAuditCard({
           const chosenTag = selectedTags[tx.id] || "";
           const txMoney = resolveTransactionMoney(tx, categoryMap, undefined, currency);
           const sourceName = tx.sourceName ?? (tx.sourceId ? categoryMap.get(tx.sourceId)?.name : "Account");
-          const formattedDate = tx.dateTimestampISO
-            ? formatTransactionDate(tx.dateTimestampISO)
-            : tx.dateTimestamp
-              ? new Date(tx.dateTimestamp).toLocaleDateString()
-              : "Unknown date";
+          let formattedDate = "Unknown date";
+          if (tx.dateTimestampISO) {
+            formattedDate = formatTransactionDate(tx.dateTimestampISO);
+          } else if (tx.dateTimestamp) {
+            formattedDate = new Date(tx.dateTimestamp).toLocaleDateString();
+          }
 
           return (
             <div
               key={tx.id}
-              className="border-amber-500/20 bg-card/60 hover:bg-card/90 flex flex-col justify-between gap-3 rounded-lg border p-3 transition-colors sm:flex-row sm:items-center"
+              className="bg-card/60 hover:bg-card/90 flex flex-col justify-between gap-3 rounded-lg border border-amber-500/20 p-3 transition-colors sm:flex-row sm:items-center"
             >
               <div className="flex min-w-0 items-start gap-2.5">
                 <div className="rounded-md bg-amber-500/10 p-1.5 text-amber-600 dark:text-amber-400">

@@ -50,11 +50,11 @@ describe("provider-backed application adapter", () => {
   it("returns exchange and stat envelopes", async () => {
     const exchange = await adapter.exchangePing();
     expect(exchange.isSuccess).toBe(true);
-    expect(exchange.data?.items?.length).toBeGreaterThan(0);
+    expect(exchange.data.items.length).toBeGreaterThan(0);
 
     const stats = await adapter.statPing();
     expect(stats.isSuccess).toBe(true);
-    expect(stats.data?.selection?.points.length).toBeGreaterThan(0);
+    expect(stats.data.selection.points.length).toBeGreaterThan(0);
   });
 
   it("supports reset", async () => {

@@ -296,11 +296,11 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
   };
 
   return (
-    <Card className={cn("border bg-card shadow-xs", className)}>
+    <Card className={cn("bg-card border shadow-xs", className)}>
       <CardHeader className="pb-3">
         <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+            <div className="bg-primary/10 text-primary flex size-8 items-center justify-center rounded-lg">
               <Compass className="size-4" />
             </div>
             <div>
@@ -331,10 +331,10 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-7 gap-1 px-2 font-mono text-xs font-semibold hover:bg-muted"
+                  className="hover:bg-muted h-7 gap-1 px-2 font-mono text-xs font-semibold"
                   aria-label="Select month and year"
                 >
-                  <Calendar className="size-3.5 text-muted-foreground" />
+                  <Calendar className="text-muted-foreground size-3.5" />
                   <span>{format(currentDate, "MMMM yyyy")}</span>
                 </Button>
               </PopoverTrigger>
@@ -352,7 +352,7 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
                     >
                       <ChevronLeft className="size-3.5" />
                     </Button>
-                    <span className="font-semibold text-xs font-mono">{pickerYear}</span>
+                    <span className="font-mono text-xs font-semibold">{pickerYear}</span>
                     <Button
                       type="button"
                       variant="ghost"
@@ -388,12 +388,12 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
                   </div>
 
                   {/* Jump to Today Shortcut */}
-                  <div className="border-t pt-2 mt-1">
+                  <div className="mt-1 border-t pt-2">
                     <Button
                       type="button"
                       variant="ghost"
                       size="xs"
-                      className="w-full text-xs text-muted-foreground hover:text-foreground"
+                      className="text-muted-foreground hover:text-foreground w-full text-xs"
                       onClick={handleJumpToToday}
                     >
                       Jump to Today
@@ -421,7 +421,7 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
           <div className="flex items-center gap-2">
             <label
               htmlFor="travel-dest-tag"
-              className="flex items-center gap-1 font-medium text-muted-foreground text-[11px]"
+              className="text-muted-foreground flex items-center gap-1 text-[11px] font-medium"
             >
               <Tag className="size-3" />
               <span>Destination tag:</span>
@@ -446,7 +446,7 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
               <Sparkles className="mr-1 size-3 text-amber-500" />
               {showOnlyScored ? "Showing Boundary Candidates" : "Showing All Month Txs"}
             </Button>
-            <span className="text-[11px] text-muted-foreground">
+            <span className="text-muted-foreground text-[11px]">
               {scoredCandidates.length} {scoredCandidates.length === 1 ? "transaction" : "transactions"}
             </span>
           </div>
@@ -482,13 +482,13 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
 
       <CardContent className="pt-0">
         {scoredCandidates.length === 0 ? (
-          <div className="rounded-lg border border-dashed py-8 text-center text-xs text-muted-foreground">
+          <div className="text-muted-foreground rounded-lg border border-dashed py-8 text-center text-xs">
             {showOnlyScored
               ? 'No high-scoring boundary transactions found for this month. Toggle "Showing All Month Txs" to inspect every transaction.'
               : "No transactions found recorded in this month."}
           </div>
         ) : (
-          <div className="flex flex-col divide-y divide-border/60">
+          <div className="divide-border/60 flex flex-col divide-y">
             {scoredCandidates.map(({ tx, txDate, score, reasons }) => {
               const destCat = tx.destinationId ? categoryMap.get(tx.destinationId) : undefined;
               const isSubmitting = submittingTxId === tx.id;
@@ -500,7 +500,7 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
               return (
                 <div key={tx.id} className="flex flex-col justify-between gap-3 py-3 sm:flex-row sm:items-center">
                   <div className="flex min-w-0 items-start gap-3">
-                    <div className="flex size-8 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
+                    <div className="bg-muted text-muted-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
                       <ExternalProviderIcon
                         icon={destCat?.icon}
                         fallbackType={destCat?.categoryType}
@@ -510,8 +510,8 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
 
                     <div className="flex flex-col gap-1">
                       <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="font-mono text-xs text-muted-foreground">{format(txDate, "yyyy-MM-dd")}</span>
-                        <span className="font-medium text-xs text-foreground">
+                        <span className="text-muted-foreground font-mono text-xs">{format(txDate, "yyyy-MM-dd")}</span>
+                        <span className="text-foreground text-xs font-medium">
                           {destCat?.name ?? tx.destinationName ?? "Expense"}
                         </span>
                         {score > 0 && (
@@ -525,7 +525,7 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
                       </div>
 
                       {tx.comment && (
-                        <p className="max-w-md truncate text-[11px] text-muted-foreground">{tx.comment}</p>
+                        <p className="text-muted-foreground max-w-md truncate text-[11px]">{tx.comment}</p>
                       )}
 
                       {/* Reasons & Existing Tags */}
@@ -533,7 +533,7 @@ export function TravelBookendAssistant({ className, defaultDestinationTag = "" }
                         {reasons.map((reason) => (
                           <span
                             key={reason}
-                            className="inline-flex items-center rounded-sm bg-muted/60 px-1.5 py-0.2 text-[10px] text-muted-foreground"
+                            className="bg-muted/60 py-0.2 text-muted-foreground inline-flex items-center rounded-sm px-1.5 text-[10px]"
                           >
                             {reason}
                           </span>

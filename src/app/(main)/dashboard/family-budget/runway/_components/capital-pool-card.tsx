@@ -67,10 +67,10 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
         {/* Safety Floor & FX Haircut Controls */}
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           {/* Safety Floor */}
-          <div className="space-y-1.5 rounded-lg border border-border/60 bg-muted/20 p-3.5">
+          <div className="border-border/60 bg-muted/20 space-y-1.5 rounded-lg border p-3.5">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-medium">Untouchable Safety Floor (PLN)</Label>
-              <ShieldAlert className="size-3.5 text-muted-foreground" />
+              <ShieldAlert className="text-muted-foreground size-3.5" />
             </div>
             <Input
               type="number"
@@ -80,16 +80,16 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
               value={config.safetyFloorPln}
               onChange={(e) => updateConfig({ safetyFloorPln: Math.max(0, Number(e.target.value) || 0) })}
             />
-            <p className="text-[11px] text-muted-foreground">
+            <p className="text-muted-foreground text-[11px]">
               Absolute emergency minimum reserve preserved untouched during runway depletion.
             </p>
           </div>
 
           {/* FX Haircut Slider */}
-          <div className="space-y-2 rounded-lg border border-border/60 bg-muted/20 p-3.5">
+          <div className="border-border/60 bg-muted/20 space-y-2 rounded-lg border p-3.5">
             <div className="flex items-center justify-between">
               <Label className="text-xs font-medium">Foreign-Currency (FX) Haircut</Label>
-              <span className="text-xs font-semibold tabular-nums text-foreground">
+              <span className="text-foreground text-xs font-semibold tabular-nums">
                 {config.fxHaircutPct > 0 ? `+${config.fxHaircutPct}%` : `${config.fxHaircutPct}%`}
               </span>
             </div>
@@ -101,7 +101,7 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
               onValueChange={([val]) => updateConfig({ fxHaircutPct: val ?? 0 })}
               className="py-1"
             />
-            <div className="flex items-center justify-between text-[11px] text-muted-foreground">
+            <div className="text-muted-foreground flex items-center justify-between text-[11px]">
               <span>-15% (Pessimistic FX Crash)</span>
               {summary.fxAdjustmentPln !== 0 && (
                 <span className="font-medium text-amber-600 dark:text-amber-400">
@@ -116,10 +116,10 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
 
         {/* Global Pool Toggles */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-          <div className="flex items-center justify-between rounded-md border border-border/60 p-3">
+          <div className="border-border/60 flex items-center justify-between rounded-md border p-3">
             <div className="space-y-0.5">
               <Label className="text-xs font-medium">Include Off-Balance Savings</Label>
-              <p className="text-[11px] text-muted-foreground">
+              <p className="text-muted-foreground text-[11px]">
                 Accounts tagged 'exceptFromBalance' in ExternalProvider
               </p>
             </div>
@@ -129,10 +129,10 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
             />
           </div>
 
-          <div className="flex items-center justify-between rounded-md border border-border/60 p-3">
+          <div className="border-border/60 flex items-center justify-between rounded-md border p-3">
             <div className="space-y-0.5">
               <Label className="text-xs font-medium">Include Goal Categories</Label>
-              <p className="text-[11px] text-muted-foreground">Earmarked savings targets (e.g. Travel, Car)</p>
+              <p className="text-muted-foreground text-[11px]">Earmarked savings targets (e.g. Travel, Car)</p>
             </div>
             <Switch
               checked={config.includeGoals}
@@ -144,14 +144,14 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
         {/* Accounts & Goals List */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-medium uppercase tracking-wider text-muted-foreground">
+            <span className="text-muted-foreground text-xs font-medium tracking-wider uppercase">
               Available Emergency Accounts ({summary.items.filter((i) => i.included).length}/{items.length} Active)
             </span>
-            <div className="flex items-center gap-3 text-xs text-muted-foreground">
+            <div className="text-muted-foreground flex items-center gap-3 text-xs">
               <button
                 type="button"
                 onClick={handleSelectAll}
-                className="cursor-pointer text-xs font-medium text-primary underline-offset-2 hover:underline"
+                className="text-primary cursor-pointer text-xs font-medium underline-offset-2 hover:underline"
               >
                 Select All
               </button>
@@ -159,16 +159,16 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
               <button
                 type="button"
                 onClick={handleDeselectAll}
-                className="cursor-pointer text-xs font-medium text-muted-foreground underline-offset-2 hover:underline"
+                className="text-muted-foreground cursor-pointer text-xs font-medium underline-offset-2 hover:underline"
               >
                 Deselect All
               </button>
             </div>
           </div>
 
-          <div className="divide-y divide-border/60 rounded-md border border-border/60">
+          <div className="divide-border/60 border-border/60 divide-y rounded-md border">
             {items.length === 0 ? (
-              <div className="p-4 text-center text-xs text-muted-foreground">No accounts or goals found.</div>
+              <div className="text-muted-foreground p-4 text-center text-xs">No accounts or goals found.</div>
             ) : (
               items.map((item) => {
                 const isExcludedByConfig =
@@ -181,7 +181,7 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
                 return (
                   <div
                     key={item.id}
-                    className="flex items-center justify-between p-3 transition-colors hover:bg-muted/30"
+                    className="hover:bg-muted/30 flex items-center justify-between p-3 transition-colors"
                   >
                     <div className="flex items-center gap-3">
                       <input
@@ -189,29 +189,29 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
                         checked={isChecked}
                         disabled={isExcludedByConfig}
                         onChange={() => handleToggleItem(item.id, isChecked)}
-                        className="size-4 rounded border-border text-primary focus:ring-primary"
+                        className="border-border text-primary focus:ring-primary size-4 rounded"
                       />
                       <div className="space-y-0.5">
                         <div className="flex items-center gap-2">
                           {item.isGoal ? (
-                            <PiggyBank className="size-3.5 text-muted-foreground" />
+                            <PiggyBank className="text-muted-foreground size-3.5" />
                           ) : (
-                            <Wallet className="size-3.5 text-muted-foreground" />
+                            <Wallet className="text-muted-foreground size-3.5" />
                           )}
-                          <span className="text-xs font-medium text-foreground">{item.name}</span>
+                          <span className="text-foreground text-xs font-medium">{item.name}</span>
                           {item.isOffBalance && (
-                            <Badge variant="outline" className="h-4 px-1 text-[9px] text-muted-foreground">
+                            <Badge variant="outline" className="text-muted-foreground h-4 px-1 text-[9px]">
                               Off-balance
                             </Badge>
                           )}
                           {item.isGoal && (
-                            <Badge variant="outline" className="h-4 px-1 text-[9px] text-muted-foreground">
+                            <Badge variant="outline" className="text-muted-foreground h-4 px-1 text-[9px]">
                               Goal
                             </Badge>
                           )}
                         </div>
                         {isNonPln && (
-                          <p className="text-[11px] text-muted-foreground">
+                          <p className="text-muted-foreground text-[11px]">
                             Native: {formatMoney(item.nativeBalance, item.currencyCode)}
                           </p>
                         )}
@@ -219,7 +219,7 @@ export function CapitalPoolCard({ items, config, summary, onChange }: CapitalPoo
                     </div>
 
                     <div className="text-right">
-                      <div className="text-xs font-semibold tabular-nums text-foreground">
+                      <div className="text-foreground text-xs font-semibold tabular-nums">
                         {formatMoney(item.convertedPln, "PLN")}
                       </div>
                       {isNonPln && config.fxHaircutPct !== 0 && (

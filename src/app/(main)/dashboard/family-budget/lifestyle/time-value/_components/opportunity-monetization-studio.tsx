@@ -5,13 +5,10 @@ import { useState } from "react";
 import Link from "next/link";
 
 import {
-  Banknote,
   Briefcase,
   CheckCircle2,
-  Clock,
   Coins,
   ExternalLink,
-  Gift,
   Laptop,
   Palmtree,
   Plus,
@@ -163,7 +160,7 @@ export function OpportunityMonetizationStudio({
 
       <CardContent>
         <Tabs defaultValue="primary" className="space-y-4">
-          <TabsList className="grid grid-cols-2 max-w-md">
+          <TabsList className="grid max-w-md grid-cols-2">
             <TabsTrigger value="primary" className="text-xs">
               Primary: Rate &amp; Vacation Dial
             </TabsTrigger>
@@ -176,16 +173,16 @@ export function OpportunityMonetizationStudio({
           <TabsContent value="primary" className="space-y-4">
             <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
               {/* Left Column: Hourly Rate Configuration */}
-              <div className="rounded-lg border border-border/50 bg-background/50 p-4 space-y-3.5">
+              <div className="border-border/50 bg-background/50 space-y-3.5 rounded-lg border p-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-semibold text-xs">
-                    <Laptop className="size-4 text-primary" />
+                  <div className="flex items-center gap-1.5 text-xs font-semibold">
+                    <Laptop className="text-primary size-4" />
                     <span>Marginal Hourly Rate Configuration</span>
                   </div>
                   {activeOfferTitle && (
                     <Link
                       href="/dashboard/family-budget/offer-comparator"
-                      className="text-[11px] text-primary hover:underline flex items-center gap-1"
+                      className="text-primary flex items-center gap-1 text-[11px] hover:underline"
                     >
                       <span>{activeOfferTitle}</span>
                       <ExternalLink className="size-3" />
@@ -194,7 +191,7 @@ export function OpportunityMonetizationStudio({
                 </div>
 
                 <div className="flex items-center justify-between gap-4">
-                  <Label htmlFor="rate-source" className="text-xs text-muted-foreground">
+                  <Label htmlFor="rate-source" className="text-muted-foreground text-xs">
                     Sync with Offer Comparator:
                   </Label>
                   <Switch
@@ -213,7 +210,7 @@ export function OpportunityMonetizationStudio({
                   <div className="space-y-1.5">
                     <div className="flex justify-between text-xs">
                       <Label htmlFor="manual-rate">Manual Marginal Net Rate (PLN/hr):</Label>
-                      <span className="font-semibold text-primary">{primaryMonetization.manualRatePln} PLN/hr</span>
+                      <span className="text-primary font-semibold">{primaryMonetization.manualRatePln} PLN/hr</span>
                     </div>
                     <Input
                       id="manual-rate"
@@ -230,21 +227,21 @@ export function OpportunityMonetizationStudio({
                     />
                   </div>
                 ) : (
-                  <div className="rounded-md border border-primary/20 bg-primary/5 p-3 space-y-1 text-xs">
+                  <div className="border-primary/20 bg-primary/5 space-y-1 rounded-md border p-3 text-xs">
                     <div className="flex justify-between">
                       <span className="text-muted-foreground">Effective Net Hourly Rate:</span>
-                      <span className="font-bold text-foreground">
+                      <span className="text-foreground font-bold">
                         {computed.me.cashflow.effectiveHourlyRatePln} PLN / hr
                       </span>
                     </div>
-                    <p className="text-[11px] text-muted-foreground">
+                    <p className="text-muted-foreground text-[11px]">
                       Reflects active Offer Track after B2B tax brackets and social contributions.
                     </p>
                   </div>
                 )}
 
                 {/* Primary Reclaimed Cashflow Preview */}
-                <div className="border-t border-border/40 pt-2 flex justify-between text-xs">
+                <div className="border-border/40 flex justify-between border-t pt-2 text-xs">
                   <span className="text-muted-foreground">Reclaimed Drift Cashflow:</span>
                   <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                     +{computed.me.cashflow.monthlySideHustleCashflowPln.toLocaleString()} PLN/mo
@@ -253,9 +250,9 @@ export function OpportunityMonetizationStudio({
               </div>
 
               {/* Right Column: Vacation Relax vs. Day-Off Monetization Dial */}
-              <div className="rounded-lg border border-border/50 bg-background/50 p-4 space-y-3.5">
+              <div className="border-border/50 bg-background/50 space-y-3.5 rounded-lg border p-4">
                 <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-1.5 font-semibold text-xs">
+                  <div className="flex items-center gap-1.5 text-xs font-semibold">
                     <Palmtree className="size-4 text-amber-500" />
                     <span>Vacation Relax vs. Day-Off Monetization Dial</span>
                   </div>
@@ -264,14 +261,14 @@ export function OpportunityMonetizationStudio({
                   </Badge>
                 </div>
 
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-muted-foreground text-[11px] leading-relaxed">
                   Total annual pool combines vacation PTO and Polish state holidays. Protect sacred unplug vacation days
                   for trips, and optionally allocate quiet holidays to side projects or billing.
                 </p>
 
                 <div className="space-y-2">
                   <div className="flex justify-between text-xs">
-                    <span className="font-medium text-emerald-600 dark:text-emerald-400 flex items-center gap-1">
+                    <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
                       <Shield className="size-3" /> Sacred Unplug Vacation: {computed.household.sacredVacationDays} days
                     </span>
                     <span className="font-medium text-blue-600 dark:text-blue-400">
@@ -291,20 +288,20 @@ export function OpportunityMonetizationStudio({
                       }))
                     }
                   />
-                  <div className="flex justify-between text-[10px] text-muted-foreground">
+                  <div className="text-muted-foreground flex justify-between text-[10px]">
                     <span>0 days monetized (100% sacred rest)</span>
                     <span>20 days max</span>
                   </div>
                 </div>
 
-                <div className="rounded-md border border-border/50 bg-muted/20 p-2.5 flex items-center justify-between text-xs">
+                <div className="border-border/50 bg-muted/20 flex items-center justify-between rounded-md border p-2.5 text-xs">
                   <div>
                     <span className="text-muted-foreground block text-[11px]">Day-Off Monetization Yield:</span>
-                    <span className="font-semibold text-foreground">
+                    <span className="text-foreground font-semibold">
                       +{computed.me.cashflow.dayOffMonetizationAnnualPln.toLocaleString()} PLN / yr
                     </span>
                   </div>
-                  <Badge className="bg-primary/10 text-primary border-primary/25 font-semibold text-xs">
+                  <Badge className="bg-primary/10 text-primary border-primary/25 text-xs font-semibold">
                     +{computed.me.cashflow.dayOffMonetizationMonthlyPln.toLocaleString()} PLN / mo
                   </Badge>
                 </div>
@@ -315,11 +312,11 @@ export function OpportunityMonetizationStudio({
           {/* 2. SPOUSE: FREELANCE & FAMILY PET PROJECTS */}
           <TabsContent value="spouse" className="space-y-4">
             {/* Freelance Track */}
-            <div className="rounded-lg border border-border/50 bg-background/50 p-4 space-y-3">
+            <div className="border-border/50 bg-background/50 space-y-3 rounded-lg border p-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <Briefcase className="size-4 text-primary" />
-                  <span className="font-semibold text-xs">Part-Time Freelancing &amp; Micro-Services</span>
+                  <Briefcase className="text-primary size-4" />
+                  <span className="text-xs font-semibold">Part-Time Freelancing &amp; Micro-Services</span>
                 </div>
                 <Switch
                   checked={spouseOpportunity.freelance.enabled}
@@ -333,7 +330,7 @@ export function OpportunityMonetizationStudio({
               </div>
 
               {spouseOpportunity.freelance.enabled && (
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 pt-1 text-xs">
+                <div className="grid grid-cols-1 gap-3 pt-1 text-xs sm:grid-cols-2">
                   <div className="space-y-1">
                     <Label htmlFor="freelance-rate">Hourly Freelance Rate (PLN/hr):</Label>
                     <Input
@@ -370,13 +367,13 @@ export function OpportunityMonetizationStudio({
             </div>
 
             {/* Family Pet Projects & Automation Track */}
-            <div className="rounded-lg border border-border/50 bg-background/50 p-4 space-y-3">
+            <div className="border-border/50 bg-background/50 space-y-3 rounded-lg border p-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <Rocket className="size-4 text-purple-500" />
                   <div>
-                    <span className="font-semibold text-xs block">Family Pet Projects &amp; Automation</span>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="block text-xs font-semibold">Family Pet Projects &amp; Automation</span>
+                    <span className="text-muted-foreground text-[11px]">
                       Valuing money saved, household hours saved, future revenue, and milestone bounties.
                     </span>
                   </div>
@@ -481,26 +478,26 @@ export function OpportunityMonetizationStudio({
                 {config.petProjects.map((project) => (
                   <div
                     key={project.id}
-                    className="rounded-lg border border-border/50 bg-muted/10 p-3 space-y-2 text-xs flex flex-col justify-between"
+                    className="border-border/50 bg-muted/10 flex flex-col justify-between space-y-2 rounded-lg border p-3 text-xs"
                   >
                     <div>
                       <div className="flex items-start justify-between gap-1">
-                        <span className="font-semibold text-foreground">{project.title}</span>
+                        <span className="text-foreground font-semibold">{project.title}</span>
                         <Button
                           variant="ghost"
                           size="icon"
                           onClick={() => handleDeleteProject(project.id)}
-                          className="size-6 text-muted-foreground hover:text-destructive"
+                          className="text-muted-foreground hover:text-destructive size-6"
                         >
                           <Trash2 className="size-3" />
                         </Button>
                       </div>
-                      <p className="text-[11px] text-muted-foreground">{project.description}</p>
+                      <p className="text-muted-foreground text-[11px]">{project.description}</p>
                     </div>
 
                     <div className="grid grid-cols-2 gap-1.5 py-1 text-[11px]">
                       {project.monthlyExpenseSavedPln > 0 && (
-                        <div className="flex justify-between bg-background/60 p-1 rounded border border-border/30">
+                        <div className="bg-background/60 border-border/30 flex justify-between rounded border p-1">
                           <span className="text-muted-foreground">Saves:</span>
                           <span className="font-medium text-emerald-600 dark:text-emerald-400">
                             +{project.monthlyExpenseSavedPln} PLN/mo
@@ -508,7 +505,7 @@ export function OpportunityMonetizationStudio({
                         </div>
                       )}
                       {project.weeklyHouseholdHoursSaved > 0 && (
-                        <div className="flex justify-between bg-background/60 p-1 rounded border border-border/30">
+                        <div className="bg-background/60 border-border/30 flex justify-between rounded border p-1">
                           <span className="text-muted-foreground">Frees:</span>
                           <span className="font-medium text-blue-600 dark:text-blue-400">
                             +{project.weeklyHouseholdHoursSaved}h / week
@@ -516,7 +513,7 @@ export function OpportunityMonetizationStudio({
                         </div>
                       )}
                       {project.projectedLaunchMonthlyIncomePln > 0 && (
-                        <div className="flex justify-between bg-background/60 p-1 rounded border border-border/30">
+                        <div className="bg-background/60 border-border/30 flex justify-between rounded border p-1">
                           <span className="text-muted-foreground">Future Rev:</span>
                           <span className="font-medium text-purple-600 dark:text-purple-400">
                             +{project.projectedLaunchMonthlyIncomePln} PLN/mo
@@ -525,7 +522,7 @@ export function OpportunityMonetizationStudio({
                       )}
                     </div>
 
-                    <div className="flex items-center justify-between border-t border-border/40 pt-1.5 text-[11px]">
+                    <div className="border-border/40 flex items-center justify-between border-t pt-1.5 text-[11px]">
                       <button
                         type="button"
                         onClick={() => handleToggleProjectMilestone(project.id)}
@@ -547,12 +544,12 @@ export function OpportunityMonetizationStudio({
               </div>
 
               {/* Total Spouse Compound Value Badge */}
-              <div className="rounded-md border border-purple-500/20 bg-purple-500/5 p-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 rounded-md border border-purple-500/20 bg-purple-500/5 p-2.5 text-xs">
                 <div className="flex items-center gap-1.5">
                   <Sparkles className="size-4 text-purple-600 dark:text-purple-400" />
                   <span className="font-medium">Total Spouse Monthly Opportunity Value:</span>
                 </div>
-                <span className="font-bold text-foreground">
+                <span className="text-foreground font-bold">
                   +{computed.household.totalSpouseMonthlyValuePln.toLocaleString()} PLN / mo
                 </span>
               </div>

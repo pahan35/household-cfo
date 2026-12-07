@@ -2,12 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useState } from "react";
 
-import { cn } from "cn";
-import { RotateCw } from "lucide-react";
 import { toast } from "sonner";
-
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 
 import { AccountLiquidityStrip } from "./account-liquidity-strip";
 import { AccountsCard } from "./accounts-card";
@@ -302,7 +297,7 @@ export function FamilyBudgetDashboard() {
             onOpenNewDebtDialog={() => setIsInitDebtDialogOpen(true)}
           />
         </div>
-        <div className="xl:col-span-7 flex flex-col gap-4">
+        <div className="flex flex-col gap-4 xl:col-span-7">
           {selectedAccount && isThrowawayDebtAccount(selectedAccount) && (
             <DebtClearingPanel
               debtAccount={selectedAccount}

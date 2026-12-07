@@ -9,7 +9,6 @@ import type {
 } from "@/app/(main)/dashboard/family-budget/_components/external-provider-data";
 
 import {
-  DEFAULT_SYNC_CONFIG,
   getExternalProviderStore,
   LocalFileExternalProviderStore,
   SupabaseRestExternalProviderStore,
@@ -240,7 +239,7 @@ describe("SupabaseRestExternalProviderStore", () => {
 
     await store.upsertCategories([{ id: "cat-1", name: "Groceries", categoryType: 3, order: 1 }]);
 
-    expect(capturedHeaders["Prefer"]).toBe("resolution=merge-duplicates");
+    expect(capturedHeaders.Prefer).toBe("resolution=merge-duplicates");
     const parsed = JSON.parse(capturedBody);
     expect(parsed[0].id).toBe("cat-1");
     expect(parsed[0].name).toBe("Groceries");

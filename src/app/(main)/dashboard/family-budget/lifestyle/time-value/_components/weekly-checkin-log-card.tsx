@@ -2,17 +2,7 @@
 
 import { useRef, useState } from "react";
 
-import {
-  Calendar,
-  CheckCircle2,
-  Download,
-  FileText,
-  History,
-  PartyPopper,
-  Plus,
-  RotateCcw,
-  Upload,
-} from "lucide-react";
+import { Calendar, Download, History, PartyPopper, Plus, RotateCcw, Upload } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -159,9 +149,9 @@ export function WeeklyCheckInLogCard({
                     />
                   </div>
 
-                  <div className="rounded-md border border-border/50 bg-muted/20 p-2.5 space-y-1">
-                    <span className="font-semibold text-foreground block">Current Weekly Snapshot:</span>
-                    <div className="grid grid-cols-2 gap-2 text-[11px] text-muted-foreground pt-1">
+                  <div className="border-border/50 bg-muted/20 space-y-1 rounded-md border p-2.5">
+                    <span className="text-foreground block font-semibold">Current Weekly Snapshot:</span>
+                    <div className="text-muted-foreground grid grid-cols-2 gap-2 pt-1 text-[11px]">
                       <div>
                         <span>Reclaimed Drift: </span>
                         <strong className="text-foreground">{computed.household.totalWeeklyReclaimedHours}h</strong>
@@ -228,7 +218,7 @@ export function WeeklyCheckInLogCard({
               variant="ghost"
               size="sm"
               onClick={onResetDefaults}
-              className="h-8 gap-1 text-xs text-muted-foreground hover:text-destructive"
+              className="text-muted-foreground hover:text-destructive h-8 gap-1 text-xs"
             >
               <RotateCcw className="size-3.5" />
               <span>Reset</span>
@@ -239,25 +229,25 @@ export function WeeklyCheckInLogCard({
 
       <CardContent>
         {config.weeklyLogs.length === 0 ? (
-          <div className="text-center py-8 text-xs text-muted-foreground">
+          <div className="text-muted-foreground py-8 text-center text-xs">
             No check-in entries logged yet. Click &quot;Log This Week&apos;s Check-In&quot; to save your first
             reflection!
           </div>
         ) : (
           <div className="space-y-3">
             {config.weeklyLogs.map((log) => (
-              <div key={log.id} className="rounded-lg border border-border/50 bg-background/50 p-3 space-y-2 text-xs">
+              <div key={log.id} className="border-border/50 bg-background/50 space-y-2 rounded-lg border p-3 text-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
-                    <Calendar className="size-4 text-primary" />
-                    <span className="font-semibold text-foreground">Week of {log.weekStartDate}</span>
+                    <Calendar className="text-primary size-4" />
+                    <span className="text-foreground font-semibold">Week of {log.weekStartDate}</span>
                     <Badge variant="outline" className="text-[10px]">
                       {new Date(log.loggedAt).toLocaleDateString()}
                     </Badge>
                   </div>
 
                   <div className="flex items-center gap-2">
-                    <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[11px]">
+                    <Badge className="border-emerald-500/30 bg-emerald-500/15 text-[11px] text-emerald-600 dark:text-emerald-400">
                       +{log.totalHouseholdExtraCashflowPln.toLocaleString()} PLN / mo
                     </Badge>
                     <Badge variant="secondary" className="text-[11px]">
@@ -267,13 +257,13 @@ export function WeeklyCheckInLogCard({
                 </div>
 
                 {log.coupleCelebrationNotes && (
-                  <div className="rounded border border-border/30 bg-muted/20 p-2 text-[11px] text-muted-foreground flex items-center gap-1.5">
-                    <PartyPopper className="size-3.5 text-primary shrink-0" />
+                  <div className="border-border/30 bg-muted/20 text-muted-foreground flex items-center gap-1.5 rounded border p-2 text-[11px]">
+                    <PartyPopper className="text-primary size-3.5 shrink-0" />
                     <span>{log.coupleCelebrationNotes}</span>
                   </div>
                 )}
 
-                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 pt-1 text-[11px] text-muted-foreground">
+                <div className="text-muted-foreground grid grid-cols-1 gap-2 pt-1 text-[11px] sm:grid-cols-2">
                   <div>
                     <strong className="text-foreground">Me: </strong>
                     {log.me.gamingJoyHours}h joyful gaming, {log.me.socialJoyHours}h joyful social |{" "}

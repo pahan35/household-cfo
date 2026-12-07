@@ -82,7 +82,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   try {
     if (body.action === "upsert_log" || body.entry) {
-      if (!body.entry || !body.entry.weekStartDate) {
+      if (!body.entry?.weekStartDate) {
         return jsonError("Weekly log entry with weekStartDate is required", 400);
       }
       const savedEntry = await store.upsertWeeklyLog(body.entry);
@@ -90,7 +90,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     if (body.action === "upsert_goal" || body.goal) {
-      if (!body.goal || !body.goal.title) {
+      if (!body.goal?.title) {
         return jsonError("Personal goal with title is required", 400);
       }
       const savedGoal = await store.upsertGoal(body.goal);
@@ -98,7 +98,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     }
 
     if (body.action === "save_config" || body.config) {
-      if (!body.config || !body.config.me || !body.config.wife) {
+      if (!body.config?.me || !body.config.wife) {
         return jsonError("Complete time value motivator config is required", 400);
       }
       const savedConfig = await store.saveConfig(body.config);

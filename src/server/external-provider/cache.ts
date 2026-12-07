@@ -1,9 +1,11 @@
 import "server-only";
 
+import { isRedirectError } from "./credentials";
 import { createHash } from "node:crypto";
 
 export const PROXY_CACHE_TTL_MS = 5 * 60 * 60 * 1000; // 5 hours
 export const MAX_CACHE_ENTRIES = 100;
+export const UPSTREAM_COOLDOWN_MS = 30 * 1000; // 30 seconds
 
 export type CachedProxyResponse = {
   status: number;
@@ -15,6 +17,7 @@ export type CachedProxyResponse = {
 type ProxyCacheState = {
   entries: Map<string, CachedProxyResponse>;
   inflight: Map<string, Promise<CachedProxyResponse>>;
+  cooldownUntil?: number;
 };
 
 const globalState = globalThis as unknown as { __externalProviderProxyCache?: ProxyCacheState };
@@ -64,11 +67,7 @@ export function getProxyCachedResponse(
     return undefined;
   }
   if (Date.now() > entry.expiresAt) {
-    if (options?.allowStale) {
-      return entry;
-    }
-    proxyCacheState.entries.delete(key);
-    return undefined;
+    return options?.allowStale ? entry : undefined;
   }
   return entry;
 }
@@ -113,14 +112,50 @@ export async function fetchWithProxyCache(
     }
   }
 
+  const now = Date.now();
+  const cooldownUntil = proxyCacheState.cooldownUntil ?? 0;
+  if (now < cooldownUntil) {
+    const stale = proxyCacheState.entries.get(key);
+    if (stale) {
+      return stale;
+    }
+    const retryAfterSec = Math.max(1, Math.ceil((cooldownUntil - now) / 1000));
+    const body = JSON.stringify({
+      error: {
+        message: "Upstream temporarily unavailable (cooldown active)",
+        code: "upstream_cooldown",
+      },
+    });
+    return {
+      status: 503,
+      headers: [
+        ["content-type", "application/json"],
+        ["retry-after", String(retryAfterSec)],
+      ],
+      body: new TextEncoder().encode(body),
+      expiresAt: 0,
+    };
+  }
+
   const promise = (async () => {
     try {
       const res = await fetcher();
       if (res.status >= 200 && res.status < 300) {
+        proxyCacheState.cooldownUntil = 0;
         setProxyCachedResponse(key, res, options?.ttlMs ?? PROXY_CACHE_TTL_MS);
+      } else if (res.status === 429 || res.status >= 500) {
+        proxyCacheState.cooldownUntil = Date.now() + UPSTREAM_COOLDOWN_MS;
+        const stale = proxyCacheState.entries.get(key);
+        if (stale) {
+          return stale;
+        }
       }
       return res;
     } catch (err) {
+      if (isRedirectError(err)) {
+        throw err;
+      }
+      proxyCacheState.cooldownUntil = Date.now() + UPSTREAM_COOLDOWN_MS;
       // SWR fallback: if fetch failed, serve stale cached response if available
       const stale = proxyCacheState.entries.get(key);
       if (stale) {
@@ -139,6 +174,7 @@ export async function fetchWithProxyCache(
 export function clearProxyCache(): void {
   proxyCacheState.entries.clear();
   proxyCacheState.inflight.clear();
+  proxyCacheState.cooldownUntil = 0;
 }
 
 /**

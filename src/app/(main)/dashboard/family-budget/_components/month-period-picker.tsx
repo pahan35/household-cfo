@@ -66,7 +66,7 @@ export function MonthPeriodPicker({
   });
 
   // Calculate available years
-  const availableYears = useMemo(() => {
+  const _availableYears = useMemo(() => {
     const years = new Set<number>();
     for (const m of availableMonths) {
       years.add(m.year);
@@ -203,7 +203,7 @@ export function MonthPeriodPicker({
                   <Button
                     key={monthName}
                     type="button"
-                    variant={isSelected ? "default" : isAvailable ? "ghost" : "ghost"}
+                    variant={isSelected ? "default" : "ghost"}
                     size="xs"
                     disabled={!isAvailable}
                     className={cn(

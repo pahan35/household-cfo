@@ -274,7 +274,7 @@ export function CategoryRenamingDialog({
         return {
           ...item,
           editedName: newName,
-          selected: isModified ? true : item.tags.length > 0 ? item.selected : false,
+          selected: isModified || (item.tags.length > 0 && item.selected),
         };
       }),
     );
@@ -397,7 +397,7 @@ export function CategoryRenamingDialog({
             <div className="flex flex-wrap items-center gap-2">
               <span className="text-foreground font-semibold break-words">{item.currentName}</span>
               <ArrowRight className="text-muted-foreground size-3 shrink-0" />
-              {item.tags.length > 0 ? (
+              {item.tags.length > 0 &&
                 item.tags.map((tag) => (
                   <Badge
                     key={tag}
@@ -412,15 +412,15 @@ export function CategoryRenamingDialog({
                   >
                     {tag}
                   </Badge>
-                ))
-              ) : item.editedName.trim() !== item.currentName.trim() ? (
+                ))}
+              {item.tags.length === 0 && item.editedName.trim() !== item.currentName.trim() && (
                 <Badge
                   variant="outline"
-                  className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 h-4 px-1.5 text-[9px] leading-none font-medium"
+                  className="h-4 border-emerald-500/30 bg-emerald-500/10 px-1.5 text-[9px] leading-none font-medium text-emerald-700 dark:text-emerald-400"
                 >
                   Custom Rename
                 </Badge>
-              ) : null}
+              )}
               {!item.selected && (
                 <Badge variant="secondary" className="h-4 px-1.5 text-[9px] leading-none">
                   {item.editedName.trim() !== item.currentName.trim() ? "Unchecked" : "Unchanged"}
@@ -478,7 +478,7 @@ export function CategoryRenamingDialog({
     if (view === "audit") {
       if (auditItems.length === 0) {
         return (
-          <div className="flex flex-col items-center justify-center gap-2 py-8 text-center text-xs text-muted-foreground">
+          <div className="text-muted-foreground flex flex-col items-center justify-center gap-2 py-8 text-center text-xs">
             <CheckCheck className="size-6 text-emerald-600 dark:text-emerald-400" />
             <p className="font-medium">No zero-transaction or low-frequency categories found in {scope}.</p>
           </div>
@@ -488,7 +488,7 @@ export function CategoryRenamingDialog({
       return (
         <div className="flex flex-col gap-2">
           {unarchivedZeroCategories.length > 0 && (
-            <div className="flex items-center justify-between border-b pb-2 px-1 text-xs">
+            <div className="flex items-center justify-between border-b px-1 pb-2 text-xs">
               <span className="text-muted-foreground text-[11px]">
                 {unarchivedZeroCategories.length} unarchived zero-transaction categories detected
               </span>
@@ -518,11 +518,11 @@ export function CategoryRenamingDialog({
                 className={cn(
                   "flex items-center justify-between gap-3 rounded-md border p-2.5 text-xs transition-colors",
                   isZero && !isAlreadyArchived && "bg-destructive/5 border-destructive/30",
-                  isForeign && "bg-amber-500/5 border-amber-500/30",
+                  isForeign && "border-amber-500/30 bg-amber-500/5",
                   isLow && "bg-card border-border/70",
                 )}
               >
-                <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex min-w-0 items-center gap-2.5">
                   {isZero && !isAlreadyArchived && !audit.category.deleted ? (
                     <Checkbox
                       checked={isSelected}
@@ -540,9 +540,9 @@ export function CategoryRenamingDialog({
                     <div className="size-4 shrink-0" />
                   )}
 
-                  <div className="flex flex-col gap-0.5 min-w-0">
+                  <div className="flex min-w-0 flex-col gap-0.5">
                     <div className="flex flex-wrap items-center gap-1.5">
-                      <span className="font-semibold text-foreground truncate">{audit.category.name}</span>
+                      <span className="text-foreground truncate font-semibold">{audit.category.name}</span>
                       <Badge variant="outline" className="h-4 px-1 font-mono text-[9px] leading-none">
                         #{audit.category.order ?? 0}
                       </Badge>
@@ -559,7 +559,7 @@ export function CategoryRenamingDialog({
                       {isForeign && (
                         <Badge
                           variant="outline"
-                          className="h-4 px-1.5 text-[9px] leading-none text-amber-700 dark:text-amber-400 border-amber-500/40 bg-amber-500/10"
+                          className="h-4 border-amber-500/40 bg-amber-500/10 px-1.5 text-[9px] leading-none text-amber-700 dark:text-amber-400"
                         >
                           Standalone Foreign
                         </Badge>
@@ -571,11 +571,15 @@ export function CategoryRenamingDialog({
                       )}
                     </div>
                     <span className="text-muted-foreground text-[10px]">
-                      {audit.lastActiveDate
-                        ? `Last active: ${audit.lastActiveDate.toLocaleDateString()}`
-                        : isForeign
-                          ? "Standalone foreign currency category (preserved)"
-                          : "No recorded transactions in lifetime"}
+                      {(() => {
+                        if (audit.lastActiveDate) {
+                          return `Last active: ${audit.lastActiveDate.toLocaleDateString()}`;
+                        }
+                        if (isForeign) {
+                          return "Standalone foreign currency category (preserved)";
+                        }
+                        return "No recorded transactions in lifetime";
+                      })()}
                     </span>
                   </div>
                 </div>

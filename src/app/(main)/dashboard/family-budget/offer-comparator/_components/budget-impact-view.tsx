@@ -88,8 +88,8 @@ export function BudgetImpactView({ tracks, config, liveRates = {} }: BudgetImpac
   return (
     <div className="flex flex-col gap-6">
       {/* 1. Family Budget Coverage & Savings Rate */}
-      <Card className="border bg-card shadow-xs">
-        <CardHeader className="pb-3 border-b">
+      <Card className="bg-card border shadow-xs">
+        <CardHeader className="border-b pb-3">
           <div className="flex items-center gap-2">
             <PiggyBank className="size-4 text-emerald-500" />
             <CardTitle className="text-base font-semibold">Family Budget Impact &amp; Expense Coverage</CardTitle>
@@ -109,7 +109,7 @@ export function BudgetImpactView({ tracks, config, liveRates = {} }: BudgetImpac
                   <TableHead className="text-right">Net Monthly Cashflow</TableHead>
                   <TableHead className="text-right">Expense Coverage</TableHead>
                   <TableHead className="text-right">Savings Goal Margin</TableHead>
-                  <TableHead className="text-right pr-4">Savings Rate %</TableHead>
+                  <TableHead className="pr-4 text-right">Savings Rate %</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -119,15 +119,15 @@ export function BudgetImpactView({ tracks, config, liveRates = {} }: BudgetImpac
                     const isPositiveSavings = surplusAboveSavingsGoal >= 0;
 
                     return (
-                      <TableRow key={track.id} className="text-xs hover:bg-muted/30">
-                        <TableCell className="pl-4 py-3">
+                      <TableRow key={track.id} className="hover:bg-muted/30 text-xs">
+                        <TableCell className="py-3 pl-4">
                           <div className="flex flex-col">
-                            <span className="font-medium text-foreground">{track.companyName}</span>
-                            <span className="text-[11px] text-muted-foreground">{activeRev.title}</span>
+                            <span className="text-foreground font-medium">{track.companyName}</span>
+                            <span className="text-muted-foreground text-[11px]">{activeRev.title}</span>
                           </div>
                         </TableCell>
 
-                        <TableCell className="text-right font-mono font-bold text-foreground">
+                        <TableCell className="text-foreground text-right font-mono font-bold">
                           {formatMoney(netMonthly, "PLN")}
                         </TableCell>
 
@@ -150,7 +150,7 @@ export function BudgetImpactView({ tracks, config, liveRates = {} }: BudgetImpac
                           </span>
                         </TableCell>
 
-                        <TableCell className="text-right pr-4 font-mono font-medium">
+                        <TableCell className="pr-4 text-right font-mono font-medium">
                           {savingsRatePct.toFixed(1)}%
                         </TableCell>
                       </TableRow>
@@ -165,8 +165,8 @@ export function BudgetImpactView({ tracks, config, liveRates = {} }: BudgetImpac
 
       {/* 2. Historical Career Archive & CPI Purchasing Power */}
       {historicalRevisions.length > 0 && (
-        <Card className="border bg-card shadow-xs">
-          <CardHeader className="pb-3 border-b">
+        <Card className="bg-card border shadow-xs">
+          <CardHeader className="border-b pb-3">
             <div className="flex items-center gap-2">
               <History className="size-4 text-purple-500" />
               <CardTitle className="text-base font-semibold">
@@ -187,17 +187,17 @@ export function BudgetImpactView({ tracks, config, liveRates = {} }: BudgetImpac
                     <TableHead className="w-[240px] pl-4">Past Employer &amp; Revision</TableHead>
                     <TableHead className="text-center">Effective Month</TableHead>
                     <TableHead className="text-right">Nominal Net (At The Time)</TableHead>
-                    <TableHead className="text-right pr-4">Today's Real Purchasing Power</TableHead>
+                    <TableHead className="pr-4 text-right">Today's Real Purchasing Power</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
                   {historicalRevisions.map(({ track, revision, nominalNetMonthlyPln, realPurchasingPowerPln }) => {
                     return (
-                      <TableRow key={revision.id} className="text-xs hover:bg-muted/30">
-                        <TableCell className="pl-4 py-3">
+                      <TableRow key={revision.id} className="hover:bg-muted/30 text-xs">
+                        <TableCell className="py-3 pl-4">
                           <div className="flex flex-col">
-                            <span className="font-medium text-foreground">{track.companyName}</span>
-                            <span className="text-[11px] text-muted-foreground">{revision.title}</span>
+                            <span className="text-foreground font-medium">{track.companyName}</span>
+                            <span className="text-muted-foreground text-[11px]">{revision.title}</span>
                           </div>
                         </TableCell>
 
@@ -207,13 +207,13 @@ export function BudgetImpactView({ tracks, config, liveRates = {} }: BudgetImpac
                           </Badge>
                         </TableCell>
 
-                        <TableCell className="text-right font-mono text-muted-foreground">
+                        <TableCell className="text-muted-foreground text-right font-mono">
                           {formatMoney(nominalNetMonthlyPln, "PLN")} / mo
                         </TableCell>
 
-                        <TableCell className="text-right pr-4">
+                        <TableCell className="pr-4 text-right">
                           <div className="flex flex-col items-end">
-                            <span className="font-mono font-bold text-foreground">
+                            <span className="text-foreground font-mono font-bold">
                               {formatMoney(realPurchasingPowerPln, "PLN")} / mo
                             </span>
                             <span className="text-[10px] text-emerald-600 dark:text-emerald-400">

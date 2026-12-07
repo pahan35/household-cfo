@@ -1,17 +1,13 @@
 "use client";
 
-import { useMemo } from "react";
-
 import { cn } from "cn";
-import { ArrowDownRight, ArrowLeftRight, Layers, Percent, Receipt, ShieldAlert } from "lucide-react";
+import { ArrowLeftRight, Layers, Receipt } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { Card, CardContent } from "@/components/ui/card";
-import { Progress } from "@/components/ui/progress";
 
 import { formatMoney } from "./external-provider-data";
 import { SectionShell } from "./section-shell";
-import type { FxFrictionResult, TagTaxAggregate, TaxBreakdownResult } from "./tax-transforms";
+import type { FxFrictionResult, TaxBreakdownResult } from "./tax-transforms";
 
 export interface TaxBreakdownCardProps {
   taxBreakdown: TaxBreakdownResult;
@@ -48,7 +44,7 @@ export function TaxBreakdownCard({
   onSelectTag,
   isLoading = false,
 }: TaxBreakdownCardProps) {
-  const { totalTaxesConverted, personalTags, passThroughTags, untaggedCount, untaggedTotalConverted } = taxBreakdown;
+  const { totalTaxesConverted, personalTags } = taxBreakdown;
 
   const resolvedNetZus = netZus ?? Math.max(0, grossZus - pfronCashback);
   const passThroughVat = controlledVat ?? taxBreakdown.totalPassThroughConverted;
@@ -115,7 +111,7 @@ export function TaxBreakdownCard({
               </div>
               <div className="flex flex-col">
                 <span className="text-muted-foreground">FX & VAT-7 Drag</span>
-                <span className="font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+                <span className="font-semibold text-amber-600 tabular-nums dark:text-amber-400">
                   {fxFriction > 0 ? `-${formatMoney(fxFriction, currency)}` : formatMoney(0, currency)}
                 </span>
                 <span className="text-muted-foreground text-[10px]">
@@ -126,7 +122,7 @@ export function TaxBreakdownCard({
               </div>
               <div className="flex flex-col">
                 <span className="text-muted-foreground">Net ZUS Contribution</span>
-                <span className="font-semibold tabular-nums text-purple-600 dark:text-purple-400">
+                <span className="font-semibold text-purple-600 tabular-nums dark:text-purple-400">
                   -{formatMoney(resolvedNetZus, currency)}
                 </span>
                 <span className="text-muted-foreground text-[10px]">
@@ -135,14 +131,14 @@ export function TaxBreakdownCard({
               </div>
               <div className="flex flex-col">
                 <span className="text-muted-foreground">Personal Taxes (PPE / PIT)</span>
-                <span className="font-semibold tabular-nums text-rose-600 dark:text-rose-400">
+                <span className="font-semibold text-rose-600 tabular-nums dark:text-rose-400">
                   -{formatMoney(nonZusPersonalTaxes, currency)}
                 </span>
                 <span className="text-muted-foreground text-[10px]">Income tax & healthcare</span>
               </div>
               <div className="flex flex-col">
                 <span className="text-muted-foreground">Net Disposable Cash</span>
-                <span className="font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                <span className="font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
                   {formatMoney(netDisposableIncome, currency)}
                 </span>
                 <span className="text-muted-foreground text-[10px]">Actual take-home cash</span>
@@ -158,7 +154,7 @@ export function TaxBreakdownCard({
             onClick={() => onSelectTag?.(isVatSelected ? null : "vat")}
             className={cn(
               "flex w-full cursor-pointer items-center justify-between rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-left transition-colors hover:bg-amber-500/10",
-              isVatSelected && "ring-2 ring-amber-500 border-amber-500",
+              isVatSelected && "border-amber-500 ring-2 ring-amber-500",
             )}
           >
             <div className="flex items-center gap-2.5">
@@ -167,17 +163,17 @@ export function TaxBreakdownCard({
               </div>
               <div className="flex flex-col">
                 <div className="flex items-center gap-1.5">
-                  <span className="text-xs font-semibold text-foreground">VAT-7 Remittance</span>
+                  <span className="text-foreground text-xs font-semibold">VAT-7 Remittance</span>
                   <Badge
                     variant="outline"
-                    className="border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-300 text-[10px] font-normal px-1 py-0"
+                    className="border-amber-500/30 bg-amber-500/10 px-1 py-0 text-[10px] font-normal text-amber-700 dark:text-amber-300"
                   >
                     Neutral Pass-Through
                   </Badge>
                   {fxFrictionDetails && fxFrictionDetails.vatDragLossPln > 0 && (
                     <Badge
                       variant="destructive"
-                      className="bg-amber-600/15 text-amber-700 dark:text-amber-300 border-amber-600/30 text-[10px] font-normal px-1.5 py-0"
+                      className="border-amber-600/30 bg-amber-600/15 px-1.5 py-0 text-[10px] font-normal text-amber-700 dark:text-amber-300"
                     >
                       -PLN {fxFrictionDetails.vatDragLossPln.toFixed(2)} (-$
                       {fxFrictionDetails.vatDragLossUsd.toFixed(2)} FX Loss)
@@ -190,7 +186,7 @@ export function TaxBreakdownCard({
                     fxFrictionDetails.vatDragLossPln > 0 &&
                     fxFrictionDetails.invoicedUsdVat &&
                     fxFrictionDetails.expendedUsdForVat && (
-                      <span className="block text-[10px] text-amber-700/80 dark:text-amber-300/80 font-mono mt-0.5">
+                      <span className="mt-0.5 block font-mono text-[10px] text-amber-700/80 dark:text-amber-300/80">
                         Collected: ${fxFrictionDetails.invoicedUsdVat.toFixed(2)} at NBP{" "}
                         {fxFrictionDetails.nbpRate?.toFixed(2)} · Expended: $
                         {fxFrictionDetails.expendedUsdForVat.toFixed(2)} at sell{" "}
@@ -201,10 +197,10 @@ export function TaxBreakdownCard({
               </div>
             </div>
             <div className="text-right">
-              <span className="text-sm font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+              <span className="text-sm font-semibold text-amber-600 tabular-nums dark:text-amber-400">
                 {formatMoney(passThroughVat, currency)}
               </span>
-              <div className="text-[10px] text-muted-foreground">#VAT-7</div>
+              <div className="text-muted-foreground text-[10px]">#VAT-7</div>
             </div>
           </button>
         )}
@@ -279,7 +275,7 @@ export function TaxBreakdownCard({
                       : `${item.transactionCount} ${item.transactionCount === 1 ? "payment" : "payments"}`}
                   </div>
                   <div className="text-right">
-                    <div className="font-semibold tabular-nums text-rose-600 dark:text-rose-400">
+                    <div className="font-semibold text-rose-600 tabular-nums dark:text-rose-400">
                       -{formatMoney(displayAmount, currency)}
                     </div>
                     {item.byCurrency.length > 1 && (
@@ -317,7 +313,7 @@ export function TaxBreakdownCard({
                     ? `VAT drag: -${formatMoney(fxFrictionDetails.vatDragLossPln, currency)}`
                     : "Trade spread"}
                 </div>
-                <div className="text-right font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+                <div className="text-right font-semibold text-amber-600 tabular-nums dark:text-amber-400">
                   -{formatMoney(fxFriction, currency)}
                 </div>
               </div>

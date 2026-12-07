@@ -301,7 +301,7 @@ export function aggregateDonutData(input: AggregateDonutInput): DonutAggregateRe
   const categoryMap =
     input.categories instanceof Map
       ? input.categories
-      : new Map<string, ExternalProviderCategory>((input.categories ?? []).map((c) => [c.id, c]));
+      : new Map<string, ExternalProviderCategory>(input.categories.map((c) => [c.id, c]));
 
   const fromDate = dateRange?.from ? new Date(dateRange.from) : null;
   const toDate = dateRange?.to ? new Date(dateRange.to) : null;
@@ -593,7 +593,7 @@ export function buildMonthlyTrendSeries(input: TrendSeriesInput): MonthlyTrendPo
   const categoryMap =
     input.categories instanceof Map
       ? input.categories
-      : new Map<string, ExternalProviderCategory>((input.categories ?? []).map((c) => [c.id, c]));
+      : new Map<string, ExternalProviderCategory>(input.categories.map((c) => [c.id, c]));
 
   const fromDate = from ? new Date(from) : null;
   const toDate = to ? new Date(to) : null;
@@ -662,18 +662,16 @@ export function buildMonthlyTrendSeries(input: TrendSeriesInput): MonthlyTrendPo
     bucket.count += 1;
   }
 
-  const sortedKeys = Array.from(monthBuckets.keys()).sort();
-  return sortedKeys.map((key) => {
-    const bucket = monthBuckets.get(key)!;
-    return {
+  return Array.from(monthBuckets.entries())
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([key, bucket]) => ({
       monthKey: key,
       monthLabel: format(bucket.date, "MMM yyyy"),
       expenses: Math.round(bucket.expenses * 100) / 100,
       income: Math.round(bucket.income * 100) / 100,
       net: Math.round((bucket.income - bucket.expenses) * 100) / 100,
       transactionCount: bucket.count,
-    };
-  });
+    }));
 }
 
 // ---------------------------------------------------------------------------
@@ -823,7 +821,7 @@ export function detectTravelEpisodeTiers(input: {
   const categoryMap =
     input.categories instanceof Map
       ? input.categories
-      : new Map<string, ExternalProviderCategory>((input.categories ?? []).map((c) => [c.id, c]));
+      : new Map<string, ExternalProviderCategory>(input.categories.map((c) => [c.id, c]));
 
   const excludedDestinationTags = new Set<string>(EXCLUDED_LIFESTYLE_DESTINATION_TAGS);
   for (const ex of travelConfig?.tagExclusions ?? []) {
@@ -1215,7 +1213,7 @@ export function findUntaggedTripCandidates(input: {
   const categoryMap =
     input.categories instanceof Map
       ? input.categories
-      : new Map<string, ExternalProviderCategory>((input.categories ?? []).map((c) => [c.id, c]));
+      : new Map<string, ExternalProviderCategory>(input.categories.map((c) => [c.id, c]));
 
   const startMs = new Date(startDate).setHours(0, 0, 0, 0);
   const endMs = new Date(endDate).setHours(23, 59, 59, 999);
@@ -1318,7 +1316,12 @@ export function detectConcertEvents(input: {
 
     const firstDate = getTransactionDate(txs[0]);
     const lastDate = getTransactionDate(txs[txs.length - 1]);
-    const validConcertDate = isValid(lastDate) ? lastDate : isValid(firstDate) ? firstDate : new Date(0);
+    let validConcertDate = new Date(0);
+    if (isValid(lastDate)) {
+      validConcertDate = lastDate;
+    } else if (isValid(firstDate)) {
+      validConcertDate = firstDate;
+    }
     const concertDateStr = format(validConcertDate, "yyyy-MM-dd");
 
     let ticketCount = 0;
@@ -1543,7 +1546,7 @@ export function computeWellnessMetrics(input: {
   const categoryMap =
     input.categories instanceof Map
       ? input.categories
-      : new Map<string, ExternalProviderCategory>((input.categories ?? []).map((c) => [c.id, c]));
+      : new Map<string, ExternalProviderCategory>(input.categories.map((c) => [c.id, c]));
 
   const streamBuckets: Record<
     WellnessStreamId,
@@ -1778,7 +1781,7 @@ export function computeLearningMetrics(input: {
   const categoryMap =
     input.categories instanceof Map
       ? input.categories
-      : new Map<string, ExternalProviderCategory>((input.categories ?? []).map((c) => [c.id, c]));
+      : new Map<string, ExternalProviderCategory>(input.categories.map((c) => [c.id, c]));
 
   const facetBuckets: Record<string, { label: string; amount: number; count: number }> = {
     platform: { label: "Platforms & Subscriptions", amount: 0, count: 0 },

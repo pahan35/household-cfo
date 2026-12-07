@@ -65,7 +65,7 @@ function LifestyleHeader() {
         <div className="space-y-1">
           <div className="flex items-center gap-2">
             <h1 className="text-3xl tracking-tight">Lifestyle &amp; Tags</h1>
-            <span className="rounded-full bg-primary/10 px-2.5 py-0.5 font-medium text-primary text-xs">
+            <span className="bg-primary/10 text-primary rounded-full px-2.5 py-0.5 text-xs font-medium">
               {transactions.length > 0 ? `${transactions.length.toLocaleString()} tx` : "Loading..."}
             </span>
           </div>
@@ -88,7 +88,7 @@ function LifestyleHeader() {
 
       {/* In-Page Navigation Bar */}
       <nav aria-label="Lifestyle navigation" className="flex items-center overflow-x-auto border-b pb-2">
-        <div className="inline-flex items-center gap-1 rounded-lg bg-muted/60 p-1">
+        <div className="bg-muted/60 inline-flex items-center gap-1 rounded-lg p-1">
           {LIFESTYLE_NAV_ITEMS.map((item) => {
             const isActive = item.exact
               ? pathname === item.href
@@ -100,7 +100,7 @@ function LifestyleHeader() {
                 key={item.id}
                 href={item.href}
                 className={cn(
-                  "flex items-center gap-2 rounded-md px-3 py-1.5 font-medium text-xs transition-colors",
+                  "flex items-center gap-2 rounded-md px-3 py-1.5 text-xs font-medium transition-colors",
                   isActive
                     ? "bg-background text-foreground shadow-sm"
                     : "text-muted-foreground hover:bg-background/50 hover:text-foreground",

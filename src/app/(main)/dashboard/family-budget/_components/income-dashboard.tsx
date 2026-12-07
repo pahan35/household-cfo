@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 
 import { cn } from "cn";
-import { format, startOfMonth } from "date-fns";
+import { format } from "date-fns";
 import { Banknote, Calendar, ChevronLeft, ChevronRight, RotateCw } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -15,8 +15,6 @@ import {
   buildLastTransactionMap,
   CategoryType,
   type ExternalProviderCategory,
-  type ExternalProviderCurrency,
-  type ExternalProviderSettings,
   type ExternalProviderTransaction,
   formatMoney,
   type StatPingData,
@@ -137,7 +135,7 @@ export function IncomeDashboard() {
         if (!months.has(currentMonth)) {
           setActiveMonthKey(latest);
           const y = parseInt(latest.slice(0, 4), 10);
-          if (!isNaN(y)) setActiveYear(y);
+          if (!Number.isNaN(y)) setActiveYear(y);
         }
       }
     }
@@ -156,7 +154,7 @@ export function IncomeDashboard() {
     for (const tx of transactions) {
       if (tx.deleted) continue;
       const m = getTransactionMonthKey(tx);
-      if (m && m.startsWith(`${activeYear}-`)) {
+      if (m?.startsWith(`${activeYear}-`)) {
         months.add(m);
       }
     }
@@ -173,7 +171,7 @@ export function IncomeDashboard() {
       let annualSum = 0;
       for (const p of points) {
         const dStr = p.id ?? parsePointDate(p)?.dateStr;
-        if (dStr && dStr.startsWith(`${activeYear}-`)) {
+        if (dStr?.startsWith(`${activeYear}-`)) {
           for (const cat of p.categories ?? []) {
             const catMeta = categoryMap.get(cat.id);
             if (catMeta?.categoryType === CategoryType.Income) continue;
@@ -401,7 +399,7 @@ export function IncomeDashboard() {
       {/* Top Header & Unified Period Control Bar */}
       <div className="flex flex-col gap-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-xs text-muted-foreground">
+          <div className="text-muted-foreground flex items-center gap-2 text-xs">
             <Banknote className="size-4 text-emerald-600 dark:text-emerald-400" />
             <span>Multi-currency cash flow, tag-attributed tax deductions, and disposable income</span>
           </div>
@@ -451,7 +449,7 @@ export function IncomeDashboard() {
               >
                 <ChevronLeft className="size-4" />
               </Button>
-              <div className="border-border/60 bg-background/80 flex items-center gap-1.5 rounded-lg border px-3 py-1 font-medium text-xs">
+              <div className="border-border/60 bg-background/80 flex items-center gap-1.5 rounded-lg border px-3 py-1 text-xs font-medium">
                 <Calendar className="text-muted-foreground size-3.5" />
                 <span>{periodMode === "year" ? String(activeYear) : formatMonthLabel(activeMonthKey)}</span>
               </div>
@@ -472,7 +470,7 @@ export function IncomeDashboard() {
               <div className="flex flex-wrap items-center gap-1.5">
                 <Badge
                   variant="outline"
-                  className="border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-mono text-[11px] gap-1"
+                  className="gap-1 border-emerald-500/30 bg-emerald-500/10 font-mono text-[11px] text-emerald-700 dark:text-emerald-300"
                 >
                   <span>vs {incomeMetrics.yoy.priorPeriodLabel}:</span>
                   <span className="font-semibold">
@@ -571,7 +569,7 @@ export function IncomeDashboard() {
           setPeriodMode("month");
           setActiveMonthKey(monthKey);
           const y = parseInt(monthKey.slice(0, 4), 10);
-          if (!isNaN(y)) setActiveYear(y);
+          if (!Number.isNaN(y)) setActiveYear(y);
         }}
       />
 

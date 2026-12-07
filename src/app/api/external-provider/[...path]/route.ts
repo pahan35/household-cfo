@@ -105,20 +105,20 @@ async function handler(request: NextRequest, context: CatchAllContext): Promise<
             // Ignore malformed JSON in query body
           }
         }
-        result = await adapter.getTransactions(query as any);
+        result = await adapter.getTransactions(query as Parameters<typeof adapter.getTransactions>[0]);
       } else if (upstreamPath === "/api/transaction/create") {
         let body: unknown;
         if (requestBody && requestBody.byteLength > 0) {
           body = JSON.parse(new TextDecoder().decode(requestBody));
         }
         const list = Array.isArray(body) ? body : [body];
-        result = await adapter.createTransactions(list as any);
+        result = await adapter.createTransactions(list as Parameters<typeof adapter.createTransactions>[0]);
       } else if (upstreamPath === "/api/transaction/update") {
-        let body: any = {};
+        let body: unknown = {};
         if (requestBody && requestBody.byteLength > 0) {
           body = JSON.parse(new TextDecoder().decode(requestBody));
         }
-        result = await adapter.updateTransaction(body);
+        result = await adapter.updateTransaction(body as Parameters<typeof adapter.updateTransaction>[0]);
       } else if (upstreamPath === "/stat/ping") {
         const dataParam = request.nextUrl.searchParams.get("data") ?? undefined;
         result = await adapter.statPing(dataParam);

@@ -179,7 +179,7 @@ export function CategoryOrganizationDialog({
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col sm:max-w-3xl gap-0 overflow-hidden p-0">
+      <DialogContent className="flex max-h-[90vh] max-w-3xl flex-col gap-0 overflow-hidden p-0 sm:max-w-3xl">
         <DialogHeader className="border-border/60 border-b px-6 pt-6 pb-4">
           <div className="flex items-center gap-2">
             <Sparkles className="text-primary size-5" />
@@ -198,7 +198,7 @@ export function CategoryOrganizationDialog({
             <Tabs value={strategy} onValueChange={(val) => setStrategy(val as CategoryOrganizationStrategy)}>
               <TabsList className="h-8">
                 <TabsTrigger value="smart-order" className="gap-1.5 text-xs">
-                  <Sparkles className="size-3 text-primary" />
+                  <Sparkles className="text-primary size-3" />
                   <span>Smart Order</span>
                 </TabsTrigger>
                 <TabsTrigger value="tier-cleanup" className="gap-1.5 text-xs">
@@ -237,15 +237,15 @@ export function CategoryOrganizationDialog({
           <div className="flex flex-wrap items-center gap-2">
             {hasChanges ? (
               <>
-                <Badge variant="outline" className="h-5 gap-1 border-primary/30 px-1.5 font-medium text-primary">
+                <Badge variant="outline" className="border-primary/30 text-primary h-5 gap-1 px-1.5 font-medium">
                   {activeCount} {activeCount === 1 ? "category" : "categories"} to reorganize
                 </Badge>
                 {passiveCount > 0 && (
-                  <Badge variant="secondary" className="h-5 px-1.5 text-[10px] text-muted-foreground font-normal">
+                  <Badge variant="secondary" className="text-muted-foreground h-5 px-1.5 text-[10px] font-normal">
                     +{passiveCount} ripple shifts
                   </Badge>
                 )}
-                <span className="text-muted-foreground text-[11px] hidden sm:inline">
+                <span className="text-muted-foreground hidden text-[11px] sm:inline">
                   {strategy === "smart-order"
                     ? "Ranked by activity decay score"
                     : "Aligned to primary → foreign → archived → removed tiers"}
@@ -254,7 +254,7 @@ export function CategoryOrganizationDialog({
             ) : (
               <div className="flex items-center gap-1.5 text-emerald-600 dark:text-emerald-400">
                 <CheckCircle2 className="size-4" />
-                <span className="font-medium text-[11px]">All categories already in canonical order</span>
+                <span className="text-[11px] font-medium">All categories already in canonical order</span>
               </div>
             )}
           </div>
@@ -262,13 +262,13 @@ export function CategoryOrganizationDialog({
           {hasChanges && (
             <Tabs value={filter} onValueChange={(val) => setFilter(val as CategoryDiffFilter)}>
               <TabsList className="h-7">
-                <TabsTrigger value="direct" className="text-[11px] px-2 py-0.5">
+                <TabsTrigger value="direct" className="px-2 py-0.5 text-[11px]">
                   Direct moves ({activeCount})
                 </TabsTrigger>
-                <TabsTrigger value="shifted" className="text-[11px] px-2 py-0.5">
+                <TabsTrigger value="shifted" className="px-2 py-0.5 text-[11px]">
                   All shifted ({modifiedCount})
                 </TabsTrigger>
-                <TabsTrigger value="all" className="text-[11px] px-2 py-0.5">
+                <TabsTrigger value="all" className="px-2 py-0.5 text-[11px]">
                   Show all ({diffItems.length})
                 </TabsTrigger>
               </TabsList>
@@ -288,9 +288,9 @@ export function CategoryOrganizationDialog({
 
             {displayItems.length === 0 ? (
               <div className="text-muted-foreground flex flex-col items-center justify-center py-12 text-center text-xs">
-                <CheckCircle2 className="size-8 text-emerald-500 mb-2" />
-                <span className="font-medium text-foreground">No categories match this view</span>
-                <span className="text-[11px] mt-1 text-muted-foreground">
+                <CheckCircle2 className="mb-2 size-8 text-emerald-500" />
+                <span className="text-foreground font-medium">No categories match this view</span>
+                <span className="text-muted-foreground mt-1 text-[11px]">
                   Switch to &ldquo;All shifted&rdquo; or &ldquo;Show all&rdquo; to view other categories.
                 </span>
               </div>
@@ -334,7 +334,7 @@ export function CategoryOrganizationDialog({
                         {item.reason}
                       </span>
                       {item.previousOrder !== item.newOrder && (
-                        <span className="text-muted-foreground/60 text-[10px] font-mono">
+                        <span className="text-muted-foreground/60 font-mono text-[10px]">
                           was #{item.previousOrder + 1}
                           {item.hasMoved && !item.isActiveMove && " (ripple shift)"}
                         </span>
@@ -347,7 +347,7 @@ export function CategoryOrganizationDialog({
           </div>
         </div>
 
-        <DialogFooter className="m-0 border-t border-border/60 bg-muted/20 px-6 py-4 flex flex-row items-center justify-end gap-3">
+        <DialogFooter className="border-border/60 bg-muted/20 m-0 flex flex-row items-center justify-end gap-3 border-t px-6 py-4">
           <Button
             type="button"
             variant="ghost"

@@ -95,7 +95,7 @@ export function AnalyticsOverview() {
   };
 
   const handleDateRangeChange = (value: DateRange | undefined) => {
-    if (!value?.from || !value?.to) {
+    if (!value?.from || !value.to) {
       return;
     }
     const nextDateRange = { from: value.from, to: value.to };

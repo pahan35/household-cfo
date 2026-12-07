@@ -8,7 +8,6 @@ import {
 } from "@/app/(main)/dashboard/family-budget/_components/external-provider-data";
 
 import {
-  BASE_ACCOUNT_BALANCES,
   buildMockCurrencies,
   buildMockSeedCategories,
   buildMockSeedSnapshot,

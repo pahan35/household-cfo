@@ -40,7 +40,7 @@ export function RenameCategoryDialog({
 
   useEffect(() => {
     if (open && category) {
-      setName(category.name ?? "");
+      setName(category.name);
       setError(null);
       setIsSubmitting(false);
     }
@@ -60,7 +60,7 @@ export function RenameCategoryDialog({
 
   const trimmedName = name.trim();
   const normalizedTarget = trimmedName.toLowerCase();
-  const isUnchanged = category ? trimmedName === (category.name ?? "").trim() : false;
+  const isUnchanged = category ? trimmedName === category.name.trim() : false;
   const isEmpty = trimmedName.length === 0;
 
   const collisionCategory = useMemo(() => {
@@ -102,7 +102,7 @@ export function RenameCategoryDialog({
           <DialogHeader>
             <DialogTitle>Rename Category</DialogTitle>
             <DialogDescription>
-              Rename <span className="font-semibold text-foreground">{category?.name}</span> ({scopeLabel} category).
+              Rename <span className="text-foreground font-semibold">{category?.name}</span> ({scopeLabel} category).
               Changes are synced directly upstream to ExternalProvider.
             </DialogDescription>
           </DialogHeader>

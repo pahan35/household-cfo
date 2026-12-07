@@ -3,18 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { format } from "date-fns";
-import {
-  Award,
-  BookOpen,
-  Calendar,
-  Clock,
-  ExternalLink,
-  GraduationCap,
-  Layers,
-  Repeat,
-  Sparkles,
-  Users,
-} from "lucide-react";
+import { Award, BookOpen, GraduationCap, Layers, Repeat, Sparkles, Users } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -24,7 +13,6 @@ import {
   computeLearningMetrics,
   getConvertedTransactionAmount,
   getTransactionDate,
-  type LearningFacetMetric,
   normalizeLifestyleTag,
 } from "../../_components/lifestyle-transforms";
 import { MoneyValue } from "../../_components/money-value";
@@ -111,49 +99,49 @@ export function LearningDashboard() {
     <div className="flex flex-col gap-6">
       {/* 1. Summary KPI Strip */}
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-        <div className="rounded-lg border bg-card p-3 shadow-xs">
-          <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="bg-card rounded-lg border p-3 shadow-xs">
+          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <GraduationCap className="size-3.5 text-indigo-500" />
             <span>Total Learning Spend</span>
           </div>
-          <div className="mt-1 font-bold font-mono text-lg text-foreground">
+          <div className="text-foreground mt-1 font-mono text-lg font-bold">
             {formatMoney(learningMetrics.totalSpend, defaultCurrency)}
           </div>
-          <span className="text-[10px] text-muted-foreground">
+          <span className="text-muted-foreground text-[10px]">
             {learningMetrics.transactions.length} learning transactions
           </span>
         </div>
 
-        <div className="rounded-lg border bg-card p-3 shadow-xs">
-          <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="bg-card rounded-lg border p-3 shadow-xs">
+          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <Repeat className="size-3.5 text-sky-500" />
             <span>Monthly Subscription Run-Rate</span>
           </div>
-          <div className="mt-1 font-bold font-mono text-lg text-foreground">
+          <div className="text-foreground mt-1 font-mono text-lg font-bold">
             {formatMoney(learningMetrics.monthlyRunRate, defaultCurrency)}
-            <span className="font-normal text-muted-foreground text-xs"> / mo</span>
+            <span className="text-muted-foreground text-xs font-normal"> / mo</span>
           </div>
-          <span className="text-[10px] text-muted-foreground">Platform run-rate (90-day avg)</span>
+          <span className="text-muted-foreground text-[10px]">Platform run-rate (90-day avg)</span>
         </div>
 
-        <div className="rounded-lg border bg-card p-3 shadow-xs">
-          <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="bg-card rounded-lg border p-3 shadow-xs">
+          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <Layers className="size-3.5 text-purple-500" />
             <span>Active Facets</span>
           </div>
-          <div className="mt-1 font-bold font-mono text-lg text-foreground">{learningMetrics.facets.length}</div>
-          <span className="text-[10px] text-muted-foreground">Platform, Cert, Course, Tutor, Books</span>
+          <div className="text-foreground mt-1 font-mono text-lg font-bold">{learningMetrics.facets.length}</div>
+          <span className="text-muted-foreground text-[10px]">Platform, Cert, Course, Tutor, Books</span>
         </div>
 
-        <div className="rounded-lg border bg-card p-3 shadow-xs">
-          <div className="flex items-center gap-1.5 text-muted-foreground text-xs">
+        <div className="bg-card rounded-lg border p-3 shadow-xs">
+          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <Sparkles className="size-3.5 text-emerald-500" />
             <span>Growth Focus</span>
           </div>
-          <div className="mt-1 font-bold text-foreground text-sm">
+          <div className="text-foreground mt-1 text-sm font-bold">
             {learningMetrics.facets[0]?.label.split("&")[0].trim() ?? "General"}
           </div>
-          <span className="text-[10px] text-muted-foreground">Highest share category</span>
+          <span className="text-muted-foreground text-[10px]">Highest share category</span>
         </div>
       </div>
 
@@ -175,7 +163,7 @@ export function LearningDashboard() {
                 onClick={() => setSelectedFacet(isSelected ? null : facet.facetTag)}
                 className={`flex flex-col justify-between rounded-lg border p-3.5 text-left transition-all ${
                   isSelected
-                    ? "border-primary bg-primary/5 shadow-xs ring-1 ring-primary/30"
+                    ? "border-primary bg-primary/5 ring-primary/30 shadow-xs ring-1"
                     : "border-border bg-card hover:bg-muted/40"
                 }`}
               >
@@ -184,8 +172,8 @@ export function LearningDashboard() {
                     <div className="flex items-center gap-2">
                       <div className={`flex size-8 items-center justify-center rounded-lg ${colorClass}`}>{Icon}</div>
                       <div>
-                        <span className="font-semibold text-foreground text-xs">{facet.label}</span>
-                        <span className="block text-[10px] text-muted-foreground">#{facet.facetTag}</span>
+                        <span className="text-foreground text-xs font-semibold">{facet.label}</span>
+                        <span className="text-muted-foreground block text-[10px]">#{facet.facetTag}</span>
                       </div>
                     </div>
                     <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
@@ -194,16 +182,16 @@ export function LearningDashboard() {
                   </div>
 
                   <div className="mt-3 flex items-baseline justify-between">
-                    <span className="font-bold font-mono text-foreground text-base">
+                    <span className="text-foreground font-mono text-base font-bold">
                       {formatMoney(facet.totalCost, defaultCurrency)}
                     </span>
-                    <span className="text-[11px] text-muted-foreground">
+                    <span className="text-muted-foreground text-[11px]">
                       {facet.transactionCount} {facet.transactionCount === 1 ? "tx" : "txs"}
                     </span>
                   </div>
                 </div>
 
-                <div className="mt-2 text-[10px] text-muted-foreground">
+                <div className="text-muted-foreground mt-2 text-[10px]">
                   {isSelected ? "Click to deselect" : "Click to filter transaction ledger"}
                 </div>
               </button>
@@ -226,16 +214,16 @@ export function LearningDashboard() {
               variant="ghost"
               size="sm"
               onClick={() => setSelectedFacet(null)}
-              className="h-7 text-xs text-muted-foreground hover:text-foreground"
+              className="text-muted-foreground hover:text-foreground h-7 text-xs"
             >
               Clear filter
             </Button>
           ) : undefined
         }
       >
-        <div className="flex flex-col divide-y overflow-hidden rounded-lg border bg-card">
+        <div className="bg-card flex flex-col divide-y overflow-hidden rounded-lg border">
           {filteredTxs.length === 0 ? (
-            <div className="p-8 text-center text-muted-foreground text-xs">
+            <div className="text-muted-foreground p-8 text-center text-xs">
               No transactions recorded in Learning. Tag education transactions with #platform, #cert, #course, #tutor,
               or #books.
             </div>
@@ -250,11 +238,11 @@ export function LearningDashboard() {
               const rawTags = Array.isArray(tx.tags) ? tx.tags.filter((t): t is string => typeof t === "string") : [];
 
               return (
-                <div key={tx.id} className="flex items-center justify-between p-3 text-xs hover:bg-muted/30">
+                <div key={tx.id} className="hover:bg-muted/30 flex items-center justify-between p-3 text-xs">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="shrink-0 font-mono text-[11px] text-muted-foreground">{txDate}</span>
+                    <span className="text-muted-foreground shrink-0 font-mono text-[11px]">{txDate}</span>
                     <div className="flex flex-col truncate">
-                      <div className="flex items-center gap-1.5 truncate font-medium text-foreground">
+                      <div className="text-foreground flex items-center gap-1.5 truncate font-medium">
                         <span>{tx.destinationName ?? "Learning"}</span>
                         {tx.comment && (
                           <span className="text-muted-foreground truncate font-normal">({tx.comment})</span>

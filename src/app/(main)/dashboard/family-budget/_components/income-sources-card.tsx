@@ -48,13 +48,11 @@ import {
 } from "./external-provider-client";
 import {
   CategoryType,
-  type ClassifiedIncomeSource,
   type ExternalProviderCategory,
   type ExternalProviderCurrency,
   filterAndClassifyIncomeSources,
   findIncomeSourcesBelowArchived,
   formatMoney,
-  isArchivedCategoryName,
   type LastTransactionSummary,
   moveIncomeSourcesAboveArchived,
 } from "./external-provider-data";
@@ -340,13 +338,13 @@ export function IncomeSourcesCard({
               )}
             </div>
             {periodMode === "year" && targetMultiplier > 1 && (
-              <span className="text-[11px] text-muted-foreground">Annual targets scaled ({targetMultiplier} mo)</span>
+              <span className="text-muted-foreground text-[11px]">Annual targets scaled ({targetMultiplier} mo)</span>
             )}
           </div>
         )}
 
         {sourcesBelowArchived.length > 0 && !isLoading && !error && (
-          <div className="border-amber-500/20 bg-amber-500/10 mb-2 flex items-center justify-between rounded-lg border px-3 py-2 text-xs">
+          <div className="mb-2 flex items-center justify-between rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs">
             <div className="flex items-center gap-2">
               <AlertTriangle className="size-4 shrink-0 text-amber-500" />
               <span className="text-foreground">
@@ -363,7 +361,7 @@ export function IncomeSourcesCard({
               variant="outline"
               onClick={() => void handleMoveAboveArchived()}
               disabled={isMutating}
-              className="border-amber-500/30 hover:bg-amber-500/15 h-7 gap-1.5 text-xs font-medium"
+              className="h-7 gap-1.5 border-amber-500/30 text-xs font-medium hover:bg-amber-500/15"
             >
               <ArrowUpToLine className="size-3.5" />
               <span>Move above archived</span>
@@ -527,10 +525,10 @@ function SortableIncomeRow({
     <div
       ref={ref}
       className={cn(
-        "group/row relative flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors hover:bg-muted/50",
-        isSelected && "bg-primary/5 ring-1 ring-primary/40",
+        "group/row hover:bg-muted/50 relative flex items-center justify-between rounded-lg px-2.5 py-2 text-sm transition-colors",
+        isSelected && "bg-primary/5 ring-primary/40 ring-1",
         isArchived && "opacity-60",
-        isDragging && "relative z-10 bg-muted/80 opacity-40 shadow-sm",
+        isDragging && "bg-muted/80 relative z-10 opacity-40 shadow-sm",
       )}
     >
       <div className="flex min-w-0 items-center gap-2.5">
@@ -542,7 +540,7 @@ function SortableIncomeRow({
             variant="ghost"
             size="icon-xs"
             disabled={disabled}
-            className="relative z-10 -ml-1 cursor-grab text-muted-foreground/40 hover:text-foreground active:cursor-grabbing"
+            className="text-muted-foreground/40 hover:text-foreground relative z-10 -ml-1 cursor-grab active:cursor-grabbing"
             aria-label={`Reorder ${category.name}`}
           >
             <GripVertical className="size-3.5" />
@@ -565,7 +563,7 @@ function SortableIncomeRow({
                 onClick={onSelect}
                 aria-pressed={isSelected}
                 aria-label={`Filter transactions by ${displayName}`}
-                className="cursor-pointer truncate text-left text-sm font-medium leading-none outline-none after:absolute after:inset-0 focus-visible:ring-2 focus-visible:ring-ring rounded-sm"
+                className="focus-visible:ring-ring cursor-pointer truncate rounded-sm text-left text-sm leading-none font-medium outline-none after:absolute after:inset-0 focus-visible:ring-2"
               >
                 <span className={cn(isArchived && "text-muted-foreground line-through")}>{displayName}</span>
               </button>
@@ -577,7 +575,7 @@ function SortableIncomeRow({
             {isPfron && (
               <Badge
                 variant="secondary"
-                className="bg-purple-500/10 text-purple-700 dark:text-purple-300 border-purple-500/20 px-1.5 py-0 text-[10px] font-medium"
+                className="border-purple-500/20 bg-purple-500/10 px-1.5 py-0 text-[10px] font-medium text-purple-700 dark:text-purple-300"
               >
                 Tax Rebate / ZUS Offset
               </Badge>
@@ -609,16 +607,16 @@ function SortableIncomeRow({
               </Tooltip>
             )}
           </div>
-          <div className="flex items-center gap-2 text-[11px] text-muted-foreground">
-            {isPfron ? (
+          <div className="text-muted-foreground flex items-center gap-2 text-[11px]">
+            {isPfron && (
               <span className="text-purple-600 dark:text-purple-400">Credited against ZUS contributions</span>
-            ) : effectiveTarget > 0 ? (
+            )}
+            {!isPfron && effectiveTarget > 0 && (
               <span className="flex items-center gap-1">
                 <Target className="size-3" /> Target: {formatMoney(effectiveTarget, sourceCurrency)}
               </span>
-            ) : (
-              <span>No target set</span>
             )}
+            {!isPfron && effectiveTarget <= 0 && <span>No target set</span>}
           </div>
         </div>
       </div>

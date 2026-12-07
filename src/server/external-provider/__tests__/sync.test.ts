@@ -45,13 +45,13 @@ describe("runExternalProviderSync", () => {
     ];
     const statPoints = overrides?.statPoints ?? [{ id: "sp-1", date: "2026-11-01", categories: [] }];
 
-    function parseBody(body: unknown): any {
-      if (!body) return undefined;
-      if (typeof body === "string") return JSON.parse(body);
+    function parseBody(body: unknown): Record<string, unknown> {
+      if (!body) return {};
+      if (typeof body === "string") return JSON.parse(body) as Record<string, unknown>;
       if (body instanceof ArrayBuffer || body instanceof Uint8Array) {
-        return JSON.parse(new TextDecoder().decode(body));
+        return JSON.parse(new TextDecoder().decode(body)) as Record<string, unknown>;
       }
-      return body;
+      return body as Record<string, unknown>;
     }
 
     return vi.fn().mockImplementation(async (url: string | URL, init?: RequestInit) => {

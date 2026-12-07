@@ -327,7 +327,7 @@ export class SupabaseRestExternalProviderStore implements ExternalProviderStore 
 
   async getSyncConfig(): Promise<ExternalProviderSyncConfig> {
     const records = await this.request<ExternalProviderSyncConfig[]>("/ext_sync_config?id=eq.default&select=*");
-    const rec = records?.[0];
+    const rec = records[0];
     if (rec) {
       return {
         ...DEFAULT_SYNC_CONFIG,
@@ -337,7 +337,7 @@ export class SupabaseRestExternalProviderStore implements ExternalProviderStore 
         hot_pull_months: Number(rec.hot_pull_months) || 3,
         auto_poll_interval_minutes: Number(rec.auto_poll_interval_minutes) || 0,
         settings_json: rec.settings_json || {},
-        currencies_json: rec.currencies_json || [],
+        currencies_json: rec.currencies_json,
       };
     }
 
@@ -361,7 +361,7 @@ export class SupabaseRestExternalProviderStore implements ExternalProviderStore 
       headers: { Prefer: "return=representation" },
       body: JSON.stringify(payload),
     });
-    const rec = res?.[0];
+    const rec = res[0];
     if (rec) {
       return {
         ...DEFAULT_SYNC_CONFIG,
@@ -380,7 +380,7 @@ export class SupabaseRestExternalProviderStore implements ExternalProviderStore 
       ? "/ext_categories?select=raw_json&order=sort_order.asc"
       : "/ext_categories?deleted=eq.false&select=raw_json&order=sort_order.asc";
     const records = await this.request<Array<{ raw_json: ExternalProviderCategory }>>(query);
-    return (records || []).map((r) => r.raw_json);
+    return records.map((r) => r.raw_json);
   }
 
   async upsertCategories(categories: ExternalProviderCategory[]): Promise<void> {
@@ -452,7 +452,7 @@ export class SupabaseRestExternalProviderStore implements ExternalProviderStore 
       const records = await this.request<Array<{ raw_json: ExternalProviderTransaction }>>(
         buildPath(requestedLimit, initialOffset),
       );
-      return (records || []).map((r) => r.raw_json);
+      return records.map((r) => r.raw_json);
     }
 
     // Full-ledger reads (getFullSnapshot) page through PostgREST so the default
@@ -464,7 +464,7 @@ export class SupabaseRestExternalProviderStore implements ExternalProviderStore 
     while (results.length < maxRows) {
       const pageSize = Math.min(POSTGREST_PAGE_SIZE, maxRows - results.length);
       const records = await this.request<Array<{ raw_json: ExternalProviderTransaction }>>(buildPath(pageSize, offset));
-      const page = records || [];
+      const page = records;
       results.push(...page.map((r) => r.raw_json));
 
       if (page.length < pageSize) {
@@ -509,7 +509,7 @@ export class SupabaseRestExternalProviderStore implements ExternalProviderStore 
       path += `&month_key=in.(${monthKeys.join(",")})`;
     }
     const records = await this.request<Array<{ raw_json: StatPoint }>>(path);
-    return (records || []).map((r) => r.raw_json);
+    return records.map((r) => r.raw_json);
   }
 
   async upsertStatPoints(points: StatPointInput[]): Promise<void> {

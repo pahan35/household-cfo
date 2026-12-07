@@ -7,7 +7,6 @@ import {
   computeRestructureRevisionDiff,
   computeTimeOffMetrics,
   DEFAULT_COMPARATOR_CONFIG,
-  normalizeOfferRevision,
   resolveEffectiveFxRate,
   simulateSideGigImpact,
 } from "../compensation-engine";

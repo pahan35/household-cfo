@@ -583,7 +583,7 @@ export class SupabaseRestRunwayStore implements RunwayStore {
       body: JSON.stringify(payload),
     });
 
-    const created = insertedRows?.[0];
+    const created = insertedRows[0];
     if (!created) {
       throw new Error("Failed to insert runway scenario into Supabase");
     }
@@ -598,12 +598,11 @@ export class SupabaseRestRunwayStore implements RunwayStore {
         is_included: weight.enabled,
       }));
 
-      insertedCuts =
-        (await this.request<RunwayCategoryCutRow[]>("/runway_category_cuts", {
-          method: "POST",
-          headers: { Prefer: "return=representation" },
-          body: JSON.stringify(cutRows),
-        })) ?? [];
+      insertedCuts = await this.request<RunwayCategoryCutRow[]>("/runway_category_cuts", {
+        method: "POST",
+        headers: { Prefer: "return=representation" },
+        body: JSON.stringify(cutRows),
+      });
     }
 
     return rowToScenario(created, insertedCuts);
@@ -642,7 +641,7 @@ export class SupabaseRestRunwayStore implements RunwayStore {
       body: JSON.stringify(patchRow),
     });
 
-    const updated = updatedRows?.[0];
+    const updated = updatedRows[0];
     if (!updated) {
       throw new Error(`Failed to update runway scenario: ${id}`);
     }
@@ -663,18 +662,16 @@ export class SupabaseRestRunwayStore implements RunwayStore {
           is_included: weight.enabled,
         }));
 
-        currentCuts =
-          (await this.request<RunwayCategoryCutRow[]>("/runway_category_cuts", {
-            method: "POST",
-            headers: { Prefer: "return=representation" },
-            body: JSON.stringify(cutRows),
-          })) ?? [];
+        currentCuts = await this.request<RunwayCategoryCutRow[]>("/runway_category_cuts", {
+          method: "POST",
+          headers: { Prefer: "return=representation" },
+          body: JSON.stringify(cutRows),
+        });
       }
     } else {
-      currentCuts =
-        (await this.request<RunwayCategoryCutRow[]>(
-          `/runway_category_cuts?scenario_id=eq.${encodeURIComponent(id)}&select=*`,
-        )) ?? [];
+      currentCuts = await this.request<RunwayCategoryCutRow[]>(
+        `/runway_category_cuts?scenario_id=eq.${encodeURIComponent(id)}&select=*`,
+      );
     }
 
     return rowToScenario(updated, currentCuts);
@@ -711,15 +708,14 @@ export class SupabaseRestRunwayStore implements RunwayStore {
       body: JSON.stringify({ is_primary: true, updated_at: new Date().toISOString() }),
     });
 
-    const updated = rows?.[0];
+    const updated = rows[0];
     if (!updated) {
       throw new Error(`Failed to set runway scenario primary: ${id}`);
     }
 
-    const cuts =
-      (await this.request<RunwayCategoryCutRow[]>(
-        `/runway_category_cuts?scenario_id=eq.${encodeURIComponent(id)}&select=*`,
-      )) ?? [];
+    const cuts = await this.request<RunwayCategoryCutRow[]>(
+      `/runway_category_cuts?scenario_id=eq.${encodeURIComponent(id)}&select=*`,
+    );
 
     return rowToScenario(updated, cuts);
   }
@@ -751,7 +747,7 @@ export class SupabaseRestRunwayStore implements RunwayStore {
       const rows = await this.request<OfferRevisionRow[]>(
         `/offer_revisions?id=eq.${encodeURIComponent(scenario.baselineOfferRevisionId)}&select=*`,
       );
-      const row = rows?.[0];
+      const row = rows[0];
       if (!row) return null;
       return revisionRowToDomain(row);
     } catch {

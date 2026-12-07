@@ -197,7 +197,7 @@ export class SupabaseRestPresetStore implements PresetStore {
       "/budget_exclusion_presets?select=*&order=sort_order.asc,created_at.asc",
     );
 
-    if (!rows || !Array.isArray(rows)) {
+    if (!Array.isArray(rows)) {
       return { presets: [], activePresetId: BUILT_IN_PRESET_IDS.CONTROLLABLE_EXPENSES };
     }
 
@@ -216,7 +216,7 @@ export class SupabaseRestPresetStore implements PresetStore {
     const rows = await this.request<BudgetExclusionPresetRow[]>(
       `/budget_exclusion_presets?id=eq.${encodeURIComponent(id)}&select=*`,
     );
-    const row = rows?.[0];
+    const row = rows[0];
     return row ? presetRowToDomain(row) : null;
   }
 
@@ -249,7 +249,7 @@ export class SupabaseRestPresetStore implements PresetStore {
       body: JSON.stringify(payload),
     });
 
-    const saved = insertedRows?.[0];
+    const saved = insertedRows[0];
     if (!saved) {
       throw new Error(`Failed to upsert preset: ${preset.id}`);
     }

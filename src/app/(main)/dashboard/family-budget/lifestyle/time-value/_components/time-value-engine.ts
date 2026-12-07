@@ -34,10 +34,8 @@ import type {
   MortgageGoalAcceleration,
   PersonalGoal,
   PrimaryMonetizationSettings,
-  PrimaryPlayerProfile,
   ScreenTimeReflection,
   SpouseOpportunitySettings,
-  SpousePlayerProfile,
   TimeValueMotivatorConfig,
 } from "./time-value-types";
 

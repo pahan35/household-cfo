@@ -119,7 +119,7 @@ export function CategoryAusterityMatrix({
       <CardHeader className="pb-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <Sliders className="size-5 text-primary" />
+            <Sliders className="text-primary size-5" />
             <div>
               <CardTitle className="text-base font-semibold">Living Expense Austerity Matrix</CardTitle>
               <CardDescription className="text-xs">
@@ -130,8 +130,8 @@ export function CategoryAusterityMatrix({
           </div>
 
           {/* Lookback Window Selector */}
-          <div className="flex items-center gap-1.5 rounded-lg border border-border/60 bg-muted/30 p-1">
-            <span className="px-1 text-[11px] font-medium text-muted-foreground">Lookback:</span>
+          <div className="border-border/60 bg-muted/30 flex items-center gap-1.5 rounded-lg border p-1">
+            <span className="text-muted-foreground px-1 text-[11px] font-medium">Lookback:</span>
             {(["1m", "3m", "6m", "12m"] as LookbackWindow[]).map((w) => (
               <button
                 key={w}
@@ -150,18 +150,18 @@ export function CategoryAusterityMatrix({
         </div>
 
         {/* Burn Comparison & Preset Pills */}
-        <div className="mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border/60 bg-muted/20 p-3">
+        <div className="border-border/60 bg-muted/20 mt-3 flex flex-wrap items-center justify-between gap-3 rounded-lg border p-3">
           <div className="flex flex-wrap items-center gap-3 text-xs">
             <div>
               <span className="text-muted-foreground">Baseline 100%: </span>
-              <span className="font-semibold tabular-nums text-foreground">
+              <span className="text-foreground font-semibold tabular-nums">
                 {formatMoney(baselineLivingBurnPln, "PLN")} / mo
               </span>
             </div>
             <span>•</span>
             <div>
               <span className="text-muted-foreground">Austerity: </span>
-              <span className="font-semibold tabular-nums text-foreground">
+              <span className="text-foreground font-semibold tabular-nums">
                 {formatMoney(currentLivingBurnPln, "PLN")} / mo
               </span>
             </div>
@@ -209,7 +209,7 @@ export function CategoryAusterityMatrix({
                   type="button"
                   variant={activePresetId === preset.id ? "secondary" : "outline"}
                   size="sm"
-                  className="h-7 text-xs rounded-r-none border-r-0"
+                  className="h-7 rounded-r-none border-r-0 text-xs"
                   onClick={() => onPresetSelect(preset.id)}
                 >
                   {preset.name}
@@ -219,7 +219,7 @@ export function CategoryAusterityMatrix({
                     type="button"
                     variant="outline"
                     size="sm"
-                    className="h-7 px-1.5 text-muted-foreground hover:text-destructive rounded-l-none"
+                    className="text-muted-foreground hover:text-destructive h-7 rounded-l-none px-1.5"
                     onClick={() => onDeleteCustomPreset(preset.id)}
                   >
                     <Trash2 className="size-3" />
@@ -255,7 +255,7 @@ export function CategoryAusterityMatrix({
                 type="button"
                 variant="ghost"
                 size="sm"
-                className="h-7 gap-1 text-xs text-muted-foreground"
+                className="text-muted-foreground h-7 gap-1 text-xs"
                 onClick={() => setIsAddingPreset(true)}
               >
                 <Plus className="size-3" />
@@ -270,7 +270,7 @@ export function CategoryAusterityMatrix({
         {/* Search & Filter Tabs */}
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="relative w-full max-w-xs">
-            <Search className="pointer-events-none absolute left-2.5 top-2.5 size-3.5 text-muted-foreground" />
+            <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-3.5" />
             <Input
               placeholder="Search living categories..."
               value={searchTerm}
@@ -295,9 +295,9 @@ export function CategoryAusterityMatrix({
         </div>
 
         {/* Category List */}
-        <div className="divide-y divide-border/60 rounded-md border border-border/60">
+        <div className="divide-border/60 border-border/60 divide-y rounded-md border">
           {filteredItems.length === 0 ? (
-            <div className="p-6 text-center text-xs text-muted-foreground">
+            <div className="text-muted-foreground p-6 text-center text-xs">
               No categories match current search or filters.
             </div>
           ) : (
@@ -324,7 +324,7 @@ export function CategoryAusterityMatrix({
                       type="checkbox"
                       checked={isChecked}
                       onChange={(e) => handleWeightChange(item.id, { enabled: e.target.checked })}
-                      className="size-4 rounded border-border text-primary focus:ring-primary"
+                      className="border-border text-primary focus:ring-primary size-4 rounded"
                     />
                     <div className="space-y-0.5">
                       <div className="flex items-center gap-2">
@@ -343,12 +343,12 @@ export function CategoryAusterityMatrix({
                             Fixed Obligation
                           </Badge>
                         ) : (
-                          <Badge variant="outline" className="h-4 px-1 text-[9px] font-normal text-muted-foreground">
+                          <Badge variant="outline" className="text-muted-foreground h-4 px-1 text-[9px] font-normal">
                             Controllable
                           </Badge>
                         )}
                       </div>
-                      <p className="text-[11px] text-muted-foreground">
+                      <p className="text-muted-foreground text-[11px]">
                         Baseline: {formatMoney(item.baselineMonthlyBurnPln, "PLN")} / mo
                       </p>
                     </div>
@@ -370,7 +370,7 @@ export function CategoryAusterityMatrix({
                       }
                       className="py-1"
                     />
-                    <span className="w-12 text-right text-xs font-semibold tabular-nums text-foreground">
+                    <span className="text-foreground w-12 text-right text-xs font-semibold tabular-nums">
                       {retention}%
                     </span>
                   </div>
@@ -378,11 +378,11 @@ export function CategoryAusterityMatrix({
                   {/* Effective Monthly Burn */}
                   <div className="flex items-center justify-between sm:w-1/4 sm:justify-end">
                     <div className="text-right">
-                      <div className="text-xs font-semibold tabular-nums text-foreground">
+                      <div className="text-foreground text-xs font-semibold tabular-nums">
                         {formatMoney(effectiveBurn, "PLN")}
                       </div>
                       {retention !== 100 && (
-                        <div className="text-[10px] text-muted-foreground">
+                        <div className="text-muted-foreground text-[10px]">
                           {retention < 100 ? (
                             <span className="text-emerald-600 dark:text-emerald-400">
                               -{formatMoney(item.baselineMonthlyBurnPln - effectiveBurn, "PLN")}

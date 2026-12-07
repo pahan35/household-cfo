@@ -119,10 +119,10 @@ export function toFxRateToTarget(
 
   const rateOf = (code: string): number | null => {
     if (code === "USD") {
-      const usd = currencies.find((c) => c.id?.toUpperCase() === "USD");
+      const usd = currencies.find((c) => c.id.toUpperCase() === "USD");
       return typeof usd?.rate === "number" && usd.rate > 0 ? usd.rate : 1;
     }
-    const entry = currencies.find((c) => c.id?.toUpperCase() === code);
+    const entry = currencies.find((c) => c.id.toUpperCase() === code);
     return typeof entry?.rate === "number" && entry.rate > 0 ? entry.rate : null;
   };
 

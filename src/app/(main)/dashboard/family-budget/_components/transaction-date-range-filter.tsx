@@ -125,7 +125,7 @@ export function TransactionDateRangeFilter({ value, onChange, className }: Trans
           variant={isPresetActive(value, "this-month") ? "secondary" : "ghost"}
           className={cn(
             "h-7 px-2 text-[11px]",
-            isPresetActive(value, "this-month") && "font-semibold shadow-xs ring-1 ring-border",
+            isPresetActive(value, "this-month") && "ring-border font-semibold shadow-xs ring-1",
           )}
           onClick={() => handleApplyPreset("this-month")}
         >
@@ -137,7 +137,7 @@ export function TransactionDateRangeFilter({ value, onChange, className }: Trans
           variant={isPresetActive(value, "last-month") ? "secondary" : "ghost"}
           className={cn(
             "h-7 px-2 text-[11px]",
-            isPresetActive(value, "last-month") && "font-semibold shadow-xs ring-1 ring-border",
+            isPresetActive(value, "last-month") && "ring-border font-semibold shadow-xs ring-1",
           )}
           onClick={() => handleApplyPreset("last-month")}
         >
@@ -149,7 +149,7 @@ export function TransactionDateRangeFilter({ value, onChange, className }: Trans
           variant={isPresetActive(value, "this-year") ? "secondary" : "ghost"}
           className={cn(
             "h-7 px-2 text-[11px]",
-            isPresetActive(value, "this-year") && "font-semibold shadow-xs ring-1 ring-border",
+            isPresetActive(value, "this-year") && "ring-border font-semibold shadow-xs ring-1",
           )}
           onClick={() => handleApplyPreset("this-year")}
         >
@@ -161,7 +161,7 @@ export function TransactionDateRangeFilter({ value, onChange, className }: Trans
           variant={isPresetActive(value, "all-time") ? "secondary" : "ghost"}
           className={cn(
             "h-7 px-2 text-[11px]",
-            isPresetActive(value, "all-time") && "font-semibold shadow-xs ring-1 ring-border",
+            isPresetActive(value, "all-time") && "ring-border font-semibold shadow-xs ring-1",
           )}
           onClick={() => handleApplyPreset("all-time")}
         >
@@ -172,7 +172,7 @@ export function TransactionDateRangeFilter({ value, onChange, className }: Trans
       {/* Date inputs and Active Badge */}
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1.5">
-          <label htmlFor="tx-filter-from" className="text-[11px] text-muted-foreground">
+          <label htmlFor="tx-filter-from" className="text-muted-foreground text-[11px]">
             From:
           </label>
           <Input
@@ -184,7 +184,7 @@ export function TransactionDateRangeFilter({ value, onChange, className }: Trans
           />
         </div>
         <div className="flex items-center gap-1.5">
-          <label htmlFor="tx-filter-to" className="text-[11px] text-muted-foreground">
+          <label htmlFor="tx-filter-to" className="text-muted-foreground text-[11px]">
             To:
           </label>
           <Input
@@ -197,14 +197,14 @@ export function TransactionDateRangeFilter({ value, onChange, className }: Trans
         </div>
 
         {isFiltered && (
-          <Badge variant="secondary" className="inline-flex h-7 items-center gap-1 px-2 font-normal text-[11px]">
-            <Calendar className="size-3 text-muted-foreground" />
+          <Badge variant="secondary" className="inline-flex h-7 items-center gap-1 px-2 text-[11px] font-normal">
+            <Calendar className="text-muted-foreground size-3" />
             <span className="tabular-nums">{activeLabel}</span>
             <button
               type="button"
               aria-label="Clear date range filter"
               onClick={handleClear}
-              className="ml-0.5 rounded-full p-0.5 text-muted-foreground hover:bg-muted hover:text-foreground"
+              className="text-muted-foreground hover:bg-muted hover:text-foreground ml-0.5 rounded-full p-0.5"
             >
               <X className="size-3" />
             </button>

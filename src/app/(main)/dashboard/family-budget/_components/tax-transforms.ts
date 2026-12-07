@@ -671,11 +671,11 @@ export interface ComputeIncomeTaxMetricsInput {
 export function getYoYPeriodKey(periodKey: string, periodMode: "month" | "year"): string {
   if (periodMode === "year") {
     const y = parseInt(periodKey, 10);
-    return isNaN(y) ? periodKey : String(y - 1);
+    return Number.isNaN(y) ? periodKey : String(y - 1);
   }
   const [yStr, mStr] = periodKey.split("-");
   const y = parseInt(yStr, 10);
-  return isNaN(y) ? periodKey : `${y - 1}-${mStr}`;
+  return Number.isNaN(y) ? periodKey : `${y - 1}-${mStr}`;
 }
 
 /**
@@ -989,7 +989,7 @@ export function getTransactionMonthKey(tx: ExternalProviderTransaction): string 
     const match = /^(\d{4}-\d{2})/.exec(tx.dateTimestampISO);
     if (match) return match[1];
   }
-  if (typeof tx.dateTimestamp === "number" && !isNaN(tx.dateTimestamp) && tx.dateTimestamp > 0) {
+  if (typeof tx.dateTimestamp === "number" && !Number.isNaN(tx.dateTimestamp) && tx.dateTimestamp > 0) {
     try {
       return format(new Date(tx.dateTimestamp), "yyyy-MM");
     } catch {
@@ -1021,7 +1021,7 @@ export function formatMonthLabel(monthKey: string): string {
   const [yearStr, monthStr] = monthKey.split("-");
   const year = parseInt(yearStr, 10);
   const month = parseInt(monthStr, 10);
-  if (isNaN(year) || isNaN(month)) return monthKey;
+  if (Number.isNaN(year) || Number.isNaN(month)) return monthKey;
   const date = new Date(year, month - 1, 1);
   return format(date, "MMM yyyy");
 }
@@ -1045,11 +1045,11 @@ export function computeIncomeTaxTimeline(input: ComputeIncomeTaxTimelineInput): 
     taxIdSet = getTaxCategoryIds(categories);
   }
 
-  const selectedSourcesSet = input.selectedSourceIds
-    ? input.selectedSourceIds instanceof Set
-      ? input.selectedSourceIds
-      : new Set(input.selectedSourceIds)
-    : null;
+  let selectedSourcesSet: Set<string> | null = null;
+  if (input.selectedSourceIds) {
+    selectedSourcesSet =
+      input.selectedSourceIds instanceof Set ? input.selectedSourceIds : new Set(input.selectedSourceIds);
+  }
 
   const isSourceSelected = (sourceId: string) => selectedSourcesSet === null || selectedSourcesSet.has(sourceId);
 

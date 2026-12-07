@@ -1,16 +1,6 @@
 "use client";
 
-import {
-  Gamepad2,
-  Heart,
-  Laptop,
-  PartyPopper,
-  ShieldCheck,
-  Smartphone,
-  Sparkles,
-  TrendingUp,
-  User,
-} from "lucide-react";
+import { Gamepad2, Heart, Laptop, PartyPopper, ShieldCheck, Smartphone, Sparkles, User } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -143,7 +133,6 @@ interface PlayerCardProps {
 }
 
 function PlayerCard({
-  player,
   title,
   subtitle,
   devicePhone,
@@ -161,7 +150,7 @@ function PlayerCard({
   onUpdateReallocation,
 }: PlayerCardProps) {
   return (
-    <Card className="border-border/60 shadow-xs flex flex-col justify-between">
+    <Card className="border-border/60 flex flex-col justify-between shadow-xs">
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2.5">
@@ -181,15 +170,15 @@ function PlayerCard({
           </div>
 
           <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-[11px] font-normal gap-1">
-              <Smartphone className="size-3 text-muted-foreground" />
+            <Badge variant="outline" className="gap-1 text-[11px] font-normal">
+              <Smartphone className="text-muted-foreground size-3" />
               {devicePhone}
             </Badge>
-            <Badge variant="outline" className="text-[11px] font-normal gap-1">
+            <Badge variant="outline" className="gap-1 text-[11px] font-normal">
               {isSpouse ? (
-                <Gamepad2 className="size-3 text-muted-foreground" />
+                <Gamepad2 className="text-muted-foreground size-3" />
               ) : (
-                <Laptop className="size-3 text-muted-foreground" />
+                <Laptop className="text-muted-foreground size-3" />
               )}
               {deviceGaming}
             </Badge>
@@ -200,14 +189,14 @@ function PlayerCard({
       <CardContent className="space-y-5">
         {/* Foundation Section: Partner & Home Care (Prominently featured, especially for spouse) */}
         {isSpouse ? (
-          <div className="rounded-lg border border-rose-500/25 bg-rose-500/5 p-3.5 space-y-3">
+          <div className="space-y-3 rounded-lg border border-rose-500/25 bg-rose-500/5 p-3.5">
             <div className="flex items-start justify-between gap-2">
               <div className="space-y-1">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-rose-700 dark:text-rose-300">
                   <Sparkles className="size-4" />
                   <span>Foundational Partner &amp; Home Care Recognition</span>
                 </div>
-                <p className="text-[11px] text-muted-foreground leading-relaxed">
+                <p className="text-muted-foreground text-[11px] leading-relaxed">
                   Celebrates 3+ years of household management, cooking, errands, and emotional anchoring. This
                   foundational contribution enables our household stability and is{" "}
                   <strong className="text-foreground">never treated as drift time</strong>.
@@ -215,7 +204,7 @@ function PlayerCard({
               </div>
               <Badge
                 variant="outline"
-                className="border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 text-[11px] shrink-0"
+                className="shrink-0 border-rose-500/30 bg-rose-500/10 text-[11px] text-rose-600 dark:text-rose-400"
               >
                 ~{careAppreciationMonthlyPln.toLocaleString()} PLN/mo value
               </Badge>
@@ -224,7 +213,7 @@ function PlayerCard({
             <div className="space-y-1.5">
               <div className="flex justify-between text-xs font-medium">
                 <span className="text-muted-foreground">Weekly Care &amp; Support Hours:</span>
-                <span className="text-rose-600 dark:text-rose-400 font-semibold">{careHours} hrs/week</span>
+                <span className="font-semibold text-rose-600 dark:text-rose-400">{careHours} hrs/week</span>
               </div>
               <Slider
                 value={[careHours]}
@@ -234,7 +223,7 @@ function PlayerCard({
                 onValueChange={([val]) => onUpdateCare(val)}
                 className="py-1"
               />
-              <div className="flex justify-between text-[10px] text-muted-foreground">
+              <div className="text-muted-foreground flex justify-between text-[10px]">
                 <span>5 hrs (Baseline support)</span>
                 <span>{careReferenceRate} PLN/hr appreciative reference</span>
                 <span>45 hrs (Full-time household manager)</span>
@@ -242,9 +231,9 @@ function PlayerCard({
             </div>
           </div>
         ) : (
-          <div className="rounded-lg border border-border/50 bg-muted/20 p-3 space-y-2">
+          <div className="border-border/50 bg-muted/20 space-y-2 rounded-lg border p-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-medium flex items-center gap-1.5">
+              <span className="flex items-center gap-1.5 font-medium">
                 <ShieldCheck className="size-3.5 text-blue-500" />
                 {careTitle}
               </span>
@@ -264,11 +253,11 @@ function PlayerCard({
         {/* Joy vs. Drift Screen Time Reflection */}
         <div className="space-y-3">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Label className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
               Joy vs. Drift Screen-Time Reflection
             </Label>
             {computedScreen.isAllJoyCelebration ? (
-              <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-[11px] gap-1">
+              <Badge className="gap-1 border-emerald-500/30 bg-emerald-500/15 text-[11px] text-emerald-600 dark:text-emerald-400">
                 <PartyPopper className="size-3.5" /> 100% Joyful Recharge Week!
               </Badge>
             ) : (
@@ -279,10 +268,10 @@ function PlayerCard({
           </div>
 
           {/* Gaming Time Slider */}
-          <div className="rounded-md border border-border/50 p-2.5 space-y-2 bg-background/50">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-medium flex items-center gap-1.5">
-                <Gamepad2 className="size-3.5 text-primary" />
+          <div className="border-border/50 bg-background/50 space-y-2 rounded-md border p-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="flex items-center gap-1.5 font-medium">
+                <Gamepad2 className="text-primary size-3.5" />
                 {isSpouse ? "Mobile & Casual Games" : "PC & Console Gaming"}
               </span>
               <span className="text-muted-foreground">
@@ -291,9 +280,9 @@ function PlayerCard({
             </div>
 
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-muted-foreground">
+              <div className="text-muted-foreground flex justify-between text-[11px]">
                 <span>Total Gaming per week:</span>
-                <span className="font-semibold text-foreground">{screenTime.gamingTotalHours} hrs</span>
+                <span className="text-foreground font-semibold">{screenTime.gamingTotalHours} hrs</span>
               </div>
               <Slider
                 value={[screenTime.gamingTotalHours]}
@@ -311,8 +300,8 @@ function PlayerCard({
             </div>
 
             <div className="space-y-1 pt-1">
-              <div className="flex justify-between text-[11px] text-muted-foreground">
-                <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+              <div className="text-muted-foreground flex justify-between text-[11px]">
+                <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
                   <ShieldCheck className="size-3" /> Recharging &amp; Joyful portion:
                 </span>
                 <span className="font-semibold text-emerald-600 dark:text-emerald-400">
@@ -335,9 +324,9 @@ function PlayerCard({
           </div>
 
           {/* Social Media Slider */}
-          <div className="rounded-md border border-border/50 p-2.5 space-y-2 bg-background/50">
-            <div className="flex justify-between items-center text-xs">
-              <span className="font-medium flex items-center gap-1.5">
+          <div className="border-border/50 bg-background/50 space-y-2 rounded-md border p-2.5">
+            <div className="flex items-center justify-between text-xs">
+              <span className="flex items-center gap-1.5 font-medium">
                 <Smartphone className="size-3.5 text-purple-500" />
                 Social Media (Instagram, Threads, etc.)
               </span>
@@ -347,9 +336,9 @@ function PlayerCard({
             </div>
 
             <div className="space-y-1">
-              <div className="flex justify-between text-[11px] text-muted-foreground">
+              <div className="text-muted-foreground flex justify-between text-[11px]">
                 <span>Total Social per week:</span>
-                <span className="font-semibold text-foreground">{screenTime.socialTotalHours} hrs</span>
+                <span className="text-foreground font-semibold">{screenTime.socialTotalHours} hrs</span>
               </div>
               <Slider
                 value={[screenTime.socialTotalHours]}
@@ -367,8 +356,8 @@ function PlayerCard({
             </div>
 
             <div className="space-y-1 pt-1">
-              <div className="flex justify-between text-[11px] text-muted-foreground">
-                <span className="text-emerald-600 dark:text-emerald-400 font-medium flex items-center gap-1">
+              <div className="text-muted-foreground flex justify-between text-[11px]">
+                <span className="flex items-center gap-1 font-medium text-emerald-600 dark:text-emerald-400">
                   <ShieldCheck className="size-3" /> Inspiring / Joyful connection:
                 </span>
                 <span className="font-semibold text-emerald-600 dark:text-emerald-400">
@@ -392,18 +381,18 @@ function PlayerCard({
         </div>
 
         {/* 3-Way Drift Reallocation Portfolio */}
-        <div className="space-y-3 pt-1 border-t border-border/40">
+        <div className="border-border/40 space-y-3 border-t pt-1">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <Label className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
               3-Way Reallocation Portfolio
             </Label>
-            <span className="text-[11px] font-medium text-primary">{computedScreen.driftHours}h Drift Reallocated</span>
+            <span className="text-primary text-[11px] font-medium">{computedScreen.driftHours}h Drift Reallocated</span>
           </div>
 
           <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-3">
             {/* 1. Side Hustle / Pet Projects */}
-            <div className="rounded-md border border-border/50 bg-muted/15 p-2.5 space-y-1.5">
-              <div className="flex justify-between items-center text-xs">
+            <div className="border-border/50 bg-muted/15 space-y-1.5 rounded-md border p-2.5">
+              <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-emerald-600 dark:text-emerald-400">
                   {isSpouse ? "Pet Project / Gig" : "Side Hustle"}
                 </span>
@@ -421,14 +410,14 @@ function PlayerCard({
                   })
                 }
               />
-              <span className="text-[10px] text-muted-foreground block text-right">
+              <span className="text-muted-foreground block text-right text-[10px]">
                 @{reallocation.focusEfficiencyPct}% focus efficiency
               </span>
             </div>
 
             {/* 2. Skill Learning */}
-            <div className="rounded-md border border-border/50 bg-muted/15 p-2.5 space-y-1.5">
-              <div className="flex justify-between items-center text-xs">
+            <div className="border-border/50 bg-muted/15 space-y-1.5 rounded-md border p-2.5">
+              <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-blue-600 dark:text-blue-400">Skill Study</span>
                 <span className="font-semibold">{reallocation.learningHours}h</span>
               </div>
@@ -444,12 +433,12 @@ function PlayerCard({
                   })
                 }
               />
-              <span className="text-[10px] text-muted-foreground block text-right">Courses, certs &amp; tutor</span>
+              <span className="text-muted-foreground block text-right text-[10px]">Courses, certs &amp; tutor</span>
             </div>
 
             {/* 3. Proper Relax & Wellness */}
-            <div className="rounded-md border border-border/50 bg-muted/15 p-2.5 space-y-1.5">
-              <div className="flex justify-between items-center text-xs">
+            <div className="border-border/50 bg-muted/15 space-y-1.5 rounded-md border p-2.5">
+              <div className="flex items-center justify-between text-xs">
                 <span className="font-medium text-amber-600 dark:text-amber-400">Proper Relax</span>
                 <span className="font-semibold">{reallocation.properRelaxHours}h</span>
               </div>
@@ -465,7 +454,7 @@ function PlayerCard({
                   })
                 }
               />
-              <span className="text-[10px] text-muted-foreground block text-right">Pilates, reading &amp; walks</span>
+              <span className="text-muted-foreground block text-right text-[10px]">Pilates, reading &amp; walks</span>
             </div>
           </div>
         </div>

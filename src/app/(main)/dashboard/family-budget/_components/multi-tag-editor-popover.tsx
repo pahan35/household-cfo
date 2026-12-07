@@ -202,7 +202,7 @@ export function MultiTagEditorPopover({
       variant="ghost"
       size="xs"
       className={cn(
-        "h-6 gap-1 px-1.5 font-normal text-[11px] text-muted-foreground hover:text-foreground",
+        "text-muted-foreground hover:text-foreground h-6 gap-1 px-1.5 text-[11px] font-normal",
         tags.length > 0 && "text-foreground",
         className,
       )}
@@ -211,7 +211,7 @@ export function MultiTagEditorPopover({
       {tags.length > 0 ? (
         <span className="flex items-center gap-1">
           {tags.slice(0, 2).map((t) => (
-            <span key={t} className="font-medium text-primary">
+            <span key={t} className="text-primary font-medium">
               {t}
             </span>
           ))}
@@ -229,25 +229,25 @@ export function MultiTagEditorPopover({
       <PopoverContent align={align} side={side} className="w-80 p-3">
         <div className="space-y-3">
           <div className="flex items-center justify-between border-b pb-2">
-            <div className="flex items-center gap-1.5 font-semibold text-xs">
-              <Tag className="size-3.5 text-muted-foreground" />
+            <div className="flex items-center gap-1.5 text-xs font-semibold">
+              <Tag className="text-muted-foreground size-3.5" />
               <span>Transaction Tags</span>
             </div>
-            {isSaving && <Loader2 className="size-3.5 animate-spin text-muted-foreground" />}
+            {isSaving && <Loader2 className="text-muted-foreground size-3.5 animate-spin" />}
           </div>
 
           {/* Current tags chip list */}
           <div className="space-y-1.5">
-            <span className="font-medium text-[11px] text-muted-foreground">Current tags:</span>
+            <span className="text-muted-foreground text-[11px] font-medium">Current tags:</span>
             {tags.length === 0 ? (
-              <p className="text-[11px] text-muted-foreground italic">No tags assigned yet</p>
+              <p className="text-muted-foreground text-[11px] italic">No tags assigned yet</p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {tags.map((tag) => (
                   <Badge
                     key={tag}
                     variant="secondary"
-                    className="group inline-flex items-center gap-1 pr-1 font-normal text-[11px]"
+                    className="group inline-flex items-center gap-1 pr-1 text-[11px] font-normal"
                   >
                     <span>{tag}</span>
                     <button
@@ -258,7 +258,7 @@ export function MultiTagEditorPopover({
                         e.stopPropagation();
                         void handleRemoveTag(tag);
                       }}
-                      className="rounded-full p-0.5 text-muted-foreground opacity-70 transition-opacity hover:bg-muted hover:text-foreground hover:opacity-100 disabled:opacity-30"
+                      className="text-muted-foreground hover:bg-muted hover:text-foreground rounded-full p-0.5 opacity-70 transition-opacity hover:opacity-100 disabled:opacity-30"
                     >
                       <X className="size-3" />
                     </button>
@@ -270,7 +270,7 @@ export function MultiTagEditorPopover({
 
           {/* Add tag input */}
           <div className="space-y-1.5">
-            <label htmlFor={`tag-input-${transaction.id}`} className="font-medium text-[11px] text-muted-foreground">
+            <label htmlFor={`tag-input-${transaction.id}`} className="text-muted-foreground text-[11px] font-medium">
               Add tag:
             </label>
             <div className="flex gap-1.5">
@@ -331,7 +331,7 @@ export function MultiTagEditorPopover({
           {/* Autocomplete / Suggested tags */}
           {suggestions.length > 0 && (
             <div className="space-y-1.5 pt-1">
-              <span className="font-medium text-[10px] text-muted-foreground uppercase tracking-wider">
+              <span className="text-muted-foreground text-[10px] font-medium tracking-wider uppercase">
                 {inputValue.trim() ? "Matching tags:" : "Suggested tags:"}
               </span>
               <div className="flex flex-wrap gap-1">
@@ -341,7 +341,7 @@ export function MultiTagEditorPopover({
                     type="button"
                     disabled={isSaving}
                     onClick={() => void handleAddTag(suggestion)}
-                    className="inline-flex items-center gap-1 rounded-md border border-dashed px-1.5 py-0.5 text-[11px] text-muted-foreground transition-colors hover:border-primary/50 hover:bg-primary/5 hover:text-primary disabled:opacity-50"
+                    className="text-muted-foreground hover:border-primary/50 hover:bg-primary/5 hover:text-primary inline-flex items-center gap-1 rounded-md border border-dashed px-1.5 py-0.5 text-[11px] transition-colors disabled:opacity-50"
                   >
                     <Plus className="size-2.5" />
                     <span>{suggestion}</span>

@@ -11,9 +11,6 @@ import {
   getTransactionPage,
 } from "@/app/(main)/dashboard/family-budget/_components/external-provider-client";
 import type {
-  ExternalProviderCategory,
-  ExternalProviderCurrency,
-  ExternalProviderSettings,
   ExternalProviderTransaction,
   StatPingData,
 } from "@/app/(main)/dashboard/family-budget/_components/external-provider-data";

@@ -75,7 +75,7 @@ export function ExternalProviderIconPicker({
           className={cn("flex h-8 items-center justify-between gap-2 px-2.5 text-xs font-normal", className)}
         >
           <div className="flex min-w-0 items-center gap-2">
-            <div className="flex size-5 shrink-0 items-center justify-center rounded bg-muted/60 text-foreground">
+            <div className="bg-muted/60 text-foreground flex size-5 shrink-0 items-center justify-center rounded">
               <ExternalProviderIcon icon={value} className="size-3.5" />
             </div>
             <span className="truncate">{selectedMeta?.label ?? "Select icon"}</span>
@@ -89,12 +89,12 @@ export function ExternalProviderIconPicker({
           <div className="flex flex-col gap-2">
             {/* Search Input */}
             <div className="relative">
-              <Search className="text-muted-foreground pointer-events-none absolute left-2 top-2 size-3.5" />
+              <Search className="text-muted-foreground pointer-events-none absolute top-2 left-2 size-3.5" />
               <Input
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
                 placeholder="Search 80 icons (e.g. car, food, crypto)..."
-                className="h-7 pl-7 pr-2 text-xs"
+                className="h-7 pr-2 pl-7 text-xs"
                 autoFocus
               />
             </div>
@@ -149,13 +149,13 @@ export function ExternalProviderIconPicker({
                         className={cn(
                           "relative flex size-9 items-center justify-center rounded-md border transition-colors",
                           isSelected
-                            ? "border-primary bg-primary/10 text-primary ring-1 ring-primary"
-                            : "border-transparent bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground",
+                            ? "border-primary bg-primary/10 text-primary ring-primary ring-1"
+                            : "bg-muted/40 text-muted-foreground hover:border-border hover:bg-muted hover:text-foreground border-transparent",
                         )}
                       >
                         <IconComponent className="size-4" />
                         {isSelected && (
-                          <span className="absolute -top-1 -right-1 flex size-3 items-center justify-center rounded-full bg-primary text-primary-foreground">
+                          <span className="bg-primary text-primary-foreground absolute -top-1 -right-1 flex size-3 items-center justify-center rounded-full">
                             <Check className="size-2" />
                           </span>
                         )}
@@ -170,7 +170,7 @@ export function ExternalProviderIconPicker({
             </div>
 
             {filteredIcons.length === 0 && (
-              <div className="py-6 text-center text-xs text-muted-foreground">No matching icons found</div>
+              <div className="text-muted-foreground py-6 text-center text-xs">No matching icons found</div>
             )}
           </div>
         </TooltipProvider>

@@ -767,13 +767,15 @@ export function TripsConcertsDashboard({ initialTravelConfig }: TripsConcertsDas
                       </div>
 
                       {/* Type Badge */}
-                      {concert.type === "concert-in-travel" ? (
+                      {concert.type === "concert-in-travel" && (
                         <Badge className="bg-sky-500/10 text-[10px] text-sky-700 dark:text-sky-300">Inside Trip</Badge>
-                      ) : concert.type === "trip" ? (
+                      )}
+                      {concert.type === "trip" && (
                         <Badge className="bg-amber-500/10 text-[10px] text-amber-700 dark:text-amber-300">
                           Concert Trip
                         </Badge>
-                      ) : (
+                      )}
+                      {concert.type !== "concert-in-travel" && concert.type !== "trip" && (
                         <Badge variant="outline" className="text-[10px]">
                           Local Event
                         </Badge>

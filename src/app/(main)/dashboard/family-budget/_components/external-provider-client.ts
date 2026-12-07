@@ -829,7 +829,7 @@ export async function syncClientWithServer(options?: {
   const res = await fetch("/api/external-provider/sync", {
     method: "POST",
     headers: { "Content-Type": "application/json", Accept: "application/json" },
-    body: JSON.stringify({ tier: options?.tier ?? "hot", force: options?.force ?? true }),
+    body: JSON.stringify({ tier: options.tier, force: options.force }),
   });
   if (!res.ok) {
     throw new ExternalProviderClientError(`Sync failed with status ${res.status}`, res.status);

@@ -855,13 +855,13 @@ export function BudgetSummaryCard({
             className={cn(
               "h-7 gap-1.5 px-2 text-[11px]",
               displacement.direction !== "none" &&
-                "border-amber-500/40 text-amber-700 dark:text-amber-400 bg-amber-500/10",
+                "border-amber-500/40 bg-amber-500/10 text-amber-700 dark:text-amber-400",
             )}
           >
-            <Sparkles className="size-3 text-primary" />
+            <Sparkles className="text-primary size-3" />
             <span>Organize Categories...</span>
             {displacement.direction !== "none" && (
-              <span className="bg-amber-500/20 text-amber-700 dark:text-amber-400 rounded-full px-1 text-[9px] font-semibold">
+              <span className="rounded-full bg-amber-500/20 px-1 text-[9px] font-semibold text-amber-700 dark:text-amber-400">
                 {displacement.direction === "move-archived-to-bottom"
                   ? `${categoriesArchivedAbove.length} displaced`
                   : `${categoriesBelowArchived.length} displaced`}
@@ -1185,7 +1185,7 @@ function SortableBudgetCategoryRow({
           {isLifetimeDormant && !isArchived && !isRemoved && (
             <Badge
               variant="outline"
-              className="border-amber-500/30 text-amber-600 dark:text-amber-400 px-1 py-0 text-[10px] font-normal"
+              className="border-amber-500/30 px-1 py-0 text-[10px] font-normal text-amber-600 dark:text-amber-400"
             >
               Dormant
             </Badge>

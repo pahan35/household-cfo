@@ -59,12 +59,12 @@ export function SectionShell({
 
     if (errorMessage) {
       return (
-        <div className="flex flex-col items-center justify-center gap-3 rounded-lg border border-destructive/20 bg-destructive/5 p-6 text-center text-sm">
-          <div className="flex items-center gap-2 font-medium text-destructive">
+        <div className="border-destructive/20 bg-destructive/5 flex flex-col items-center justify-center gap-3 rounded-lg border p-6 text-center text-sm">
+          <div className="text-destructive flex items-center gap-2 font-medium">
             <AlertCircle className="size-4 shrink-0" />
             <span>Failed to load section data</span>
           </div>
-          <p className="max-w-md text-muted-foreground text-xs">{errorMessage}</p>
+          <p className="text-muted-foreground max-w-md text-xs">{errorMessage}</p>
           {onRetry && (
             <Button size="sm" variant="outline" onClick={onRetry} className="mt-2 gap-1.5">
               <RotateCcw className="size-3.5" />
@@ -79,7 +79,7 @@ export function SectionShell({
       return (
         <Empty className="py-8">
           <EmptyMedia variant="icon">
-            {emptyIcon ?? <AlertCircle className="size-4 text-muted-foreground" />}
+            {emptyIcon ?? <AlertCircle className="text-muted-foreground size-4" />}
           </EmptyMedia>
           <EmptyHeader>
             <EmptyTitle>{emptyTitle}</EmptyTitle>

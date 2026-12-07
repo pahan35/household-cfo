@@ -90,13 +90,13 @@ export function computeTimeOffMetrics(
   timeOff: TimeOffPolicy,
   hoursPerDay = 8,
   totalWeekdaysPerYear = 252,
-  defaultStateHolidays = 13,
+  _defaultStateHolidays = 13,
 ): TimeOffMetrics {
   if (timeOff.model === "model_a_separate") {
     const vacation = timeOff.paidVacationDays;
     const sick = timeOff.paidSickDays;
-    const sickCoverage = (timeOff.sickPayPct ?? 80) / 100;
-    const holidays = timeOff.paidStateHolidays ?? defaultStateHolidays;
+    const sickCoverage = timeOff.sickPayPct / 100;
+    const holidays = timeOff.paidStateHolidays;
 
     const totalDaysOff = vacation + sick + holidays;
     const effectiveWorkingDays = Math.max(0, totalWeekdaysPerYear - totalDaysOff);
@@ -117,7 +117,7 @@ export function computeTimeOffMetrics(
 
   if (timeOff.model === "model_b_combined") {
     const combined = timeOff.combinedPtoDays;
-    const holidays = timeOff.paidStateHolidaysCount ?? defaultStateHolidays;
+    const holidays = timeOff.paidStateHolidaysCount;
 
     let totalDaysOff = combined;
     if (!timeOff.stateHolidaysDeductedFromPool) {
@@ -142,7 +142,7 @@ export function computeTimeOffMetrics(
   // Model C: Unpaid / Pure Hourly B2B
   const plannedVacation = timeOff.plannedVacationDays;
   const estimatedSick = timeOff.estimatedSickDays;
-  const holidaysTaken = timeOff.stateHolidaysTaken ?? defaultStateHolidays;
+  const holidaysTaken = timeOff.stateHolidaysTaken;
 
   const totalDaysOffUnpaid = plannedVacation + estimatedSick + holidaysTaken;
   const billableWorkingDays = Math.max(0, totalWeekdaysPerYear - totalDaysOffUnpaid);
@@ -176,7 +176,7 @@ export function calculateAnnualGrossRevenuePln(
   fxBufferDragPln: number;
   timeOffMetrics: TimeOffMetrics;
 } {
-  const { baseRate, bufferPct, effectiveRate } = resolveEffectiveFxRate(rateSpec.currency, config, liveRates);
+  const { baseRate, effectiveRate } = resolveEffectiveFxRate(rateSpec.currency, config, liveRates);
 
   const timeOffMetrics = computeTimeOffMetrics(
     timeOff,
@@ -236,7 +236,7 @@ export function calculateBenefitValuation(benefits: BenefitItem[]): {
   let subjective = 0;
 
   for (const b of benefits) {
-    let itemOffset = Math.max(0, b.monthlyBudgetOffsetPln ?? 0);
+    let itemOffset = Math.max(0, b.monthlyBudgetOffsetPln);
     // Deduct spouse copay if specified
     if (b.spouseCopayMonthlyPln && b.spouseCopayMonthlyPln > 0) {
       itemOffset = Math.max(0, itemOffset - b.spouseCopayMonthlyPln);
@@ -244,7 +244,7 @@ export function calculateBenefitValuation(benefits: BenefitItem[]): {
     hardOffset += itemOffset;
 
     const nonOffsetValue = Math.max(0, b.nominalValuePln - itemOffset);
-    const weight = Math.max(0, Math.min(100, b.subjectiveUtilityWeightPct ?? 0)) / 100;
+    const weight = Math.max(0, Math.min(100, b.subjectiveUtilityWeightPct)) / 100;
     subjective += nonOffsetValue * weight;
   }
 
@@ -349,7 +349,7 @@ export function simulateSideGigImpact(
         (STATUTORY_DEFAULTS.RYCZALT_HEALTH_TIER3_MONTHLY - STATUTORY_DEFAULTS.RYCZALT_HEALTH_TIER2_MONTHLY) * 12;
     }
     const sidePit = (sideAnnualGrossPln - 0.5 * healthDiff) * ryczaltRate;
-    const sideAccounting = (sideGig.taxProfile.monthlyAccountingCostPln ?? 0) * 12;
+    const sideAccounting = sideGig.taxProfile.monthlyAccountingCostPln * 12;
     const sideNetAnnual = sideAnnualGrossPln - sidePit - healthDiff - sideAccounting;
     sideGigNetMonthly = sideNetAnnual / 12;
   } else {
@@ -385,8 +385,8 @@ export function normalizeOfferRevision(
 ): NormalizedCompensationSummary {
   // 1. Determine daily hours
   let hoursPerDay = config.workingHoursPerDay || 8;
-  if (revision.taxProfile.regime === "uop" && revision.taxProfile.disabilityRights?.enabled) {
-    hoursPerDay = (revision.taxProfile.disabilityRights.statutoryHoursPerWeek ?? 35) / 5;
+  if (revision.taxProfile.regime === "uop" && revision.taxProfile.disabilityRights.enabled) {
+    hoursPerDay = revision.taxProfile.disabilityRights.statutoryHoursPerWeek / 5;
   }
 
   // 2. Compute gross revenues & time off
@@ -400,12 +400,12 @@ export function normalizeOfferRevision(
 
   // 3. Multi-year tax projection
   const multiYearTax = computeMultiYearTaxProjection(annualGrossPln, revision.taxProfile, config);
-  const activeYearTax =
-    config.activeYearProjection === 2
-      ? multiYearTax.year2
-      : config.activeYearProjection === 3
-        ? multiYearTax.year3
-        : multiYearTax.year1;
+  let activeYearTax = multiYearTax.year1;
+  if (config.activeYearProjection === 2) {
+    activeYearTax = multiYearTax.year2;
+  } else if (config.activeYearProjection === 3) {
+    activeYearTax = multiYearTax.year3;
+  }
 
   // 4. Two-layer benefits
   const { monthlyHardBudgetOffsetPln, monthlySubjectiveUtilityPln } = calculateBenefitValuation(revision.benefits);

@@ -646,7 +646,7 @@ export class LocalStorageOfferRepository implements OfferRepository {
     // Basic track validation
     for (const track of payload.tracks) {
       if (!track.id || !track.companyName || !Array.isArray(track.revisions)) {
-        throw new Error(`Track '${track.companyName ?? "unknown"}' is missing required id or revisions.`);
+        throw new Error(`Track '${track.companyName || "unknown"}' is missing required id or revisions.`);
       }
     }
 

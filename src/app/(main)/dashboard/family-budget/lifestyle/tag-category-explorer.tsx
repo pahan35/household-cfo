@@ -3,7 +3,7 @@
 import { useMemo, useState } from "react";
 
 import { format } from "date-fns";
-import { ArrowLeft, ChevronRight, Filter, PieChart as PieChartIcon, Tag as TagIcon, TrendingUp, X } from "lucide-react";
+import { ArrowLeft, ChevronRight, Tag as TagIcon, X } from "lucide-react";
 import { CartesianGrid, Cell, Label, Line, LineChart, Pie, PieChart, XAxis, YAxis } from "recharts";
 
 import { Badge } from "@/components/ui/badge";
@@ -43,7 +43,7 @@ const DONUT_COLORS = [
 ];
 
 export function TagCategoryExplorer() {
-  const { categories, categoryMap, currencies, transactions, defaultCurrency, isLoading } = useLifestyleData();
+  const { categories, categoryMap, currencies, transactions, defaultCurrency } = useLifestyleData();
 
   // Donut view controls
   const [flow, setFlow] = useState<TransactionFlow>("expenses");
@@ -188,7 +188,7 @@ export function TagCategoryExplorer() {
         action={
           <div className="flex flex-wrap items-center gap-2">
             {/* Expenses vs Income Switcher */}
-            <div className="inline-flex rounded-md border bg-muted/60 p-0.5 text-xs font-medium">
+            <div className="bg-muted/60 inline-flex rounded-md border p-0.5 text-xs font-medium">
               <button
                 type="button"
                 onClick={() => {
@@ -220,7 +220,7 @@ export function TagCategoryExplorer() {
             </div>
 
             {/* View Mode Switcher */}
-            <div className="inline-flex rounded-md border bg-muted/60 p-0.5 text-xs font-medium">
+            <div className="bg-muted/60 inline-flex rounded-md border p-0.5 text-xs font-medium">
               <button
                 type="button"
                 onClick={() => {
@@ -269,19 +269,19 @@ export function TagCategoryExplorer() {
         }
       >
         {donutData.isDrillDown && (
-          <div className="mb-4 flex items-center gap-2 rounded-lg border border-primary/20 bg-primary/5 px-3 py-2 text-xs">
+          <div className="border-primary/20 bg-primary/5 mb-4 flex items-center gap-2 rounded-lg border px-3 py-2 text-xs">
             <Button
               variant="ghost"
               size="sm"
               onClick={handleClearDrillDown}
-              className="h-6 gap-1 px-2 text-xs text-primary"
+              className="text-primary h-6 gap-1 px-2 text-xs"
             >
               <ArrowLeft className="size-3.5" />
               <span>Back to all categories</span>
             </Button>
             <span className="text-muted-foreground">•</span>
             <span className="text-muted-foreground">Drill-down:</span>
-            <span className="font-semibold text-foreground">{donutData.drillDownTargetLabel}</span>
+            <span className="text-foreground font-semibold">{donutData.drillDownTargetLabel}</span>
           </div>
         )}
 
@@ -296,22 +296,22 @@ export function TagCategoryExplorer() {
                       if (!active || !payload?.length) return null;
                       const slice = payload[0].payload as DonutSlice & { color: string };
                       return (
-                        <div className="flex min-w-40 flex-col gap-1 rounded-lg border bg-popover/95 p-2 text-xs shadow-md">
+                        <div className="bg-popover/95 flex min-w-40 flex-col gap-1 rounded-lg border p-2 text-xs shadow-md">
                           <div className="flex items-center gap-1.5 font-medium">
                             <span className="size-2 rounded-xs" style={{ backgroundColor: slice.color }} />
                             <span>{slice.label}</span>
                           </div>
-                          <div className="flex justify-between text-muted-foreground">
+                          <div className="text-muted-foreground flex justify-between">
                             <span>Amount:</span>
-                            <span className="font-semibold text-foreground">
+                            <span className="text-foreground font-semibold">
                               {formatMoney(slice.amount, defaultCurrency)}
                             </span>
                           </div>
-                          <div className="flex justify-between text-muted-foreground">
+                          <div className="text-muted-foreground flex justify-between">
                             <span>Share:</span>
-                            <span className="font-medium text-foreground">{slice.percentage.toFixed(1)}%</span>
+                            <span className="text-foreground font-medium">{slice.percentage.toFixed(1)}%</span>
                           </div>
-                          <div className="flex justify-between text-muted-foreground">
+                          <div className="text-muted-foreground flex justify-between">
                             <span>Transactions:</span>
                             <span className="text-foreground">{slice.transactionCount}</span>
                           </div>
@@ -327,8 +327,8 @@ export function TagCategoryExplorer() {
                     outerRadius={105}
                     paddingAngle={2}
                   >
-                    {coloredSlices.map((entry, index) => (
-                      <Cell key={`cell-${entry.id}-${index}`} fill={entry.color} />
+                    {coloredSlices.map((entry) => (
+                      <Cell key={`cell-${entry.id}`} fill={entry.color} />
                     ))}
                     <Label
                       content={({ viewBox }) => {
@@ -338,14 +338,14 @@ export function TagCategoryExplorer() {
                               <tspan
                                 x={viewBox.cx}
                                 y={(viewBox.cy || 0) - 8}
-                                className="fill-foreground font-bold font-mono text-xl"
+                                className="fill-foreground font-mono text-xl font-bold"
                               >
                                 {formatMoney(donutData.totalAmount, defaultCurrency)}
                               </tspan>
                               <tspan
                                 x={viewBox.cx}
                                 y={(viewBox.cy || 0) + 14}
-                                className="fill-muted-foreground font-medium text-xs uppercase tracking-wider"
+                                className="fill-muted-foreground text-xs font-medium tracking-wider uppercase"
                               >
                                 {centerLabelSubtitle}
                               </tspan>
@@ -363,7 +363,7 @@ export function TagCategoryExplorer() {
           {/* Ranked Breakdown List */}
           <div className="flex max-h-80 flex-col gap-1 overflow-y-auto pr-1 lg:col-span-7">
             {coloredSlices.length === 0 ? (
-              <div className="flex h-40 items-center justify-center text-muted-foreground text-sm">
+              <div className="text-muted-foreground flex h-40 items-center justify-center text-sm">
                 No transactions recorded for this selection
               </div>
             ) : (
@@ -372,13 +372,13 @@ export function TagCategoryExplorer() {
                   key={slice.id}
                   type="button"
                   onClick={() => handleCategoryClick(slice)}
-                  className="flex items-center justify-between rounded-lg border border-transparent p-2 text-left transition-colors hover:border-border hover:bg-muted/40"
+                  className="hover:border-border hover:bg-muted/40 flex items-center justify-between rounded-lg border border-transparent p-2 text-left transition-colors"
                 >
                   <div className="flex min-w-0 items-center gap-2.5">
                     <span className="size-2.5 shrink-0 rounded-xs" style={{ backgroundColor: slice.color }} />
                     <div className="flex flex-col truncate">
-                      <span className="truncate font-medium text-xs text-foreground">{slice.label}</span>
-                      <span className="text-[10px] text-muted-foreground">
+                      <span className="text-foreground truncate text-xs font-medium">{slice.label}</span>
+                      <span className="text-muted-foreground text-[10px]">
                         {slice.transactionCount} {slice.transactionCount === 1 ? "transaction" : "transactions"}
                         {slice.tagNames && slice.tagNames.length > 0 && ` • #${slice.tagNames.slice(0, 3).join(", #")}`}
                       </span>
@@ -387,15 +387,15 @@ export function TagCategoryExplorer() {
 
                   <div className="flex shrink-0 items-center gap-3">
                     <div className="flex flex-col items-end">
-                      <span className="font-semibold font-mono text-xs text-foreground">
+                      <span className="text-foreground font-mono text-xs font-semibold">
                         {formatMoney(slice.amount, defaultCurrency)}
                       </span>
-                      <span className="font-mono text-[10px] text-muted-foreground">
+                      <span className="text-muted-foreground font-mono text-[10px]">
                         {slice.percentage.toFixed(1)}%
                       </span>
                     </div>
                     {slice.hasTags && !donutData.isDrillDown && viewMode !== "by-tag" && (
-                      <ChevronRight className="size-3.5 text-muted-foreground" />
+                      <ChevronRight className="text-muted-foreground size-3.5" />
                     )}
                   </div>
                 </button>
@@ -413,7 +413,7 @@ export function TagCategoryExplorer() {
           <div className="flex flex-wrap items-center gap-2">
             {/* Active filter badge & clear */}
             {trendFilterType !== "all" && (
-              <div className="flex items-center gap-1.5 rounded-full border border-primary/30 bg-primary/10 px-2.5 py-0.5 text-primary text-xs">
+              <div className="border-primary/30 bg-primary/10 text-primary flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs">
                 <span>Filter: {trendFilterValue}</span>
                 <button
                   type="button"
@@ -426,7 +426,7 @@ export function TagCategoryExplorer() {
             )}
 
             {/* Flow selection */}
-            <div className="inline-flex rounded-md border bg-muted/60 p-0.5 text-xs font-medium">
+            <div className="bg-muted/60 inline-flex rounded-md border p-0.5 text-xs font-medium">
               <button
                 type="button"
                 onClick={() => setTrendFlow("expenses")}
@@ -460,7 +460,7 @@ export function TagCategoryExplorer() {
       >
         <div className="h-64 w-full">
           {trendSeries.length === 0 ? (
-            <div className="flex h-full items-center justify-center text-muted-foreground text-sm">
+            <div className="text-muted-foreground flex h-full items-center justify-center text-sm">
               No trend data available for this selection
             </div>
           ) : (
@@ -485,10 +485,10 @@ export function TagCategoryExplorer() {
                     if (!active || !payload?.length) return null;
                     const pt = payload[0].payload as (typeof trendSeries)[number];
                     return (
-                      <div className="flex min-w-36 flex-col gap-1 rounded-lg border bg-popover/95 p-2 text-xs shadow-md">
-                        <span className="font-semibold text-foreground">{pt.monthLabel}</span>
+                      <div className="bg-popover/95 flex min-w-36 flex-col gap-1 rounded-lg border p-2 text-xs shadow-md">
+                        <span className="text-foreground font-semibold">{pt.monthLabel}</span>
                         {(trendFlow === "expenses" || trendFlow === "both") && (
-                          <div className="flex justify-between text-muted-foreground">
+                          <div className="text-muted-foreground flex justify-between">
                             <span>Expenses:</span>
                             <span className="font-semibold text-rose-600 dark:text-rose-400">
                               {formatMoney(pt.expenses, defaultCurrency)}
@@ -496,14 +496,14 @@ export function TagCategoryExplorer() {
                           </div>
                         )}
                         {(trendFlow === "income" || trendFlow === "both") && (
-                          <div className="flex justify-between text-muted-foreground">
+                          <div className="text-muted-foreground flex justify-between">
                             <span>Income:</span>
                             <span className="font-semibold text-emerald-600 dark:text-emerald-400">
                               {formatMoney(pt.income, defaultCurrency)}
                             </span>
                           </div>
                         )}
-                        <div className="flex justify-between text-muted-foreground">
+                        <div className="text-muted-foreground flex justify-between">
                           <span>Transactions:</span>
                           <span className="text-foreground">{pt.transactionCount}</span>
                         </div>
@@ -558,7 +558,7 @@ export function TagCategoryExplorer() {
       >
         <div className="flex flex-col divide-y overflow-hidden rounded-lg border">
           {matchingTransactions.length === 0 ? (
-            <div className="p-6 text-center text-muted-foreground text-xs">No matching transactions found</div>
+            <div className="text-muted-foreground p-6 text-center text-xs">No matching transactions found</div>
           ) : (
             matchingTransactions.map((tx) => {
               const txDate = getTransactionDate(tx);
@@ -574,13 +574,13 @@ export function TagCategoryExplorer() {
               const rawTags = Array.isArray(tx.tags) ? tx.tags.filter((t): t is string => typeof t === "string") : [];
 
               return (
-                <div key={tx.id} className="flex items-center justify-between p-2.5 text-xs hover:bg-muted/30">
+                <div key={tx.id} className="hover:bg-muted/30 flex items-center justify-between p-2.5 text-xs">
                   <div className="flex min-w-0 items-center gap-3">
-                    <span className="shrink-0 font-mono text-[11px] text-muted-foreground">
+                    <span className="text-muted-foreground shrink-0 font-mono text-[11px]">
                       {format(txDate, "yyyy-MM-dd")}
                     </span>
                     <div className="flex flex-col truncate">
-                      <div className="flex items-center gap-1.5 truncate font-medium text-foreground">
+                      <div className="text-foreground flex items-center gap-1.5 truncate font-medium">
                         <span>{catName}</span>
                         {tx.comment && (
                           <span className="text-muted-foreground truncate font-normal">({tx.comment})</span>

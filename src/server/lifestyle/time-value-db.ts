@@ -88,11 +88,11 @@ export function goalRowToDomain(row: TimeValueGoalRow): PersonalGoal {
   const raw = parseJsonSafe<Partial<PersonalGoal>>(row.raw_goal_json, {});
   return {
     id: row.id,
-    title: row.title ?? raw.title ?? "Personal Goal",
-    category: (row.category as PersonalGoal["category"]) ?? raw.category ?? "other",
+    title: row.title,
+    category: (row.category as PersonalGoal["category"]) || raw.category || "other",
     targetAmountPln: num(row.target_amount_pln, raw.targetAmountPln ?? 0),
     currentSavedPln: num(row.saved_amount_pln, raw.currentSavedPln ?? 0),
-    owner: (row.owner_scope as GoalOwner) ?? raw.owner ?? "shared",
+    owner: row.owner_scope as GoalOwner,
     notes: row.notes ?? raw.notes ?? undefined,
     targetDate: row.target_date ?? raw.targetDate ?? undefined,
     createdAt: row.created_at ?? raw.createdAt ?? new Date().toISOString(),
@@ -104,10 +104,10 @@ export function domainToGoalRow(goal: PersonalGoal): TimeValueGoalRow {
   return {
     id: validId,
     title: goal.title.trim() ? goal.title.trim() : "Personal Goal",
-    category: goal.category ? goal.category : "other",
+    category: goal.category,
     target_amount_pln: goal.targetAmountPln,
     saved_amount_pln: goal.currentSavedPln,
-    owner_scope: goal.owner || "shared",
+    owner_scope: goal.owner,
     is_completed: goal.currentSavedPln >= goal.targetAmountPln,
     notes: goal.notes ?? null,
     target_date: goal.targetDate ?? null,
@@ -118,19 +118,15 @@ export function domainToGoalRow(goal: PersonalGoal): TimeValueGoalRow {
 }
 
 export function checkInEntryToRows(entry: WeeklyCheckInEntry): TimeValueWeeklyLogRow[] {
-  const meTotalScreen = (entry.me.gamingTotalHours ?? 0) + (entry.me.socialTotalHours ?? 0);
-  const meJoyScreen = (entry.me.gamingJoyHours ?? 0) + (entry.me.socialJoyHours ?? 0);
+  const meTotalScreen = entry.me.gamingTotalHours + entry.me.socialTotalHours;
+  const meJoyScreen = entry.me.gamingJoyHours + entry.me.socialJoyHours;
   const meDrift = Math.max(0, meTotalScreen - meJoyScreen);
-  const meReclaimed =
-    (entry.me.actualSideHustleHours ?? 0) + (entry.me.actualLearningHours ?? 0) + (entry.me.actualRelaxHours ?? 0);
+  const meReclaimed = entry.me.actualSideHustleHours + entry.me.actualLearningHours + entry.me.actualRelaxHours;
 
-  const wifeTotalScreen = (entry.wife.gamingTotalHours ?? 0) + (entry.wife.socialTotalHours ?? 0);
-  const wifeJoyScreen = (entry.wife.gamingJoyHours ?? 0) + (entry.wife.socialJoyHours ?? 0);
+  const wifeTotalScreen = entry.wife.gamingTotalHours + entry.wife.socialTotalHours;
+  const wifeJoyScreen = entry.wife.gamingJoyHours + entry.wife.socialJoyHours;
   const wifeDrift = Math.max(0, wifeTotalScreen - wifeJoyScreen);
-  const wifeReclaimed =
-    (entry.wife.actualSideHustleHours ?? 0) +
-    (entry.wife.actualLearningHours ?? 0) +
-    (entry.wife.actualRelaxHours ?? 0);
+  const wifeReclaimed = entry.wife.actualSideHustleHours + entry.wife.actualLearningHours + entry.wife.actualRelaxHours;
 
   const meRow: TimeValueWeeklyLogRow = {
     week_start_date: entry.weekStartDate,
@@ -139,10 +135,10 @@ export function checkInEntryToRows(entry: WeeklyCheckInEntry): TimeValueWeeklyLo
     joyful_hours: meJoyScreen,
     drift_hours: meDrift,
     reclaimed_hours: meReclaimed,
-    side_hustle_hours: entry.me.actualSideHustleHours ?? 0,
-    learning_hours: entry.me.actualLearningHours ?? 0,
-    proper_relax_hours: entry.me.actualRelaxHours ?? 0,
-    partner_care_hours: entry.me.careHours ?? 0,
+    side_hustle_hours: entry.me.actualSideHustleHours,
+    learning_hours: entry.me.actualLearningHours,
+    proper_relax_hours: entry.me.actualRelaxHours,
+    partner_care_hours: entry.me.careHours,
     spouse_bounties_earned_pln: 0,
     monetized_value_pln: 0,
     reflections: entry.me.reflectionNotes ?? null,
@@ -165,10 +161,10 @@ export function checkInEntryToRows(entry: WeeklyCheckInEntry): TimeValueWeeklyLo
     joyful_hours: wifeJoyScreen,
     drift_hours: wifeDrift,
     reclaimed_hours: wifeReclaimed,
-    side_hustle_hours: entry.wife.actualSideHustleHours ?? 0,
-    learning_hours: entry.wife.actualLearningHours ?? 0,
-    proper_relax_hours: entry.wife.actualRelaxHours ?? 0,
-    partner_care_hours: entry.wife.careHours ?? 0,
+    side_hustle_hours: entry.wife.actualSideHustleHours,
+    learning_hours: entry.wife.actualLearningHours,
+    proper_relax_hours: entry.wife.actualRelaxHours,
+    partner_care_hours: entry.wife.careHours,
     spouse_bounties_earned_pln: 0,
     monetized_value_pln: 0,
     reflections: entry.wife.reflectionNotes ?? null,
@@ -305,11 +301,10 @@ export class InMemoryTimeValueStore implements TimeValueStore {
       ? parseJsonSafe<SpousePlayerProfile>(wifeRow.raw_profile_json, defaults.wife)
       : defaults.wife;
 
-    const petProjects = wifeRow
-      ? parseJsonSafe<FamilyPetProject[]>(wifeRow.pet_projects_json, defaults.petProjects)
-      : meRow
-        ? parseJsonSafe<FamilyPetProject[]>(meRow.pet_projects_json, defaults.petProjects)
-        : defaults.petProjects;
+    const petProjectsRow = wifeRow ?? meRow;
+    const petProjects = petProjectsRow
+      ? parseJsonSafe<FamilyPetProject[]>(petProjectsRow.pet_projects_json, defaults.petProjects)
+      : defaults.petProjects;
 
     const learningProjectedRateGrowthPct = meRow
       ? num(meRow.learning_rate_growth_pct, defaults.learningProjectedRateGrowthPct)
@@ -453,11 +448,10 @@ export class SupabaseRestTimeValueStore implements TimeValueStore {
       ? parseJsonSafe<SpousePlayerProfile>(wifeRow.raw_profile_json, defaults.wife)
       : defaults.wife;
 
-    const petProjects = wifeRow
-      ? parseJsonSafe<FamilyPetProject[]>(wifeRow.pet_projects_json, defaults.petProjects)
-      : meRow
-        ? parseJsonSafe<FamilyPetProject[]>(meRow.pet_projects_json, defaults.petProjects)
-        : defaults.petProjects;
+    const petProjectsRow = wifeRow ?? meRow;
+    const petProjects = petProjectsRow
+      ? parseJsonSafe<FamilyPetProject[]>(petProjectsRow.pet_projects_json, defaults.petProjects)
+      : defaults.petProjects;
 
     const learningProjectedRateGrowthPct = meRow
       ? num(meRow.learning_rate_growth_pct, defaults.learningProjectedRateGrowthPct)
@@ -557,7 +551,7 @@ export class SupabaseRestTimeValueStore implements TimeValueStore {
     const rows = await this.request<TimeValueWeeklyLogRow[]>(
       "/time_value_weekly_logs?select=*&order=week_start_date.desc",
     );
-    if (!rows || !Array.isArray(rows)) return [];
+    if (!Array.isArray(rows)) return [];
     return groupRowsToWeeklyEntries(rows);
   }
 
@@ -582,7 +576,7 @@ export class SupabaseRestTimeValueStore implements TimeValueStore {
 
   async listGoals(): Promise<PersonalGoal[]> {
     const rows = await this.request<TimeValueGoalRow[]>("/time_value_goals?select=*&order=created_at.asc");
-    if (!rows || !Array.isArray(rows)) return [];
+    if (!Array.isArray(rows)) return [];
     return rows.map(goalRowToDomain);
   }
 }

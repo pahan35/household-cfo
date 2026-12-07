@@ -347,11 +347,12 @@ export function recomputeMockStatPointsAndBalances(
     const statCategoryPoints: StatCategoryPoint[] = expenseCategories.map((cat) => {
       let spent = 0;
       for (const tx of activeTransactions) {
-        const txMonth = tx.dateTimestampISO
-          ? tx.dateTimestampISO.slice(0, 7)
-          : tx.dateTimestamp
-            ? new Date(tx.dateTimestamp).toISOString().slice(0, 7)
-            : "";
+        let txMonth = "";
+        if (tx.dateTimestampISO) {
+          txMonth = tx.dateTimestampISO.slice(0, 7);
+        } else if (tx.dateTimestamp) {
+          txMonth = new Date(tx.dateTimestamp).toISOString().slice(0, 7);
+        }
 
         if (txMonth === monthPrefix && tx.destinationId === cat.id) {
           spent += tx.destinationAmount ?? tx.sourceAmount ?? 0;

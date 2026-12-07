@@ -168,7 +168,7 @@ describe("runway-repository", () => {
           jdgConfig: {
             ...DEFAULT_RUNWAY_STORAGE_PAYLOAD.jdgConfig,
             month1Vat7Pln: 5000,
-          } as any,
+          } as RunwayScenario["jdgConfig"],
           capitalPoolConfig: DEFAULT_CAPITAL_POOL_CONFIG,
           lookbackWindow: "6m",
           activePresetId: "preset-normal",
@@ -181,9 +181,19 @@ describe("runway-repository", () => {
       ]);
 
       let postCalls = 0;
-      let postedBody: any = null;
+      const captured: {
+        body: {
+          name?: string;
+          jdgConfig?: RunwayScenario["jdgConfig"] & { month1Vat7Pln?: number };
+          capitalPoolConfig?: RunwayScenario["capitalPoolConfig"];
+          lookbackWindow?: RunwayScenario["lookbackWindow"];
+          activePresetId?: string;
+          customPresets?: RunwayScenario["customPresets"];
+          categoryCuts?: RunwayScenario["categoryCuts"];
+        } | null;
+      } = { body: null };
 
-      const mockFetch = vi.fn().mockImplementation((url: string, opts?: RequestInit) => {
+      const mockFetch = vi.fn().mockImplementation((_url: string, opts?: RequestInit) => {
         if (opts?.method === "GET") {
           // Initial remote check returns empty array
           return Promise.resolve({
@@ -194,21 +204,22 @@ describe("runway-repository", () => {
         }
         if (opts?.method === "POST") {
           postCalls++;
-          postedBody = JSON.parse(opts.body as string);
+          const parsed = JSON.parse(opts.body as string) as NonNullable<typeof captured.body>;
+          captured.body = parsed;
           return Promise.resolve({
             ok: true,
             status: 201,
             json: async () => ({
               scenario: {
                 id: "remote-seeded-uuid",
-                name: postedBody.name,
+                name: parsed.name,
                 isPrimary: true,
-                jdgConfig: postedBody.jdgConfig,
-                capitalPoolConfig: postedBody.capitalPoolConfig,
-                lookbackWindow: postedBody.lookbackWindow,
-                activePresetId: postedBody.activePresetId,
-                customPresets: postedBody.customPresets,
-                categoryCuts: postedBody.categoryCuts,
+                jdgConfig: parsed.jdgConfig,
+                capitalPoolConfig: parsed.capitalPoolConfig,
+                lookbackWindow: parsed.lookbackWindow,
+                activePresetId: parsed.activePresetId,
+                customPresets: parsed.customPresets,
+                categoryCuts: parsed.categoryCuts,
                 baselineOfferRevisionId: null,
                 createdAt: new Date().toISOString(),
                 updatedAt: new Date().toISOString(),
@@ -219,13 +230,13 @@ describe("runway-repository", () => {
         return Promise.reject(new Error("Unexpected call"));
       });
 
-      const syncRepo = new RunwayRepository("test-runway-key", memoryStorage, mockFetch as any);
+      const syncRepo = new RunwayRepository("test-runway-key", memoryStorage, mockFetch as unknown as typeof fetch);
       const result = await syncRepo.fetchRemoteScenarios();
 
       expect(postCalls).toBe(1);
-      expect(postedBody.name).toBe("Initial Local Austerity");
-      expect(postedBody.jdgConfig.month1Vat7Pln).toBe(5000);
-      expect(postedBody.categoryCuts["cat-1"]).toEqual({ enabled: true, retentionPct: 30 });
+      expect(captured.body?.name).toBe("Initial Local Austerity");
+      expect(captured.body?.jdgConfig?.month1Vat7Pln).toBe(5000);
+      expect(captured.body?.categoryCuts?.["cat-1"]).toEqual({ enabled: true, retentionPct: 30 });
 
       expect(result.scenarios).toHaveLength(1);
       expect(result.scenarios[0].id).toBe("remote-seeded-uuid");
@@ -242,7 +253,7 @@ describe("runway-repository", () => {
           id: "scen-remote-1",
           name: "Plan Alpha",
           isPrimary: true,
-          jdgConfig: DEFAULT_RUNWAY_STORAGE_PAYLOAD.jdgConfig as any,
+          jdgConfig: DEFAULT_RUNWAY_STORAGE_PAYLOAD.jdgConfig as RunwayScenario["jdgConfig"],
           capitalPoolConfig: DEFAULT_CAPITAL_POOL_CONFIG,
           lookbackWindow: "3m",
           activePresetId: "preset-normal",
@@ -256,7 +267,7 @@ describe("runway-repository", () => {
           id: "scen-remote-2",
           name: "Plan Beta",
           isPrimary: false,
-          jdgConfig: DEFAULT_RUNWAY_STORAGE_PAYLOAD.jdgConfig as any,
+          jdgConfig: DEFAULT_RUNWAY_STORAGE_PAYLOAD.jdgConfig as RunwayScenario["jdgConfig"],
           capitalPoolConfig: DEFAULT_CAPITAL_POOL_CONFIG,
           lookbackWindow: "6m",
           activePresetId: "preset-aggressive",
@@ -276,7 +287,7 @@ describe("runway-repository", () => {
         }),
       );
 
-      const syncRepo = new RunwayRepository("test-runway-key", memoryStorage, mockFetch as any);
+      const syncRepo = new RunwayRepository("test-runway-key", memoryStorage, mockFetch as unknown as typeof fetch);
       const result = await syncRepo.fetchRemoteScenarios();
 
       expect(result.scenarios).toHaveLength(2);
@@ -293,7 +304,7 @@ describe("runway-repository", () => {
           id: "offline-plan",
           name: "Offline Plan",
           isPrimary: true,
-          jdgConfig: DEFAULT_RUNWAY_STORAGE_PAYLOAD.jdgConfig as any,
+          jdgConfig: DEFAULT_RUNWAY_STORAGE_PAYLOAD.jdgConfig as RunwayScenario["jdgConfig"],
           capitalPoolConfig: DEFAULT_CAPITAL_POOL_CONFIG,
           lookbackWindow: "3m",
           activePresetId: "preset-normal",
@@ -306,7 +317,11 @@ describe("runway-repository", () => {
       ]);
 
       const failingFetch = vi.fn().mockImplementation(() => Promise.reject(new Error("Network Error")));
-      const offlineRepo = new RunwayRepository("test-runway-key", memoryStorage, failingFetch as any);
+      const offlineRepo = new RunwayRepository(
+        "test-runway-key",
+        memoryStorage,
+        failingFetch as unknown as typeof fetch,
+      );
 
       const result = await offlineRepo.fetchRemoteScenarios();
       expect(result.isOfflineFallback).toBe(true);
@@ -315,7 +330,7 @@ describe("runway-repository", () => {
     });
 
     it("handles remote CRUD, set primary, and duplicate with offline fallback", async () => {
-      const mockFetch = vi.fn().mockImplementation((url: string, opts?: RequestInit) => {
+      const mockFetch = vi.fn().mockImplementation((_url: string, opts?: RequestInit) => {
         if (opts?.method === "POST") {
           const body = JSON.parse(opts.body as string);
           if (body.action === "duplicate") {
@@ -403,7 +418,7 @@ describe("runway-repository", () => {
         return Promise.reject(new Error("Unexpected request"));
       });
 
-      const repo = new RunwayRepository("test-runway-key", memoryStorage, mockFetch as any);
+      const repo = new RunwayRepository("test-runway-key", memoryStorage, mockFetch as unknown as typeof fetch);
 
       // Create
       const created = await repo.createRemoteScenario({ name: "Remote Scenario 1" });
@@ -445,7 +460,7 @@ describe("runway-repository", () => {
         return Promise.reject(new Error("Not found"));
       });
 
-      const repo = new RunwayRepository("test-runway-key", memoryStorage, mockFetch as any);
+      const repo = new RunwayRepository("test-runway-key", memoryStorage, mockFetch as unknown as typeof fetch);
       const offerRev = await repo.fetchLinkedOfferRevision("scen-with-offer");
       expect(offerRev?.id).toBe("rev-123");
       expect(offerRev?.title).toBe("Active Offer");

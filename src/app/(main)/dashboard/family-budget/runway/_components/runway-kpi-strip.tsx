@@ -58,14 +58,14 @@ export function RunwayKpiStrip({
       {/* 1. Usable Runway Capital */}
       <Card className="border-border/60 shadow-xs transition-colors">
         <CardContent className="p-5">
-          <div className="flex items-center justify-between text-muted-foreground">
+          <div className="text-muted-foreground flex items-center justify-between">
             <span className="text-xs font-medium tracking-wide uppercase">Usable Runway Capital</span>
             <ShieldCheck className="size-4 text-emerald-500" />
           </div>
-          <div className="mt-2 text-2xl font-bold tracking-tight text-foreground tabular-nums">
+          <div className="text-foreground mt-2 text-2xl font-bold tracking-tight tabular-nums">
             {formatMoney(usableCapitalAfterTaxTailPln, "PLN")}
           </div>
-          <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="text-muted-foreground mt-1 flex flex-wrap items-center gap-1.5 text-xs">
             {month1TaxTailPln > 0 ? (
               <>
                 <span className="font-medium text-amber-600 dark:text-amber-400">
@@ -83,17 +83,17 @@ export function RunwayKpiStrip({
       {/* 2. Post-Loss Monthly Burn */}
       <Card className="border-border/60 shadow-xs transition-colors">
         <CardContent className="p-5">
-          <div className="flex items-center justify-between text-muted-foreground">
+          <div className="text-muted-foreground flex items-center justify-between">
             <span className="text-xs font-medium tracking-wide uppercase">Post-Loss Monthly Burn</span>
             <Flame className="size-4 text-amber-500" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+            <span className="text-foreground text-2xl font-bold tracking-tight tabular-nums">
               {formatMoney(ongoingMonthlyBurnPln, "PLN")}
             </span>
-            <span className="text-xs text-muted-foreground">/ mo</span>
+            <span className="text-muted-foreground text-xs">/ mo</span>
           </div>
-          <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
             {austerityMonthlySavings > 5 ? (
               <span className="inline-flex items-center gap-0.5 rounded-sm bg-emerald-500/10 px-1.5 py-0.5 text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
                 <TrendingUp className="size-3" />-{formatMoney(austerityMonthlySavings, "PLN")}/mo saved
@@ -108,18 +108,18 @@ export function RunwayKpiStrip({
       {/* 3. Projected Runway Months */}
       <Card className="border-border/60 shadow-xs transition-colors">
         <CardContent className="p-5">
-          <div className="flex items-center justify-between text-muted-foreground">
+          <div className="text-muted-foreground flex items-center justify-between">
             <span className="text-xs font-medium tracking-wide uppercase">Projected Runway</span>
-            <Hourglass className="size-4 text-primary" />
+            <Hourglass className="text-primary size-4" />
           </div>
           <div className="mt-2 flex items-baseline gap-2">
-            <span className="text-2xl font-bold tracking-tight text-foreground tabular-nums">
+            <span className="text-foreground text-2xl font-bold tracking-tight tabular-nums">
               {isCashflowPositive ? "60+ Months" : `${runwayMonths.toFixed(1)} Months`}
             </span>
           </div>
-          <div className="mt-1 flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="text-muted-foreground mt-1 flex items-center gap-1.5 text-xs">
             {runwayExtensionMonths >= 0.1 && !isCashflowPositive ? (
-              <span className="inline-flex items-center gap-0.5 rounded-sm bg-primary/10 px-1.5 py-0.5 text-[11px] font-medium text-primary">
+              <span className="bg-primary/10 text-primary inline-flex items-center gap-0.5 rounded-sm px-1.5 py-0.5 text-[11px] font-medium">
                 +{runwayExtensionMonths.toFixed(1)} mo via austerity
               </span>
             ) : (
@@ -132,19 +132,19 @@ export function RunwayKpiStrip({
       {/* 4. Projected Exhaustion Date */}
       <Card className="border-border/60 shadow-xs transition-colors">
         <CardContent className="p-5">
-          <div className="flex items-center justify-between text-muted-foreground">
+          <div className="text-muted-foreground flex items-center justify-between">
             <span className="text-xs font-medium tracking-wide uppercase">Exhaustion Horizon</span>
-            <CalendarDays className="size-4 text-muted-foreground" />
+            <CalendarDays className="text-muted-foreground size-4" />
           </div>
           <div
             className={cn(
               "mt-2 truncate text-2xl font-bold tracking-tight",
-              isCashflowPositive ? "text-emerald-600 dark:text-emerald-400 text-xl" : "text-foreground",
+              isCashflowPositive ? "text-xl text-emerald-600 dark:text-emerald-400" : "text-foreground",
             )}
           >
             {exhaustionDate ?? "Never / Sustainable"}
           </div>
-          <div className="mt-1 text-xs text-muted-foreground">
+          <div className="text-muted-foreground mt-1 text-xs">
             {isCashflowPositive ? "Residual income covers all expenses" : "Estimated capital exhaustion"}
           </div>
         </CardContent>

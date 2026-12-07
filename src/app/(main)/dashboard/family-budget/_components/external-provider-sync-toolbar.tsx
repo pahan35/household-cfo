@@ -3,17 +3,7 @@
 import { createContext, type ReactNode, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 import { formatDistanceToNow } from "date-fns";
-import {
-  CheckCircle2,
-  ChevronDown,
-  Clock,
-  Database,
-  History,
-  Loader2,
-  RefreshCw,
-  Settings2,
-  Sparkles,
-} from "lucide-react";
+import { CheckCircle2, Clock, Database, History, Loader2, RefreshCw, Settings2, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
@@ -73,8 +63,8 @@ export function ExternalProviderSyncProvider({ children }: { children: ReactNode
     if (!cfg) return;
     setSyncVersion(cfg.sync_version);
     setSyncStatus(cfg.sync_status);
-    setHotPullMonths(cfg.hot_pull_months ?? 3);
-    setAutoPollIntervalMinutes(cfg.auto_poll_interval_minutes ?? 0);
+    setHotPullMonths(cfg.hot_pull_months);
+    setAutoPollIntervalMinutes(cfg.auto_poll_interval_minutes);
     setLastError(cfg.last_error);
     if (cfg.last_synced_at) {
       setLastSyncedAt(new Date(cfg.last_synced_at));
@@ -104,8 +94,9 @@ export function ExternalProviderSyncProvider({ children }: { children: ReactNode
         }
         void revalidateExternalProviderQueries();
 
-        const tierLabel =
-          options?.tier === "cold" ? "Full Rebuild" : options?.tier === "warm" ? "Warm Reconcile" : "Hot Pull";
+        let tierLabel = "Hot Pull";
+        if (options?.tier === "cold") tierLabel = "Full Rebuild";
+        else if (options?.tier === "warm") tierLabel = "Warm Reconcile";
         toast.success(`ExternalProvider data synced (${tierLabel})`);
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);

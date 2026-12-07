@@ -338,7 +338,7 @@ export function AccountsCard({
         skeletonCount={4}
       >
         {accountsBelowArchived.length > 0 && !isLoading && !error && (
-          <div className="border-amber-500/20 bg-amber-500/10 mb-2 flex items-center justify-between rounded-lg border px-3 py-2 text-xs">
+          <div className="mb-2 flex items-center justify-between rounded-lg border border-amber-500/20 bg-amber-500/10 px-3 py-2 text-xs">
             <div className="flex items-center gap-2">
               <AlertTriangle className="size-4 shrink-0 text-amber-500" />
               <span className="text-foreground">
@@ -355,7 +355,7 @@ export function AccountsCard({
               variant="outline"
               onClick={() => void handleMoveAboveArchived()}
               disabled={isMutating}
-              className="border-amber-500/30 hover:bg-amber-500/15 h-7 gap-1.5 text-xs font-medium"
+              className="h-7 gap-1.5 border-amber-500/30 text-xs font-medium hover:bg-amber-500/15"
             >
               <ArrowUpToLine className="size-3.5" />
               <span>Move above archived</span>
@@ -413,8 +413,8 @@ export function AccountsCard({
                     &quot; and moved to the end of your accounts list.
                   </p>
                   {accountToArchive && Math.abs(accountToArchive.balance) >= 0.005 && (
-                    <div className="border-amber-500/20 bg-amber-500/10 text-amber-800 dark:text-amber-300 mt-1 flex items-start gap-2 rounded-md border p-2.5">
-                      <AlertTriangle className="size-4 shrink-0 text-amber-500 mt-0.5" />
+                    <div className="mt-1 flex items-start gap-2 rounded-md border border-amber-500/20 bg-amber-500/10 p-2.5 text-amber-800 dark:text-amber-300">
+                      <AlertTriangle className="mt-0.5 size-4 shrink-0 text-amber-500" />
                       <div>
                         <span className="font-semibold">Unreconciled Balance Warning:</span> This account has a non-zero
                         balance ({formatMoney(accountToArchive.balance, accountToArchive.currency)}). In

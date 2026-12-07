@@ -104,10 +104,7 @@ export function rowToScenario(row: MortgageScenarioRow): MortgageScenario {
     ),
     renovationFundingMode: row.renovation_funding_mode === "mortgage" ? ("mortgage" as RenovationFundingMode) : "cash",
     bankValuationFeePln: num(row.bank_valuation_fee_pln, DEFAULT_PROPERTY_ACQUISITION_CONFIG.bankValuationFeePln),
-    customNotaryFeePln:
-      row.custom_notary_fee_pln !== null && row.custom_notary_fee_pln !== undefined
-        ? num(row.custom_notary_fee_pln, 0)
-        : undefined,
+    customNotaryFeePln: row.custom_notary_fee_pln !== null ? num(row.custom_notary_fee_pln, 0) : undefined,
   };
 
   const financing: MortgageFinancingConfig = {
@@ -143,7 +140,7 @@ export function rowToScenario(row: MortgageScenarioRow): MortgageScenario {
   const goalTracking = {
     linkedGoalCategoryIds: Array.isArray(row.linked_goal_category_ids) ? [...row.linked_goal_category_ids] : [],
     customMonthlyNetIncomeFallbackPln:
-      row.custom_monthly_net_income_fallback_pln !== null && row.custom_monthly_net_income_fallback_pln !== undefined
+      row.custom_monthly_net_income_fallback_pln !== null
         ? num(row.custom_monthly_net_income_fallback_pln, 0)
         : undefined,
     lookbackWindow,
@@ -433,7 +430,7 @@ export class SupabaseRestMortgageStore implements MortgageStore {
     const rows = await this.request<MortgageScenarioRow[]>(
       "/mortgage_scenarios?select=*&order=is_primary.desc,updated_at.desc",
     );
-    if (!rows || !Array.isArray(rows)) return [];
+    if (!Array.isArray(rows)) return [];
     return rows.map(rowToScenario);
   }
 
@@ -441,7 +438,7 @@ export class SupabaseRestMortgageStore implements MortgageStore {
     const rows = await this.request<MortgageScenarioRow[]>(
       `/mortgage_scenarios?id=eq.${encodeURIComponent(id)}&select=*`,
     );
-    const row = rows?.[0];
+    const row = rows[0];
     if (!row) return null;
     return rowToScenario(row);
   }
@@ -472,7 +469,7 @@ export class SupabaseRestMortgageStore implements MortgageStore {
       body: JSON.stringify([rowPayload]),
     });
 
-    const created = rows?.[0];
+    const created = rows[0];
     if (!created) {
       throw new Error("Failed to create mortgage scenario in Supabase");
     }
@@ -501,7 +498,7 @@ export class SupabaseRestMortgageStore implements MortgageStore {
       body: JSON.stringify(rowPayload),
     });
 
-    const updated = rows?.[0];
+    const updated = rows[0];
     if (!updated) {
       throw new Error(`Failed to update mortgage scenario: ${id}`);
     }
@@ -541,7 +538,7 @@ export class SupabaseRestMortgageStore implements MortgageStore {
       body: JSON.stringify({ is_primary: true, updated_at: new Date().toISOString() }),
     });
 
-    const updated = rows?.[0];
+    const updated = rows[0];
     if (!updated) {
       throw new Error(`Failed to set scenario primary: ${id}`);
     }

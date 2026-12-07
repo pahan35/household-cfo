@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { DEFAULT_COMPARATOR_CONFIG, normalizeOfferRevision } from "../compensation-engine";
-import { getDefaultStarterTracks, LocalStorageOfferRepository, type StorageLike } from "../offer-repository";
+import { LocalStorageOfferRepository, type StorageLike } from "../offer-repository";
 import type { ComparatorGlobalConfig, OfferRevision, OfferTrack } from "../offer-types";
 
 class MemoryStorage implements StorageLike {
@@ -154,8 +154,10 @@ describe("Offer Comparator Dashboard Multi-Track Integration & Simulated Reload"
     await repoSession1.save(updatedTracks, initialLoad.globalConfig);
 
     // Verify multi-track comparison calculation before reload
-    const currentTrack = updatedTracks.find((t) => t.status === "current")!;
-    const currentActiveRev = currentTrack.revisions.find((r) => r.id === currentTrack.activeRevisionId)!;
+    const currentTrack = updatedTracks.find((t) => t.status === "current");
+    if (!currentTrack) throw new Error("Expected current track");
+    const currentActiveRev = currentTrack.revisions.find((r) => r.id === currentTrack.activeRevisionId);
+    if (!currentActiveRev) throw new Error("Expected active revision");
     const currentComp = normalizeOfferRevision(currentActiveRev, initialLoad.globalConfig);
 
     const amazonComp = normalizeOfferRevision(amazonRev2, initialLoad.globalConfig);
@@ -183,7 +185,8 @@ describe("Offer Comparator Dashboard Multi-Track Integration & Simulated Reload"
     expect(reloadedAmazon?.activeRevisionId).toBe("rev-amazon-r2-counter");
 
     // Verify multi-track comparison produces exact identical metrics after reload
-    const reloadedAmazonRev2 = reloadedAmazon!.revisions.find((r) => r.id === "rev-amazon-r2-counter")!;
+    const reloadedAmazonRev2 = reloadedAmazon?.revisions.find((r) => r.id === "rev-amazon-r2-counter");
+    if (!reloadedAmazonRev2) throw new Error("Expected rev-amazon-r2-counter");
     const reloadedComp = normalizeOfferRevision(reloadedAmazonRev2, reloadedData.globalConfig);
 
     expect(reloadedComp.hardNetMonthlyCashflowPln).toBe(amazonComp.hardNetMonthlyCashflowPln);

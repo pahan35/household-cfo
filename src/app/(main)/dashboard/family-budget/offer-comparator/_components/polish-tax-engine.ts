@@ -363,7 +363,7 @@ export function calculateUopTaxes(
     ? STATUTORY_DEFAULTS.UOP_ANNUAL_TAX_FREE_REDUCTION * 2
     : STATUTORY_DEFAULTS.UOP_ANNUAL_TAX_FREE_REDUCTION;
 
-  let cumulativeGross = 0;
+  let _cumulativeGross = 0;
   let cumulativePensionDisabilityBase = 0;
   let cumulativeAkupDeduction = 0;
   let cumulativeTaxableIncome = 0;
@@ -379,7 +379,7 @@ export function calculateUopTaxes(
   const creativeWorkRate = Math.max(0, Math.min(100, profile.creativeWorkPct)) / 100;
 
   for (let m = 1; m <= 12; m++) {
-    cumulativeGross += monthlyGross;
+    _cumulativeGross += monthlyGross;
 
     // 1. ZUS Społeczny Employee:
     // Emerytalne 9.76%, Rentowe 1.50% (capped at 30x average forecast salary)

@@ -91,7 +91,7 @@ export function RunwayTrajectoryCard({
       <CardHeader className="pb-3">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <LineChartIcon className="size-5 text-primary" />
+            <LineChartIcon className="text-primary size-5" />
             <div>
               <CardTitle className="text-base font-semibold">Capital Depletion Trajectory</CardTitle>
               <CardDescription className="text-xs">
@@ -115,7 +115,7 @@ export function RunwayTrajectoryCard({
               type="button"
               variant="outline"
               size="sm"
-              className="h-7 text-xs gap-1"
+              className="h-7 gap-1 text-xs"
               onClick={() => setShowTable(!showTable)}
             >
               <TableIcon className="size-3.5" />
@@ -136,14 +136,14 @@ export function RunwayTrajectoryCard({
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
-                className="text-[11px] text-muted-foreground"
+                className="text-muted-foreground text-[11px]"
               />
               <YAxis
                 tickLine={false}
                 axisLine={false}
                 tickMargin={8}
                 tickFormatter={(val: number) => `${Math.round(val / 1000)}k`}
-                className="text-[11px] text-muted-foreground"
+                className="text-muted-foreground text-[11px]"
               />
               <ReferenceLine y={0} stroke="var(--destructive)" strokeDasharray="3 3" />
               <ChartTooltip
@@ -158,36 +158,36 @@ export function RunwayTrajectoryCard({
                   };
 
                   return (
-                    <div className="rounded-lg border border-border bg-background p-2.5 shadow-md text-xs space-y-1.5">
-                      <div className="font-semibold text-foreground">
+                    <div className="border-border bg-background space-y-1.5 rounded-lg border p-2.5 text-xs shadow-md">
+                      <div className="text-foreground font-semibold">
                         Month {dataPoint.monthIndex} ({dataPoint.yearMonth})
                       </div>
                       <div className="space-y-1">
                         <div className="flex items-center justify-between gap-4">
-                          <span className="flex items-center gap-1.5 text-muted-foreground">
+                          <span className="text-muted-foreground flex items-center gap-1.5">
                             <span className="size-2 rounded-full bg-[var(--color-chart-1,#2563eb)]" />
                             Austerity:
                           </span>
-                          <span className="font-medium tabular-nums text-foreground">
+                          <span className="text-foreground font-medium tabular-nums">
                             {formatMoney(dataPoint.austerity, "PLN")}
                           </span>
                         </div>
                         <div className="flex items-center justify-between gap-4">
-                          <span className="flex items-center gap-1.5 text-muted-foreground">
+                          <span className="text-muted-foreground flex items-center gap-1.5">
                             <span className="size-2 rounded-full bg-[var(--color-chart-5,#f59e0b)]" />
                             Baseline 100%:
                           </span>
-                          <span className="font-medium tabular-nums text-foreground">
+                          <span className="text-foreground font-medium tabular-nums">
                             {formatMoney(dataPoint.baseline, "PLN")}
                           </span>
                         </div>
                         {showSuspendedCurve && (
                           <div className="flex items-center justify-between gap-4">
-                            <span className="flex items-center gap-1.5 text-muted-foreground">
+                            <span className="text-muted-foreground flex items-center gap-1.5">
                               <span className="size-2 rounded-full bg-[var(--color-chart-2,#10b981)]" />
                               Suspended JDG:
                             </span>
-                            <span className="font-medium tabular-nums text-foreground">
+                            <span className="text-foreground font-medium tabular-nums">
                               {formatMoney(dataPoint.suspended, "PLN")}
                             </span>
                           </div>
@@ -233,17 +233,17 @@ export function RunwayTrajectoryCard({
         {showTable && (
           <div className="space-y-3 pt-2">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              <span className="text-muted-foreground text-xs font-semibold tracking-wider uppercase">
                 Month-by-Month Cashflow Projection (Austerity Scenario)
               </span>
-              <span className="text-xs text-muted-foreground">
+              <span className="text-muted-foreground text-xs">
                 Showing {visibleTableRows.length} of {austerityScenario.rows.length} simulated months
               </span>
             </div>
 
-            <div className="overflow-x-auto rounded-md border border-border/60">
+            <div className="border-border/60 overflow-x-auto rounded-md border">
               <table className="w-full text-left text-xs">
-                <thead className="border-b border-border/60 bg-muted/40 font-medium text-muted-foreground">
+                <thead className="border-border/60 bg-muted/40 text-muted-foreground border-b font-medium">
                   <tr>
                     <th className="px-3 py-2.5">Month</th>
                     <th className="px-3 py-2.5">Starting Capital</th>
@@ -255,30 +255,30 @@ export function RunwayTrajectoryCard({
                     <th className="px-3 py-2.5 text-right">Ending Balance</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border/60 font-normal">
+                <tbody className="divide-border/60 divide-y font-normal">
                   {visibleTableRows.map((row) => {
                     const isDepleted = row.endingBalancePln <= 0;
                     return (
                       <tr
                         key={row.monthIndex}
-                        className={`transition-colors hover:bg-muted/30 ${
+                        className={`hover:bg-muted/30 transition-colors ${
                           isDepleted ? "bg-destructive/5 text-destructive font-medium" : ""
                         }`}
                       >
                         <td className="px-3 py-2.5">
                           <div className="flex items-center gap-1.5">
-                            <span className="font-semibold text-foreground">#{row.monthIndex}</span>
+                            <span className="text-foreground font-semibold">#{row.monthIndex}</span>
                             <span className="text-muted-foreground">({row.yearMonth})</span>
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 tabular-nums text-foreground">
+                        <td className="text-foreground px-3 py-2.5 tabular-nums">
                           {formatMoney(row.startingBalancePln, "PLN")}
                         </td>
                         <td className="px-3 py-2.5 tabular-nums">
                           {row.month1TaxTailPln > 0 ? (
                             <Badge
                               variant="outline"
-                              className="border-amber-500/30 text-amber-600 dark:text-amber-400 font-mono text-[10px]"
+                              className="border-amber-500/30 font-mono text-[10px] text-amber-600 dark:text-amber-400"
                             >
                               -{formatMoney(row.month1TaxTailPln, "PLN")}
                             </Badge>
@@ -286,7 +286,7 @@ export function RunwayTrajectoryCard({
                             <span className="text-muted-foreground">—</span>
                           )}
                         </td>
-                        <td className="px-3 py-2.5 tabular-nums text-foreground">
+                        <td className="text-foreground px-3 py-2.5 tabular-nums">
                           {row.isWakacjeSkladkoweMonth ? (
                             <Badge variant="secondary" className="px-1 text-[10px]">
                               Wakacje (0 PLN)
@@ -295,27 +295,27 @@ export function RunwayTrajectoryCard({
                             formatMoney(row.netZusPln, "PLN")
                           )}
                         </td>
-                        <td className="px-3 py-2.5 tabular-nums text-foreground">
+                        <td className="text-foreground px-3 py-2.5 tabular-nums">
                           <div className="flex items-center gap-1">
                             <span>{formatMoney(row.healthPln, "PLN")}</span>
                             {row.isRyczaltTier1Reset && (
                               <Badge
                                 variant="outline"
-                                className="border-emerald-500/30 text-emerald-600 dark:text-emerald-400 px-1 text-[9px]"
+                                className="border-emerald-500/30 px-1 text-[9px] text-emerald-600 dark:text-emerald-400"
                               >
                                 Tier 1 Reset
                               </Badge>
                             )}
                           </div>
                         </td>
-                        <td className="px-3 py-2.5 tabular-nums text-foreground">
+                        <td className="text-foreground px-3 py-2.5 tabular-nums">
                           {formatMoney(row.accountingPln, "PLN")}
                         </td>
-                        <td className="px-3 py-2.5 tabular-nums text-foreground">
+                        <td className="text-foreground px-3 py-2.5 tabular-nums">
                           {formatMoney(row.livingBurnPln, "PLN")}
                         </td>
                         <td className="px-3 py-2.5 text-right tabular-nums">
-                          <span className={isDepleted ? "font-bold text-destructive" : "font-semibold text-foreground"}>
+                          <span className={isDepleted ? "text-destructive font-bold" : "text-foreground font-semibold"}>
                             {formatMoney(row.endingBalancePln, "PLN")}
                           </span>
                         </td>
@@ -332,7 +332,7 @@ export function RunwayTrajectoryCard({
                   type="button"
                   variant="ghost"
                   size="sm"
-                  className="h-7 gap-1 text-xs text-muted-foreground"
+                  className="text-muted-foreground h-7 gap-1 text-xs"
                   onClick={() => setShowAllRows(!showAllRows)}
                 >
                   {showAllRows ? (

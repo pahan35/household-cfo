@@ -139,7 +139,7 @@ export function PresetDialogHeader({
     <DialogHeader className="gap-1 border-b pb-3">
       <div className="flex items-center justify-between gap-2 pr-6">
         <div className="flex items-center gap-2">
-          <Settings2 className="size-4.5 text-primary" />
+          <Settings2 className="text-primary size-4.5" />
           <DialogTitle className="text-base font-semibold">Exclusion Presets & Fixed Obligations</DialogTitle>
         </div>
         <CloudSyncBadge
@@ -421,7 +421,7 @@ export function PresetDialog({
 
           {/* Inline Rename Form */}
           {isRenaming && (
-            <div className="flex items-center gap-2 pt-1 border-t">
+            <div className="flex items-center gap-2 border-t pt-1">
               <Input
                 value={renameValue}
                 onChange={(e) => setRenameValue(e.target.value)}
@@ -444,7 +444,7 @@ export function PresetDialog({
 
           {/* Inline Create New Preset Form */}
           {isCreatingNew && (
-            <div className="flex items-center gap-2 pt-1 border-t">
+            <div className="flex items-center gap-2 border-t pt-1">
               <Input
                 value={newPresetName}
                 onChange={(e) => setNewPresetName(e.target.value)}
@@ -481,7 +481,7 @@ export function PresetDialog({
         {/* Search Input & Archive Toggle */}
         <div className="flex items-center gap-2">
           <div className="relative flex-1">
-            <Search className="text-muted-foreground absolute top-2.5 left-2.5 size-3.5 pointer-events-none" />
+            <Search className="text-muted-foreground pointer-events-none absolute top-2.5 left-2.5 size-3.5" />
             <Input
               id={searchInputId}
               value={searchQuery}
@@ -505,7 +505,7 @@ export function PresetDialog({
         </div>
 
         {/* Scrollable Categories Checklist */}
-        <div className="flex-1 overflow-y-auto max-h-[46vh] rounded-md border p-1">
+        <div className="max-h-[46vh] flex-1 overflow-y-auto rounded-md border p-1">
           {filteredCategories.length === 0 ? (
             <div className="text-muted-foreground flex h-32 items-center justify-center text-xs">
               No categories match &quot;{searchQuery}&quot;
@@ -521,31 +521,31 @@ export function PresetDialog({
                   <label
                     key={cat.id}
                     htmlFor={`cat-check-${cat.id}`}
-                    className={`flex cursor-pointer items-center justify-between gap-3 p-2 rounded-md transition-colors hover:bg-muted/50 ${
+                    className={`hover:bg-muted/50 flex cursor-pointer items-center justify-between gap-3 rounded-md p-2 transition-colors ${
                       isExcluded ? "bg-muted/30" : ""
                     } ${isArchived && !isExcluded ? "opacity-60 hover:opacity-100" : ""}`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex min-w-0 items-center gap-2.5">
                       <Checkbox
                         id={`cat-check-${cat.id}`}
                         checked={isExcluded}
                         onCheckedChange={() => toggleCategory(cat.id)}
                       />
-                      <div className="flex flex-col min-w-0">
+                      <div className="flex min-w-0 flex-col">
                         <div className="flex items-center gap-1.5 truncate">
-                          <span className={`text-xs font-medium truncate ${isExcluded ? "text-primary" : ""}`}>
+                          <span className={`truncate text-xs font-medium ${isExcluded ? "text-primary" : ""}`}>
                             {displayName}
                           </span>
                           {isArchived && (
                             <Badge
                               variant="secondary"
-                              className="text-muted-foreground px-1.5 py-0 text-[10px] font-normal shrink-0"
+                              className="text-muted-foreground shrink-0 px-1.5 py-0 text-[10px] font-normal"
                             >
                               Archived
                             </Badge>
                           )}
                           {cat.name !== displayName && !isArchived && (
-                            <span className="text-muted-foreground text-[10px] truncate">({cat.name})</span>
+                            <span className="text-muted-foreground truncate text-[10px]">({cat.name})</span>
                           )}
                         </div>
                         {cat.limitAmount && cat.limitAmount > 0 ? (
@@ -556,14 +556,14 @@ export function PresetDialog({
                       </div>
                     </div>
 
-                    <div className="flex items-center gap-2 shrink-0">
+                    <div className="flex shrink-0 items-center gap-2">
                       {spend > 0 && (
                         <span className="text-xs font-semibold tabular-nums">
                           {formatMoney(spend, defaultCurrency)}
                         </span>
                       )}
                       {isExcluded && (
-                        <Badge variant="outline" className="text-[10px] text-primary border-primary/30">
+                        <Badge variant="outline" className="text-primary border-primary/30 text-[10px]">
                           Excluded
                         </Badge>
                       )}

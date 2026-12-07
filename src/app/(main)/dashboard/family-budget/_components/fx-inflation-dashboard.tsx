@@ -6,9 +6,6 @@ import { cn } from "cn";
 import { format, startOfMonth } from "date-fns";
 import { Filter } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
-
 import { CpiInflationCard } from "./cpi-inflation-card";
 import { transformExpenses } from "./expense-transforms";
 import { getBudgetSelection, getCategories, getSettings } from "./external-provider-client";
@@ -110,10 +107,10 @@ export function FxInflationDashboard() {
             Account Base: {settings?.defaultCurrency ?? "PLN"}
           </span>
           <span className="text-muted-foreground text-xs">•</span>
-          <div className="flex items-center gap-1.5 text-xs text-muted-foreground">
+          <div className="text-muted-foreground flex items-center gap-1.5 text-xs">
             <Filter className="size-3" />
             <span>Preset:</span>
-            <div className="inline-flex rounded-md border bg-muted/50 p-0.5">
+            <div className="bg-muted/50 inline-flex rounded-md border p-0.5">
               {presetController.presets.map((p) => (
                 <button
                   key={p.id}

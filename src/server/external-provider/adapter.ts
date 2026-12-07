@@ -1,37 +1,26 @@
 import "server-only";
 
 import {
-  CategoryType,
   ExchangeKey,
   type ExchangePingResponseEnvelope,
   type ExternalProviderCategory,
-  type ExternalProviderCurrency,
-  type ExternalProviderSettings,
   type ExternalProviderTransaction,
-  isAccountType,
   type SettingsResponseEnvelope,
   type StatPingResponseEnvelope,
-  type StatPoint,
   type TransactionPageResponse,
 } from "@/app/(main)/dashboard/family-budget/_components/external-provider-data";
 import { UPSTREAM_ORIGIN } from "@/server/external-provider/config";
-import {
-  type ExternalProviderSnapshot,
-  type ExternalProviderSyncConfig,
-  getExternalProviderStore,
-  type StatPointInput,
-} from "@/server/external-provider/db";
+import { type ExternalProviderSnapshot, getExternalProviderStore } from "@/server/external-provider/db";
 import { injectUserId } from "@/server/external-provider/http";
 import {
   buildMockSeedSnapshot,
-  MOCK_SEED_IDS,
   msToDotNetTicks,
   recomputeMockStatPointsAndBalances,
 } from "@/server/external-provider/mock-seed";
 import { getUpstreamToken, getWebCredentials } from "@/server/external-provider/token";
 import { ProviderBackedAdapter } from "@/server/providers/app-adapter";
 import { getProvider } from "@/server/providers/index";
-import { getExternalProviderAdapterMode, isMockAdapterMode } from "@/server/supabase/config";
+import { getExternalProviderAdapterMode } from "@/server/supabase/config";
 
 export interface TransactionQueryOptions {
   skip?: number;
@@ -191,7 +180,7 @@ export class LiveExternalProviderAdapter implements ExternalProviderUpstreamAdap
     return this.fetchLive<StatPingResponseEnvelope>(`/stat/ping${query}`);
   }
 
-  async getSnapshot(sinceVersion?: number): Promise<ExternalProviderSnapshot> {
+  async getSnapshot(_sinceVersion?: number): Promise<ExternalProviderSnapshot> {
     const store = getExternalProviderStore();
     return store.getFullSnapshot();
   }
@@ -387,7 +376,7 @@ export class MockExternalProviderAdapter implements ExternalProviderUpstreamAdap
     return transaction;
   }
 
-  async statPing(selectionQuery?: string): Promise<StatPingResponseEnvelope> {
+  async statPing(_selectionQuery?: string): Promise<StatPingResponseEnvelope> {
     await this.ensureSeeded();
     const store = getExternalProviderStore();
     const points = await store.getStatPoints();
@@ -403,7 +392,7 @@ export class MockExternalProviderAdapter implements ExternalProviderUpstreamAdap
     };
   }
 
-  async getSnapshot(sinceVersion?: number): Promise<ExternalProviderSnapshot> {
+  async getSnapshot(_sinceVersion?: number): Promise<ExternalProviderSnapshot> {
     await this.ensureSeeded();
     const store = getExternalProviderStore();
     return store.getFullSnapshot();

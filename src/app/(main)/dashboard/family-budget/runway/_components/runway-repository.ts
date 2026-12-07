@@ -185,7 +185,7 @@ export class RunwayRepository {
       // Calculate benefit replacement cost from lost benefits
       if (Array.isArray(activeRev.benefits) && activeRev.benefits.length > 0) {
         const replacementCost = activeRev.benefits.reduce((sum, b) => {
-          return sum + (b.monthlyBudgetOffsetPln ?? b.nominalValuePln ?? 0);
+          return sum + b.monthlyBudgetOffsetPln;
         }, 0);
         if (replacementCost > 0) {
           partialConfig.benefitLossReplacementPln = replacementCost;

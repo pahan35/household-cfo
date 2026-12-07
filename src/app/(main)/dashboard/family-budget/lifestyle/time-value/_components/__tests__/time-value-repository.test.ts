@@ -220,7 +220,7 @@ describe("TimeValueRepository", () => {
 
   it("auto-replays offline-created weekly logs and goals upon reconnecting to Supabase", async () => {
     const storage = new MockStorage();
-    const customFetch = vi.fn().mockImplementation(async (url: string, init?: RequestInit) => {
+    const customFetch = vi.fn().mockImplementation(async (_url: string, init?: RequestInit) => {
       if (init?.method === "GET") {
         return {
           ok: true,
@@ -337,7 +337,9 @@ describe("TimeValueRepository", () => {
     expect(repo.getPendingConflict()).toBeDefined();
 
     // Resolve conflict with Keep Local
-    const resolvedLocal = await repo.resolveConflict(result.conflicts![0], "keep_local");
+    const firstConflict = result.conflicts?.[0];
+    if (!firstConflict) throw new Error("Expected pending conflict");
+    const resolvedLocal = await repo.resolveConflict(firstConflict, "keep_local");
     expect(resolvedLocal.learningProjectedRateGrowthPct).toBe(8);
     expect(repo.getPendingConflict()).toBeNull();
   });

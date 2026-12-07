@@ -113,7 +113,7 @@ function CustomPieTooltip({
       <div className="flex items-center gap-2 font-medium">
         <span className="size-2.5 shrink-0 rounded-xs" style={{ backgroundColor: slice.fill ?? "var(--chart-1)" }} />
         <span className="truncate">{displayName}</span>
-        {slice.hasForeignCurrency && <Globe className="size-3 text-blue-500 shrink-0" />}
+        {slice.hasForeignCurrency && <Globe className="size-3 shrink-0 text-blue-500" />}
       </div>
 
       <div className="grid grid-cols-2 gap-x-2 gap-y-1 pt-1 text-[11px]">
@@ -136,13 +136,13 @@ function CustomPieTooltip({
       </div>
 
       {slice.hasForeignCurrency && (
-        <div className="border-border/40 mt-1 border-t pt-1.5 flex flex-col gap-1 text-[10px]">
+        <div className="border-border/40 mt-1 flex flex-col gap-1 border-t pt-1.5 text-[10px]">
           <span className="text-muted-foreground font-medium">Currency Breakdown:</span>
           {slice.children && slice.children.length > 0 ? (
             <div className="flex flex-col gap-0.5">
               {slice.children.map((child) => (
                 <div key={child.id} className="flex items-center justify-between gap-2">
-                  <span className="text-muted-foreground truncate max-w-32">{child.name}</span>
+                  <span className="text-muted-foreground max-w-32 truncate">{child.name}</span>
                   <span className="text-foreground font-medium tabular-nums">
                     {formatMoney(child.amount, currency)}
                   </span>
@@ -273,7 +273,7 @@ export function ExpensePieCard({
                   <TooltipTrigger asChild>
                     <Badge
                       variant="outline"
-                      className="border-amber-500/40 text-amber-600 dark:text-amber-400 gap-1 font-normal text-[11px] cursor-help"
+                      className="cursor-help gap-1 border-amber-500/40 text-[11px] font-normal text-amber-600 dark:text-amber-400"
                     >
                       <AlertTriangle className="size-3" />
                       Incomplete month
@@ -478,7 +478,7 @@ export function ExpensePieCard({
                         type="button"
                         onClick={() => onSelectCategory?.(cat)}
                         title="Click to trace category expenses"
-                        className="flex min-w-0 flex-1 items-center gap-2 cursor-pointer text-left focus:outline-none"
+                        className="flex min-w-0 flex-1 cursor-pointer items-center gap-2 text-left focus:outline-none"
                       >
                         <span className="size-2 shrink-0 rounded-xs" style={{ backgroundColor: colorVar }} />
                         <span className="group-hover:text-foreground truncate font-medium">{displayName}</span>
@@ -489,12 +489,12 @@ export function ExpensePieCard({
                         )}
                         {cat.hasForeignCurrency && (
                           <div className="flex items-center gap-1" title="Includes foreign currency spend">
-                            <Globe className="size-3 text-blue-500 shrink-0" />
+                            <Globe className="size-3 shrink-0 text-blue-500" />
                             {cat.foreignCurrencies?.map((curr) => (
                               <Badge
                                 key={curr}
                                 variant="outline"
-                                className="h-3.5 px-1 text-[8px] font-medium border-blue-500/30 bg-blue-500/10 text-blue-700 dark:text-blue-400"
+                                className="h-3.5 border-blue-500/30 bg-blue-500/10 px-1 text-[8px] font-medium text-blue-700 dark:text-blue-400"
                               >
                                 +{curr}
                               </Badge>
@@ -520,7 +520,7 @@ export function ExpensePieCard({
                                 return next;
                               });
                             }}
-                            className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer p-0.5 rounded transition-colors"
+                            className="text-muted-foreground hover:text-foreground inline-flex cursor-pointer rounded p-0.5 transition-colors"
                             title={isCollapsed ? "Expand group items" : "Collapse group items"}
                             aria-label={isCollapsed ? `Expand ${displayName} items` : `Collapse ${displayName} items`}
                           >
@@ -559,14 +559,10 @@ export function ExpensePieCard({
                           const isTransport = isTransportOrTaxi(child.name);
                           const childDelta = comparison?.categoryDeltaMap.get(child.id);
                           const childCurr = detectSliceCurrency(child.name, currency);
-                          const childBadge =
-                            isTransport && isTaxi
-                              ? "Taxi / Ride-hailing"
-                              : isTransport
-                                ? "Transit"
-                                : childCurr.isForeign
-                                  ? childCurr.currency
-                                  : currency;
+                          let childBadge = childCurr.isForeign ? childCurr.currency : currency;
+                          if (isTransport) {
+                            childBadge = isTaxi ? "Taxi / Ride-hailing" : "Transit";
+                          }
 
                           return (
                             <button

@@ -4,20 +4,7 @@ import { useState } from "react";
 
 import Link from "next/link";
 
-import {
-  Clock,
-  Compass,
-  ExternalLink,
-  Heart,
-  Home,
-  Palmtree,
-  PiggyBank,
-  Plus,
-  Sparkles,
-  Target,
-  Trash2,
-  TrendingUp,
-} from "lucide-react";
+import { Clock, ExternalLink, Heart, Home, Palmtree, PiggyBank, Plus, Sparkles, Target, Trash2 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -71,7 +58,7 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
       category: newGoal.category ?? "travel",
       targetAmountPln: Number(newGoal.targetAmountPln) || 1000,
       currentSavedPln: Number(newGoal.currentSavedPln) || 0,
-      owner: (newGoal.owner as GoalOwner) ?? "wife",
+      owner: newGoal.owner as GoalOwner,
       notes: newGoal.notes ?? "",
       createdAt: new Date().toISOString(),
     };
@@ -118,7 +105,7 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
 
             <Link
               href="/dashboard/family-budget/mortgage"
-              className="text-xs text-primary hover:underline flex items-center gap-1 font-medium"
+              className="text-primary flex items-center gap-1 text-xs font-medium hover:underline"
             >
               <span>View Mortgage Simulator</span>
               <ExternalLink className="size-3" />
@@ -129,9 +116,9 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
         <CardContent className="space-y-4">
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             {/* Milestone 1: Signing / Wkład Własny */}
-            <div className="rounded-lg border border-border/50 bg-background/50 p-3.5 space-y-2">
-              <div className="flex justify-between items-center text-xs">
-                <span className="font-semibold flex items-center gap-1.5">
+            <div className="border-border/50 bg-background/50 space-y-2 rounded-lg border p-3.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="flex items-center gap-1.5 font-semibold">
                   <PiggyBank className="size-4 text-emerald-500" />
                   Milestone 1: Signing
                 </span>
@@ -145,24 +132,24 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
                   <span className="font-medium">{mortgage.baselineMonthsMilestone1} months</span>
                 </div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-emerald-600 dark:text-emerald-400 font-medium">Accelerated:</span>
+                  <span className="font-medium text-emerald-600 dark:text-emerald-400">Accelerated:</span>
                   <span className="font-bold text-emerald-600 dark:text-emerald-400">
                     {mortgage.acceleratedMonthsMilestone1} months
                   </span>
                 </div>
               </div>
-              <div className="border-t border-border/40 pt-1.5 flex justify-between text-xs">
+              <div className="border-border/40 flex justify-between border-t pt-1.5 text-xs">
                 <span className="text-muted-foreground font-medium">Time Shaved Off:</span>
-                <Badge className="bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border-emerald-500/30 text-xs">
+                <Badge className="border-emerald-500/30 bg-emerald-500/15 text-xs text-emerald-600 dark:text-emerald-400">
                   -{mortgage.monthsSavedMilestone1} months
                 </Badge>
               </div>
             </div>
 
             {/* Milestone 2: Key Handover & Finishing */}
-            <div className="rounded-lg border border-border/50 bg-background/50 p-3.5 space-y-2">
-              <div className="flex justify-between items-center text-xs">
-                <span className="font-semibold flex items-center gap-1.5">
+            <div className="border-border/50 bg-background/50 space-y-2 rounded-lg border p-3.5">
+              <div className="flex items-center justify-between text-xs">
+                <span className="flex items-center gap-1.5 font-semibold">
                   <Clock className="size-4 text-blue-500" />
                   Milestone 2: Key Handover
                 </span>
@@ -176,34 +163,34 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
                   <span className="font-medium">{mortgage.baselineMonthsMilestone2} months</span>
                 </div>
                 <div className="flex justify-between text-xs">
-                  <span className="text-blue-600 dark:text-blue-400 font-medium">Accelerated:</span>
+                  <span className="font-medium text-blue-600 dark:text-blue-400">Accelerated:</span>
                   <span className="font-bold text-blue-600 dark:text-blue-400">
                     {mortgage.acceleratedMonthsMilestone2} months
                   </span>
                 </div>
               </div>
-              <div className="border-t border-border/40 pt-1.5 flex justify-between text-xs">
+              <div className="border-border/40 flex justify-between border-t pt-1.5 text-xs">
                 <span className="text-muted-foreground font-medium">Time Shaved Off:</span>
-                <Badge className="bg-blue-500/15 text-blue-600 dark:text-blue-400 border-blue-500/30 text-xs">
+                <Badge className="border-blue-500/30 bg-blue-500/15 text-xs text-blue-600 dark:text-blue-400">
                   -{mortgage.monthsSavedMilestone2} months
                 </Badge>
               </div>
             </div>
 
             {/* Unlocked Apartment Floor Area */}
-            <div className="rounded-lg border border-primary/20 bg-primary/5 p-3.5 space-y-2 flex flex-col justify-between">
+            <div className="border-primary/20 bg-primary/5 flex flex-col justify-between space-y-2 rounded-lg border p-3.5">
               <div>
-                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
-                  <Sparkles className="size-4 text-primary" />
+                <span className="text-foreground flex items-center gap-1.5 text-xs font-semibold">
+                  <Sparkles className="text-primary size-4" />
                   Apartment Area Unlocked
                 </span>
-                <p className="text-[11px] text-muted-foreground pt-1">
+                <p className="text-muted-foreground pt-1 text-[11px]">
                   At the configured {mortgage.pricePerSqmPln.toLocaleString()} PLN/m² market price.
                 </p>
               </div>
-              <div className="rounded border border-primary/25 bg-background/80 p-2 text-center">
-                <span className="text-xl font-bold text-primary">+{mortgage.unlockedSqmPerYear} m²</span>
-                <span className="block text-[10px] text-muted-foreground">funded per year from reclaimed drift</span>
+              <div className="border-primary/25 bg-background/80 rounded border p-2 text-center">
+                <span className="text-primary text-xl font-bold">+{mortgage.unlockedSqmPerYear} m²</span>
+                <span className="text-muted-foreground block text-[10px]">funded per year from reclaimed drift</span>
               </div>
             </div>
           </div>
@@ -215,7 +202,7 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Palmtree className="text-amber-500 size-5" />
+              <Palmtree className="size-5 text-amber-500" />
               <div>
                 <CardTitle className="text-base font-semibold">Dream Trip Benchmarks</CardTitle>
                 <CardDescription className="text-xs">
@@ -225,7 +212,7 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
             </div>
             <Link
               href="/dashboard/family-budget/lifestyle/trips-concerts"
-              className="text-xs text-primary hover:underline flex items-center gap-1 font-medium"
+              className="text-primary flex items-center gap-1 text-xs font-medium hover:underline"
             >
               <span>Explore Trips &amp; Concerts</span>
               <ExternalLink className="size-3" />
@@ -238,19 +225,19 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
             {computed.tripBenchmarks.map((trip) => (
               <div
                 key={trip.id}
-                className="rounded-lg border border-border/50 bg-muted/10 p-3 space-y-2 text-xs flex flex-col justify-between"
+                className="border-border/50 bg-muted/10 flex flex-col justify-between space-y-2 rounded-lg border p-3 text-xs"
               >
                 <div>
-                  <div className="flex justify-between items-start gap-1">
-                    <span className="font-semibold text-foreground">{trip.name}</span>
+                  <div className="flex items-start justify-between gap-1">
+                    <span className="text-foreground font-semibold">{trip.name}</span>
                     <Badge variant="outline" className="text-[10px]">
                       {trip.totalCostPln.toLocaleString()} PLN
                     </Badge>
                   </div>
-                  <span className="text-[10px] text-muted-foreground">Historical Trip Benchmark</span>
+                  <span className="text-muted-foreground text-[10px]">Historical Trip Benchmark</span>
                 </div>
 
-                <div className="border-t border-border/40 pt-2 space-y-1">
+                <div className="border-border/40 space-y-1 border-t pt-2">
                   <div className="flex justify-between">
                     <span className="text-muted-foreground">Yearly Multiplier:</span>
                     <span className="font-bold text-amber-600 dark:text-amber-400">
@@ -259,7 +246,7 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
                   </div>
                   <div className="flex justify-between text-[11px]">
                     <span className="text-muted-foreground">Funded in:</span>
-                    <span className="font-medium text-foreground">{trip.monthsToFund} months</span>
+                    <span className="text-foreground font-medium">{trip.monthsToFund} months</span>
                   </div>
                 </div>
               </div>
@@ -273,7 +260,7 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
         <CardHeader className="pb-3">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <Target className="text-rose-500 size-5" />
+              <Target className="size-5 text-rose-500" />
               <div>
                 <CardTitle className="text-base font-semibold">Personal &amp; Her-Preference Goals</CardTitle>
                 <CardDescription className="text-xs">
@@ -373,24 +360,24 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
               return (
                 <div
                   key={goal.id}
-                  className="rounded-lg border border-border/50 bg-background/50 p-3.5 space-y-2.5 text-xs flex flex-col justify-between"
+                  className="border-border/50 bg-background/50 flex flex-col justify-between space-y-2.5 rounded-lg border p-3.5 text-xs"
                 >
                   <div className="space-y-1">
                     <div className="flex items-start justify-between gap-1">
                       <div className="flex items-center gap-1.5">
                         {isWife && <Heart className="size-3.5 text-rose-500" />}
-                        <span className="font-semibold text-foreground">{goal.title}</span>
+                        <span className="text-foreground font-semibold">{goal.title}</span>
                       </div>
                       <Button
                         variant="ghost"
                         size="icon"
                         onClick={() => handleDeleteGoal(goal.id)}
-                        className="size-6 text-muted-foreground hover:text-destructive"
+                        className="text-muted-foreground hover:text-destructive size-6"
                       >
                         <Trash2 className="size-3" />
                       </Button>
                     </div>
-                    {goal.notes && <p className="text-[11px] text-muted-foreground">{goal.notes}</p>}
+                    {goal.notes && <p className="text-muted-foreground text-[11px]">{goal.notes}</p>}
                   </div>
 
                   <div className="space-y-1.5">
@@ -403,7 +390,7 @@ export function GoalAcceleratorsGrid({ config, computed, onChange }: GoalAcceler
                     <Progress value={pct} className="h-1.5" />
                   </div>
 
-                  <div className="border-t border-border/40 pt-2 flex items-center justify-between text-[11px]">
+                  <div className="border-border/40 flex items-center justify-between border-t pt-2 text-[11px]">
                     <Badge variant={isWife ? "secondary" : "outline"} className="text-[10px]">
                       {isWife ? "Her Choice" : goal.owner}
                     </Badge>

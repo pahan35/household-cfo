@@ -1450,10 +1450,10 @@ export function convertCurrencyAmount(
   }
   const rateOf = (code: string): number | null => {
     if (code === "USD") {
-      const usd = currencies.find((c) => c.id?.toUpperCase() === "USD");
+      const usd = currencies.find((c) => c.id.toUpperCase() === "USD");
       return typeof usd?.rate === "number" && usd.rate > 0 ? usd.rate : 1;
     }
-    const entry = currencies.find((c) => c.id?.toUpperCase() === code);
+    const entry = currencies.find((c) => c.id.toUpperCase() === code);
     return typeof entry?.rate === "number" && entry.rate > 0 ? entry.rate : null;
   };
   const fromRate = rateOf(from);
@@ -2369,7 +2369,7 @@ export function sortExpenseCategoriesByHierarchy(
     const orderA = typeof a.order === "number" ? a.order : 0;
     const orderB = typeof b.order === "number" ? b.order : 0;
     if (orderA !== orderB) return orderA - orderB;
-    return (a.id ?? "").localeCompare(b.id ?? "");
+    return a.id.localeCompare(b.id);
   });
 }
 
@@ -2451,8 +2451,14 @@ export function computeCategoryActivityScores(
   options?: CategoryActivityScoreOptions,
 ): Map<string, CategoryActivityScore> {
   const halfLifeDays = options?.halfLifeDays ?? 30;
-  const nowMs =
-    options?.now instanceof Date ? options.now.getTime() : typeof options?.now === "number" ? options.now : Date.now();
+  let nowMs: number;
+  if (options?.now instanceof Date) {
+    nowMs = options.now.getTime();
+  } else if (typeof options?.now === "number") {
+    nowMs = options.now;
+  } else {
+    nowMs = Date.now();
+  }
 
   let lookbackDays: number | null = null;
   if (typeof options?.lookbackDays === "number") {
@@ -2698,7 +2704,7 @@ export function optimizeCategoryOrderByActivity(
     const orderA = typeof a.order === "number" ? a.order : 0;
     const orderB = typeof b.order === "number" ? b.order : 0;
     if (orderA !== orderB) return orderA - orderB;
-    return (a.id ?? "").localeCompare(b.id ?? "");
+    return a.id.localeCompare(b.id);
   });
 
   // Sort foreign by score descending, tie-breaking by order then id
@@ -2708,7 +2714,7 @@ export function optimizeCategoryOrderByActivity(
     const orderA = typeof a.order === "number" ? a.order : 0;
     const orderB = typeof b.order === "number" ? b.order : 0;
     if (orderA !== orderB) return orderA - orderB;
-    return (a.id ?? "").localeCompare(b.id ?? "");
+    return a.id.localeCompare(b.id);
   });
 
   const newGroup = [...primary, ...foreign, ...archived, ...removed];

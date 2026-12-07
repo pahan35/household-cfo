@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-import { ArrowDownUp, Coins, Download, Info, RotateCcw, Sliders, Sparkles, TrendingUp, Upload } from "lucide-react";
+import { Download, RotateCcw, Sliders, Upload } from "lucide-react";
 
 import { CloudSyncBadge } from "@/components/cloud-sync-badge";
 import { Badge } from "@/components/ui/badge";
@@ -86,7 +86,7 @@ export function GlobalAssumptionsBar({
   };
 
   return (
-    <Card className="border bg-card/60 shadow-xs backdrop-blur-xs">
+    <Card className="bg-card/60 border shadow-xs backdrop-blur-xs">
       <CardContent className="p-4 sm:p-5">
         <div className="flex flex-col gap-4">
           {/* Top Row: Target Net Inputs & Key Metric Badges */}
@@ -94,7 +94,7 @@ export function GlobalAssumptionsBar({
             <div className="flex flex-wrap items-center gap-4">
               {/* Monthly Expense Baseline */}
               <div className="flex flex-col gap-1.5">
-                <Label className="text-[11px] font-medium text-muted-foreground">
+                <Label className="text-muted-foreground text-[11px] font-medium">
                   ExternalProvider Living Expense Baseline
                 </Label>
                 <div className="relative w-36">
@@ -102,40 +102,40 @@ export function GlobalAssumptionsBar({
                     type="number"
                     value={config.targetMonthlyExpensePln || ""}
                     onChange={(e) => handleExpenseChange(parseFloat(e.target.value) || 0)}
-                    className="h-8 font-mono text-xs pr-9"
+                    className="h-8 pr-9 font-mono text-xs"
                     step="500"
                   />
-                  <span className="absolute right-2.5 top-2 text-[10px] text-muted-foreground">PLN</span>
+                  <span className="text-muted-foreground absolute top-2 right-2.5 text-[10px]">PLN</span>
                 </div>
               </div>
 
               {/* Monthly Savings Goal */}
               <div className="flex flex-col gap-1.5">
-                <Label className="text-[11px] font-medium text-muted-foreground">Monthly Savings Goal</Label>
+                <Label className="text-muted-foreground text-[11px] font-medium">Monthly Savings Goal</Label>
                 <div className="relative w-36">
                   <Input
                     type="number"
                     value={config.targetMonthlySavingsPln || ""}
                     onChange={(e) => handleSavingsChange(parseFloat(e.target.value) || 0)}
-                    className="h-8 font-mono text-xs pr-9"
+                    className="h-8 pr-9 font-mono text-xs"
                     step="500"
                   />
-                  <span className="absolute right-2.5 top-2 text-[10px] text-muted-foreground">PLN</span>
+                  <span className="text-muted-foreground absolute top-2 right-2.5 text-[10px]">PLN</span>
                 </div>
               </div>
 
               {/* Total Target Net Metric Pill */}
-              <div className="flex flex-col justify-center rounded-lg border bg-primary/5 px-3 py-1.5">
-                <span className="text-[10px] font-medium text-primary">Target Net Cashflow</span>
-                <span className="font-mono text-base font-bold text-foreground">
+              <div className="bg-primary/5 flex flex-col justify-center rounded-lg border px-3 py-1.5">
+                <span className="text-primary text-[10px] font-medium">Target Net Cashflow</span>
+                <span className="text-foreground font-mono text-base font-bold">
                   {formatMoney(targetNetTotalPln, "PLN")} / mo
                 </span>
               </div>
 
               {/* Multi-Year Horizon Projection Switcher */}
               <div className="flex flex-col gap-1.5">
-                <Label className="text-[11px] font-medium text-muted-foreground">Tax Horizon Projection</Label>
-                <div className="flex items-center rounded-md border bg-muted/30 p-0.5 text-xs">
+                <Label className="text-muted-foreground text-[11px] font-medium">Tax Horizon Projection</Label>
+                <div className="bg-muted/30 flex items-center rounded-md border p-0.5 text-xs">
                   <button
                     type="button"
                     onClick={() => handleYearProjectionChange(1)}
@@ -224,7 +224,7 @@ export function GlobalAssumptionsBar({
                   variant="ghost"
                   size="sm"
                   onClick={onResetDefaults}
-                  className="h-8 px-2 text-muted-foreground hover:text-foreground"
+                  className="text-muted-foreground hover:text-foreground h-8 px-2"
                   title="Reset to default starter tracks"
                 >
                   <RotateCcw className="size-3.5" />
@@ -235,29 +235,29 @@ export function GlobalAssumptionsBar({
 
           {/* Collapsible FX Stress-Test Bar */}
           {showAdvanced && (
-            <div className="grid grid-cols-1 gap-4 rounded-lg border bg-muted/20 p-3 pt-3.5 text-xs sm:grid-cols-2 lg:grid-cols-3">
+            <div className="bg-muted/20 grid grid-cols-1 gap-4 rounded-lg border p-3 pt-3.5 text-xs sm:grid-cols-2 lg:grid-cols-3">
               {/* USD Buffer Slider */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-foreground">USD/PLN Rate &amp; Buffer:</span>
+                  <span className="text-foreground font-medium">USD/PLN Rate &amp; Buffer:</span>
                   <Badge variant="outline" className="font-mono text-[10px]">
                     Base: {usdFx.baseRate.toFixed(2)} → Eff: {usdFx.effectiveRate.toFixed(2)} PLN
                   </Badge>
                 </div>
                 <div className="flex items-center gap-3">
                   <Slider
-                    value={[Math.round((config.fxPessimisticBufferPct.USD ?? 0.05) * 100)]}
+                    value={[Math.round(config.fxPessimisticBufferPct.USD * 100)]}
                     min={-15}
                     max={15}
                     step={1}
                     onValueChange={handleUsdBufferChange}
                     className="flex-1"
                   />
-                  <span className="w-12 text-right font-mono font-medium text-muted-foreground">
-                    {Math.round((config.fxPessimisticBufferPct.USD ?? 0.05) * 100)}%
+                  <span className="text-muted-foreground w-12 text-right font-mono font-medium">
+                    {Math.round(config.fxPessimisticBufferPct.USD * 100)}%
                   </span>
                 </div>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-muted-foreground text-[10px]">
                   Pessimistic buffer protects against dollar volatility.
                 </span>
               </div>
@@ -265,25 +265,25 @@ export function GlobalAssumptionsBar({
               {/* EUR Buffer Slider */}
               <div className="flex flex-col gap-2">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-foreground">EUR/PLN Rate &amp; Buffer:</span>
+                  <span className="text-foreground font-medium">EUR/PLN Rate &amp; Buffer:</span>
                   <Badge variant="outline" className="font-mono text-[10px]">
                     Base: {eurFx.baseRate.toFixed(2)} → Eff: {eurFx.effectiveRate.toFixed(2)} PLN
                   </Badge>
                 </div>
                 <div className="flex items-center gap-3">
                   <Slider
-                    value={[Math.round((config.fxPessimisticBufferPct.EUR ?? 0.03) * 100)]}
+                    value={[Math.round(config.fxPessimisticBufferPct.EUR * 100)]}
                     min={-15}
                     max={15}
                     step={1}
                     onValueChange={handleEurBufferChange}
                     className="flex-1"
                   />
-                  <span className="w-12 text-right font-mono font-medium text-muted-foreground">
-                    {Math.round((config.fxPessimisticBufferPct.EUR ?? 0.03) * 100)}%
+                  <span className="text-muted-foreground w-12 text-right font-mono font-medium">
+                    {Math.round(config.fxPessimisticBufferPct.EUR * 100)}%
                   </span>
                 </div>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-muted-foreground text-[10px]">
                   Applied to EUR-denominated contracts and equity.
                 </span>
               </div>
@@ -291,12 +291,12 @@ export function GlobalAssumptionsBar({
               {/* Calendar & Hours Config */}
               <div className="flex flex-col justify-between gap-1 sm:col-span-2 lg:col-span-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-medium text-foreground">Working Calendar Norms:</span>
-                  <span className="font-mono text-[11px] text-muted-foreground">
+                  <span className="text-foreground font-medium">Working Calendar Norms:</span>
+                  <span className="text-muted-foreground font-mono text-[11px]">
                     {config.defaultWorkingDaysPerYear} days • {config.defaultStateHolidaysCount} holidays
                   </span>
                 </div>
-                <span className="text-[10px] text-muted-foreground">
+                <span className="text-muted-foreground text-[10px]">
                   Standard Polish working year has 252 weekdays and 13 weekday public holidays (2,016 billable hours).
                 </span>
               </div>

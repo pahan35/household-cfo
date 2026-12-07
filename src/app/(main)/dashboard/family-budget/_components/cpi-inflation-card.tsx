@@ -72,10 +72,10 @@ function CustomInflationTooltip({
       <div className="mb-2 flex items-center justify-between border-b pb-1.5 font-medium">
         <span className="text-sm font-semibold">{data.monthLabel}</span>
         <div className="flex items-center gap-1.5">
-          <Badge variant="outline" className="text-[10px] px-1.5 py-0 font-mono">
+          <Badge variant="outline" className="px-1.5 py-0 font-mono text-[10px]">
             CPI {data.cpiIndex.toFixed(1)}
           </Badge>
-          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 font-mono">
+          <Badge variant="secondary" className="px-1.5 py-0 font-mono text-[10px]">
             1$ = {data.usdPlnRate.toFixed(2)} zł
           </Badge>
         </div>
@@ -87,7 +87,7 @@ function CustomInflationTooltip({
             <span className="size-2 rounded-full bg-blue-500" />
             <span className="text-muted-foreground">Nominal Income:</span>
           </div>
-          <span className="font-semibold font-mono">{formatMoney(data.nominalIncome, currency)}</span>
+          <span className="font-mono font-semibold">{formatMoney(data.nominalIncome, currency)}</span>
         </div>
 
         <div className="flex items-center justify-between">
@@ -95,17 +95,17 @@ function CustomInflationTooltip({
             <span className="size-2 rounded-full bg-emerald-500" />
             <span className="text-muted-foreground">Real Purchasing Power:</span>
           </div>
-          <span className="font-semibold font-mono text-emerald-600 dark:text-emerald-400">
+          <span className="font-mono font-semibold text-emerald-600 dark:text-emerald-400">
             {formatMoney(data.realIncome, currency)}
           </span>
         </div>
 
-        <div className="flex items-center justify-between text-destructive">
+        <div className="text-destructive flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <TrendingDown className="size-3" />
             <span>Inflation Erosion:</span>
           </div>
-          <span className="font-semibold font-mono">
+          <span className="font-mono font-semibold">
             -{formatMoney(data.purchasingPowerLoss, currency)} ({data.purchasingPowerLossPercent.toFixed(1)}%)
           </span>
         </div>
@@ -115,14 +115,14 @@ function CustomInflationTooltip({
             <span className="size-2 rounded-full bg-amber-500" />
             <span className="text-muted-foreground">Controllable Expense:</span>
           </div>
-          <span className="font-medium font-mono">{formatMoney(data.controllableExpense, currency)}</span>
+          <span className="font-mono font-medium">{formatMoney(data.controllableExpense, currency)}</span>
         </div>
 
         <div className="flex items-center justify-between">
           <span className="text-muted-foreground">Real Margin:</span>
           <span
             className={cn(
-              "font-medium font-mono",
+              "font-mono font-medium",
               data.realMargin >= 0 ? "text-emerald-600 dark:text-emerald-400" : "text-destructive",
             )}
           >
@@ -252,7 +252,7 @@ export function CpiInflationCard({
 
   const currencyToggle = (
     <div className="flex items-center gap-1.5">
-      <div className="inline-flex rounded-md border bg-muted p-0.5 text-xs">
+      <div className="bg-muted inline-flex rounded-md border p-0.5 text-xs">
         <button
           type="button"
           onClick={() => onCurrencyChange?.("PLN")}
@@ -279,7 +279,7 @@ export function CpiInflationCard({
         </button>
       </div>
 
-      <div className="hidden sm:inline-flex rounded-md border bg-muted p-0.5 text-xs">
+      <div className="bg-muted hidden rounded-md border p-0.5 text-xs sm:inline-flex">
         <button
           type="button"
           onClick={() => setChartView("area")}
@@ -323,17 +323,17 @@ export function CpiInflationCard({
       <div className="space-y-4">
         {/* Metric summary badges */}
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-          <div className="rounded-lg border bg-card p-3">
+          <div className="bg-card rounded-lg border p-3">
             <span className="text-muted-foreground text-xs">Cumulative CPI Inflation</span>
-            <div className="mt-1 flex items-baseline gap-1.5 font-bold font-mono text-lg text-destructive">
+            <div className="text-destructive mt-1 flex items-baseline gap-1.5 font-mono text-lg font-bold">
               +{summaryStats.cumInflationSinceBase.toFixed(1)}%
             </div>
             <span className="text-muted-foreground text-[10px]">Since Jan 2024 baseline</span>
           </div>
 
-          <div className="rounded-lg border bg-card p-3">
+          <div className="bg-card rounded-lg border p-3">
             <span className="text-muted-foreground text-xs">Purchasing Power Erosion</span>
-            <div className="mt-1 flex items-baseline gap-1.5 font-bold font-mono text-lg text-destructive">
+            <div className="text-destructive mt-1 flex items-baseline gap-1.5 font-mono text-lg font-bold">
               -{formatMoney(summaryStats.latestErosionLoss, currency)}
             </div>
             <span className="text-muted-foreground text-[10px]">
@@ -341,18 +341,18 @@ export function CpiInflationCard({
             </span>
           </div>
 
-          <div className="rounded-lg border bg-card p-3">
+          <div className="bg-card rounded-lg border p-3">
             <span className="text-muted-foreground text-xs">Exchange Rate Context</span>
-            <div className="mt-1 flex items-baseline gap-1.5 font-bold font-mono text-lg text-foreground">
+            <div className="text-foreground mt-1 flex items-baseline gap-1.5 font-mono text-lg font-bold">
               {summaryStats.latestUsdPlnRate.toFixed(2)} zł
             </div>
             <span className="text-muted-foreground text-[10px]">USD/PLN monthly average</span>
           </div>
 
-          <div className="rounded-lg border bg-card p-3">
+          <div className="bg-card rounded-lg border p-3">
             <span className="text-muted-foreground text-xs">Nominal Salary Regime</span>
-            <div className="mt-1 flex items-center gap-1.5 font-semibold text-sm text-foreground">
-              <Badge variant="outline" className="font-normal text-xs">
+            <div className="text-foreground mt-1 flex items-center gap-1.5 text-sm font-semibold">
+              <Badge variant="outline" className="text-xs font-normal">
                 Flat 2024–2026
               </Badge>
             </div>
@@ -456,7 +456,7 @@ export function CpiInflationCard({
         </div>
 
         {/* Legend / explanation bar */}
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-xs text-muted-foreground">
+        <div className="text-muted-foreground flex flex-wrap items-center justify-between gap-2 border-t pt-2 text-xs">
           <div className="flex flex-wrap items-center gap-4">
             <div className="flex items-center gap-1.5">
               <span className="size-2.5 rounded-full bg-blue-500" />

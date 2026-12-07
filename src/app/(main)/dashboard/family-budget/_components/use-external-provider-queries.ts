@@ -14,14 +14,15 @@ import { EXTERNAL_PROVIDER_QUERY_KEY } from "./external-provider-query-cache";
  * Shared SWR read hooks for ExternalProvider reference data.
  *
  * All widgets that call the same hook share one cache entry and one in-flight request
- * (SWR request deduplication), serve stale data instantly, and revalidate on window focus.
- * `revalidateExternalProviderQueries()` (external-provider-query-cache) is invoked by the sync provider after every completed sync.
+ * (SWR request deduplication), serve stale data instantly, and rely on explicit sync/mutation
+ * revalidation (`revalidateExternalProviderQueries()`) rather than aggressive focus polling or error retries.
  */
 
 const QUERY_OPTIONS = {
-  dedupingInterval: 2_000,
-  revalidateOnFocus: true,
+  dedupingInterval: 60_000,
+  revalidateOnFocus: false,
   revalidateOnReconnect: true,
+  shouldRetryOnError: false,
   keepPreviousData: true,
 } as const;
 

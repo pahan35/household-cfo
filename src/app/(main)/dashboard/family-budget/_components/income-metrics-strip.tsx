@@ -79,7 +79,7 @@ export function IncomeMetricsStrip({
         <CardContent className="flex items-start justify-between p-4">
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs font-normal">FX & VAT-7 Drag</span>
-            <span className="text-lg font-semibold tabular-nums text-amber-600 dark:text-amber-400">
+            <span className="text-lg font-semibold text-amber-600 tabular-nums dark:text-amber-400">
               {fxFriction > 0 ? `-${formatMoney(fxFriction, currency)}` : formatMoney(0, currency)}
             </span>
             <span className="text-muted-foreground text-[11px]">Trade spread & VAT drag</span>
@@ -95,7 +95,7 @@ export function IncomeMetricsStrip({
         <CardContent className="flex items-start justify-between p-4">
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs font-normal">Net ZUS</span>
-            <span className="text-lg font-semibold tabular-nums text-purple-600 dark:text-purple-400">
+            <span className="text-lg font-semibold text-purple-600 tabular-nums dark:text-purple-400">
               {resolvedNetZus > 0 ? `-${formatMoney(resolvedNetZus, currency)}` : formatMoney(0, currency)}
             </span>
             <span className="text-muted-foreground text-[11px]">
@@ -113,7 +113,7 @@ export function IncomeMetricsStrip({
         <CardContent className="flex items-start justify-between p-4">
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs font-normal">PIT & Health</span>
-            <span className="text-lg font-semibold tabular-nums text-rose-600 dark:text-rose-400">
+            <span className="text-lg font-semibold text-rose-600 tabular-nums dark:text-rose-400">
               {resolvedPit > 0 ? `-${formatMoney(resolvedPit, currency)}` : formatMoney(0, currency)}
             </span>
             <span className="text-muted-foreground text-[11px]">
@@ -131,7 +131,7 @@ export function IncomeMetricsStrip({
         <CardContent className="flex items-start justify-between p-4">
           <div className="flex flex-col gap-1">
             <span className="text-muted-foreground text-xs font-normal">Net Disposable Income</span>
-            <span className="text-foreground text-lg font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+            <span className="text-foreground text-lg font-semibold text-emerald-600 tabular-nums dark:text-emerald-400">
               {formatMoney(netDisposableIncome, currency)}
             </span>
             <span className="text-muted-foreground text-[11px]">After taxes & FX friction</span>

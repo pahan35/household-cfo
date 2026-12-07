@@ -2,11 +2,10 @@
 
 import { useMemo, useState } from "react";
 
-import { Check, Clock, Coins, Copy, Info, Scale, Sparkles, Zap } from "lucide-react";
+import { Copy, Zap } from "lucide-react";
 import { toast } from "sonner";
 
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
@@ -21,7 +20,7 @@ export interface ReverseRecruiterCardProps {
 }
 
 export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = {} }: ReverseRecruiterCardProps) {
-  const [copiedQuote, setCopiedQuote] = useState<string | null>(null);
+  const [_copiedQuote, setCopiedQuote] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<"both" | "hourly" | "monthly">("both");
 
   const matrix = useMemo(() => {
@@ -43,7 +42,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
         return (
           <Badge
             variant="outline"
-            className="border-blue-500/30 bg-blue-500/10 text-blue-600 dark:text-blue-400 text-[10px]"
+            className="border-blue-500/30 bg-blue-500/10 text-[10px] text-blue-600 dark:text-blue-400"
           >
             B2B Hourly
           </Badge>
@@ -52,7 +51,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
         return (
           <Badge
             variant="outline"
-            className="border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400 text-[10px]"
+            className="border-amber-500/30 bg-amber-500/10 text-[10px] text-amber-600 dark:text-amber-400"
           >
             B2B Monthly
           </Badge>
@@ -61,7 +60,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
         return (
           <Badge
             variant="outline"
-            className="border-purple-500/30 bg-purple-500/10 text-purple-600 dark:text-purple-400 text-[10px]"
+            className="border-purple-500/30 bg-purple-500/10 text-[10px] text-purple-600 dark:text-purple-400"
           >
             UoP Contract
           </Badge>
@@ -70,7 +69,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
   };
 
   return (
-    <Card className="border bg-card shadow-xs">
+    <Card className="bg-card border shadow-xs">
       <CardHeader className="pb-3">
         <div className="flex flex-col justify-between gap-2 sm:flex-row sm:items-center">
           <div className="space-y-1">
@@ -84,7 +83,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
             </CardDescription>
           </div>
 
-          <div className="flex items-center gap-1 rounded-md border bg-muted/30 p-0.5 text-xs">
+          <div className="bg-muted/30 flex items-center gap-1 rounded-md border p-0.5 text-xs">
             <button
               type="button"
               onClick={() => setViewMode("both")}
@@ -130,7 +129,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
                 <TableHead className="w-[260px] pl-4">Contract &amp; Tax Scenario</TableHead>
                 <TableHead className="text-right">PLN Quote</TableHead>
                 <TableHead className="text-right">USD Quote (Buffered)</TableHead>
-                <TableHead className="text-right pr-4">EUR Quote (Buffered)</TableHead>
+                <TableHead className="pr-4 text-right">EUR Quote (Buffered)</TableHead>
               </TableRow>
             </TableHeader>
             <TableBody>
@@ -147,13 +146,13 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
                 const isHourly = row.contractType === "b2b_hourly";
 
                 return (
-                  <TableRow key={row.scenarioId} className="text-xs hover:bg-muted/30">
+                  <TableRow key={row.scenarioId} className="hover:bg-muted/30 text-xs">
                     {/* Scenario Title & Badges */}
                     <TableCell className="py-2.5 pl-4">
                       <div className="flex flex-col gap-1">
                         <div className="flex items-center gap-1.5">
                           {getContractBadge(row.contractType)}
-                          <span className="font-medium text-foreground">{row.scenarioLabel}</span>
+                          <span className="text-foreground font-medium">{row.scenarioLabel}</span>
                         </div>
                         {row.scenarioId === "b2b_hourly_unpaid_pto" && (
                           <span className="text-[10px] text-amber-600 dark:text-amber-400">
@@ -175,7 +174,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
                           <button
                             type="button"
                             onClick={() => handleCopyQuote(plnHourlyText, row.scenarioLabel)}
-                            className="group flex items-center gap-1 font-mono font-semibold text-foreground hover:text-primary"
+                            className="group text-foreground hover:text-primary flex items-center gap-1 font-mono font-semibold"
                           >
                             <span>{plnHourlyText}</span>
                             <Copy className="size-3 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -185,7 +184,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
                           <button
                             type="button"
                             onClick={() => handleCopyQuote(plnMonthlyText, row.scenarioLabel)}
-                            className="group flex items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                            className="group text-muted-foreground hover:text-foreground flex items-center gap-1 font-mono text-[11px]"
                           >
                             <span>{plnMonthlyText}</span>
                             <Copy className="size-3 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -201,7 +200,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
                           <button
                             type="button"
                             onClick={() => handleCopyQuote(usdHourlyText, row.scenarioLabel)}
-                            className="group flex items-center gap-1 font-mono font-semibold text-foreground hover:text-primary"
+                            className="group text-foreground hover:text-primary flex items-center gap-1 font-mono font-semibold"
                           >
                             <span>{usdHourlyText}</span>
                             <Copy className="size-3 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -211,7 +210,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
                           <button
                             type="button"
                             onClick={() => handleCopyQuote(usdMonthlyText, row.scenarioLabel)}
-                            className="group flex items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                            className="group text-muted-foreground hover:text-foreground flex items-center gap-1 font-mono text-[11px]"
                           >
                             <span>{usdMonthlyText}</span>
                             <Copy className="size-3 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -221,13 +220,13 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
                     </TableCell>
 
                     {/* EUR Quotes */}
-                    <TableCell className="text-right pr-4">
+                    <TableCell className="pr-4 text-right">
                       <div className="flex flex-col items-end gap-1">
                         {(viewMode === "both" || viewMode === "hourly" || isHourly) && (
                           <button
                             type="button"
                             onClick={() => handleCopyQuote(eurHourlyText, row.scenarioLabel)}
-                            className="group flex items-center gap-1 font-mono font-semibold text-foreground hover:text-primary"
+                            className="group text-foreground hover:text-primary flex items-center gap-1 font-mono font-semibold"
                           >
                             <span>{eurHourlyText}</span>
                             <Copy className="size-3 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -237,7 +236,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
                           <button
                             type="button"
                             onClick={() => handleCopyQuote(eurMonthlyText, row.scenarioLabel)}
-                            className="group flex items-center gap-1 font-mono text-[11px] text-muted-foreground hover:text-foreground"
+                            className="group text-muted-foreground hover:text-foreground flex items-center gap-1 font-mono text-[11px]"
                           >
                             <span>{eurMonthlyText}</span>
                             <Copy className="size-3 opacity-0 transition-opacity group-hover:opacity-100" />
@@ -252,7 +251,7 @@ export function ReverseRecruiterCard({ targetNetMonthlyPln, config, liveRates = 
           </Table>
         </div>
 
-        <div className="border-t bg-muted/15 p-3 text-center text-[11px] text-muted-foreground">
+        <div className="bg-muted/15 text-muted-foreground border-t p-3 text-center text-[11px]">
           Click any rate to copy quote to clipboard. Rates already account for your active FX buffers.
         </div>
       </CardContent>
