@@ -187,9 +187,35 @@ export function CategoryExpenseTraceSheet({
       setIsLoadingAllTime(true);
       setFetchError(null);
       try {
-        // No period filter: transactions across all years
-        const res = await getTransactionPage({ categoryIds, take: 300, signal, forceRefresh });
-        setAllTimeTransactions(res.transactions ?? []);
+        // No period filter: paginate through all transactions across all years
+        const pageSize = 300;
+        const collected: ExternalProviderTransaction[] = [];
+        const seenIds = new Set<string>();
+        let skip = 0;
+
+        while (true) {
+          if (signal?.aborted) return;
+          const res = await getTransactionPage({
+            categoryIds,
+            skip,
+            take: pageSize,
+            signal,
+            forceRefresh,
+          });
+          const pageTxs = res.transactions ?? [];
+          for (const tx of pageTxs) {
+            if (!seenIds.has(tx.id)) {
+              seenIds.add(tx.id);
+              collected.push(tx);
+            }
+          }
+          if (!res.hasMoreData || pageTxs.length === 0) {
+            break;
+          }
+          skip += pageTxs.length;
+        }
+
+        setAllTimeTransactions(collected);
       } catch (err) {
         if (err instanceof Error && err.name === "AbortError") return;
         setFetchError(err instanceof Error ? err : new Error("Failed to load all-time transactions for category"));
@@ -606,7 +632,7 @@ export function CategoryExpenseTraceSheet({
             </span>
 
             <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs">
-              <Link href={ledgerLink} onClick={() => onOpenChange(false)}>
+              <Link href={ledgerLink}>
                 <span>Open in Ledger</span>
                 <ExternalLink className="size-3" />
               </Link>
