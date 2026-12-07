@@ -47,7 +47,9 @@ jobs:
         run: |
           CLEAN_URL="${TARGET_URL%/}"
           echo "Resetting mock database on target: $CLEAN_URL"
-          HEADERS=("-H" "Authorization: Bearer $MOBILE_API_TOKENS")
+          # MOBILE_API_TOKENS may be "label:token"; the API expects the bare token.
+          BEARER_TOKEN="${MOBILE_API_TOKENS#*:}"
+          HEADERS=("-H" "Authorization: Bearer $BEARER_TOKEN")
           if [ -n "$VERCEL_AUTOMATION_BYPASS_SECRET" ]; then
             HEADERS+=("-H" "x-vercel-protection-bypass: $VERCEL_AUTOMATION_BYPASS_SECRET")
           fi
