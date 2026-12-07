@@ -3,6 +3,7 @@ import {
   type ExternalProviderCategory,
   type ExternalProviderCurrency,
   type ExternalProviderTransaction,
+  parseExternalProviderTimestamp,
 } from "./external-provider-data";
 
 function toCategoryMap(
@@ -148,12 +149,22 @@ export function resolveTransactionSpend(
  * Extracts timestamp for chronological sorting.
  */
 export function getTransactionTimestamp(tx: ExternalProviderTransaction): number {
-  if (typeof tx.dateTimestamp === "number") return tx.dateTimestamp;
+  if (typeof tx.dateTimestamp === "number" && !Number.isNaN(tx.dateTimestamp) && tx.dateTimestamp > 0) {
+    const parsedDate = parseExternalProviderTimestamp(tx.dateTimestamp);
+    if (parsedDate && !Number.isNaN(parsedDate.getTime())) {
+      return parsedDate.getTime();
+    }
+  }
   if (tx.dateTimestampISO) {
     const parsed = Date.parse(tx.dateTimestampISO);
-    return Number.isNaN(parsed) ? 0 : parsed;
+    if (!Number.isNaN(parsed)) return parsed;
   }
-  if (typeof tx.createdTimestamp === "number") return tx.createdTimestamp;
+  if (typeof tx.createdTimestamp === "number" && !Number.isNaN(tx.createdTimestamp) && tx.createdTimestamp > 0) {
+    const parsedCreated = parseExternalProviderTimestamp(tx.createdTimestamp);
+    if (parsedCreated && !Number.isNaN(parsedCreated.getTime())) {
+      return parsedCreated.getTime();
+    }
+  }
   return 0;
 }
 

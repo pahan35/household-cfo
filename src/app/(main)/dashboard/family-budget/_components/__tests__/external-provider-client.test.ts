@@ -36,6 +36,7 @@ import {
   ExchangeKey,
   type ExternalProviderCategory,
   type ExternalProviderTransaction,
+  toDotNetTicks,
 } from "../external-provider-data";
 import {
   clearIDB,
@@ -550,6 +551,55 @@ describe("IndexedDB hydration & Unified Local Ledger (external-provider-client)"
     expect(page2.transactions).toHaveLength(1);
     expect(page2.transactions?.[0].id).toBe("tx-3");
     expect(page2.hasMoreData).toBe(false);
+  });
+
+  it("filterTransactionsLocally and getTransactionPage handle .NET ticks dateTimestamp when filtering by period", async () => {
+    const ticksSnapshot: ExternalProviderSnapshot = {
+      ...mockSnapshot,
+      transactions: [
+        {
+          id: "tx-nov-ticks",
+          dateTimestamp: toDotNetTicks(new Date("2026-11-12T10:00:00Z")),
+          dateTimestampISO: "2026-11-12T10:00:00Z",
+          sourceId: "acc-bank",
+          destinationId: "cat-groceries",
+          sourceAmount: 120,
+          timestamp: 100,
+        },
+        {
+          id: "tx-oct-ticks",
+          dateTimestamp: toDotNetTicks(new Date("2026-10-28T10:00:00Z")),
+          dateTimestampISO: "2026-10-28T10:00:00Z",
+          sourceId: "acc-bank",
+          destinationId: "cat-groceries",
+          sourceAmount: 80,
+          timestamp: 90,
+        },
+        {
+          id: "tx-nov-end-ticks",
+          dateTimestamp: toDotNetTicks(new Date("2026-11-30T23:59:59Z")),
+          sourceId: "acc-bank",
+          destinationId: "cat-groceries",
+          sourceAmount: 45,
+          timestamp: 110,
+        },
+      ],
+    };
+
+    setClientSnapshot(ticksSnapshot);
+
+    const direct = filterTransactionsLocally(ticksSnapshot.transactions, {
+      period: { from: "2026-11-01", to: "2026-11-30" },
+      categoryIds: ["cat-groceries"],
+    });
+    expect(direct.transactions?.map((t) => t.id)).toEqual(["tx-nov-end-ticks", "tx-nov-ticks"]);
+
+    const viaClient = await getTransactionPage({
+      period: { from: "2026-11-01", to: "2026-11-30" },
+      categoryIds: ["cat-groceries"],
+      take: 200,
+    });
+    expect(viaClient.transactions?.map((t) => t.id)).toEqual(["tx-nov-end-ticks", "tx-nov-ticks"]);
   });
 
   it("createTransaction and updateTransaction perform optimistic write-through into local snapshot", async () => {

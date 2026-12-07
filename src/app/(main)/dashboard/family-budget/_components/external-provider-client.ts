@@ -7,6 +7,7 @@ import {
   type ExternalProviderSettings,
   type ExternalProviderTransaction,
   extractExchangeEntities,
+  getTransactionTimestamp,
   reorderCategoriesSubset,
   type SettingsResponseEnvelope,
   type StatPingData,
@@ -624,7 +625,7 @@ export function filterTransactionsLocally(
     const fromTime = new Date(fromStr).getTime();
     if (!Number.isNaN(fromTime)) {
       filtered = filtered.filter((tx) => {
-        const txTime = tx.dateTimestamp ?? (tx.dateTimestampISO ? new Date(tx.dateTimestampISO).getTime() : 0);
+        const txTime = getTransactionTimestamp(tx) ?? 0;
         return txTime >= fromTime;
       });
     }
@@ -635,15 +636,15 @@ export function filterTransactionsLocally(
     if (!Number.isNaN(toTime)) {
       const endOfDay = toStr.length === 10 ? toTime + 24 * 60 * 60 * 1000 - 1 : toTime;
       filtered = filtered.filter((tx) => {
-        const txTime = tx.dateTimestamp ?? (tx.dateTimestampISO ? new Date(tx.dateTimestampISO).getTime() : 0);
+        const txTime = getTransactionTimestamp(tx) ?? 0;
         return txTime <= endOfDay;
       });
     }
   }
 
   filtered.sort((a, b) => {
-    const timeA = a.dateTimestamp ?? (a.dateTimestampISO ? new Date(a.dateTimestampISO).getTime() : 0);
-    const timeB = b.dateTimestamp ?? (b.dateTimestampISO ? new Date(b.dateTimestampISO).getTime() : 0);
+    const timeA = getTransactionTimestamp(a) ?? 0;
+    const timeB = getTransactionTimestamp(b) ?? 0;
     if (timeB !== timeA) return timeB - timeA;
     return (b.timestamp ?? 0) - (a.timestamp ?? 0);
   });

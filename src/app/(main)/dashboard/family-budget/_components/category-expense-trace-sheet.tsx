@@ -35,6 +35,7 @@ import {
   type ExternalProviderTransaction,
   formatMoney,
   formatTransactionDate,
+  parseExternalProviderTimestamp,
 } from "./external-provider-data";
 import { ExternalProviderIcon } from "./external-provider-icons";
 import { MoneyValue } from "./money-value";
@@ -60,8 +61,9 @@ function formatRowDate(tx: ExternalProviderTransaction): string {
   if (tx.dateTimestampISO) {
     return formatTransactionDate(tx.dateTimestampISO);
   }
-  if (tx.dateTimestamp) {
-    return format(new Date(tx.dateTimestamp), "MMM d, yyyy");
+  const parsed = parseExternalProviderTimestamp(tx.dateTimestamp);
+  if (parsed && !Number.isNaN(parsed.getTime())) {
+    return format(parsed, "MMM d, yyyy");
   }
   return "Unknown date";
 }

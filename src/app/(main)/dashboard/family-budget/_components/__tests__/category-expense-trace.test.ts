@@ -332,6 +332,20 @@ describe("category-expense-trace-helpers", () => {
       const sorted = sortTransactionsReverseChronological(txs);
       expect(sorted.map((t) => t.id)).toEqual(["tx-oct-20", "tx-oct-10", "tx-oct-1"]);
     });
+
+    it("normalizes .NET ticks dateTimestamp alongside ISO timestamps", () => {
+      const nov15Ticks = Number(
+        BigInt(Date.parse("2026-11-15T12:00:00Z")) * BigInt(10000) + BigInt("621355968000000000"),
+      );
+      const txs: ExternalProviderTransaction[] = [
+        { id: "tx-nov-10", dateTimestampISO: "2026-11-10T12:00:00Z" },
+        { id: "tx-nov-15-ticks", dateTimestamp: nov15Ticks },
+        { id: "tx-nov-20", dateTimestampISO: "2026-11-20T12:00:00Z" },
+      ];
+
+      const sorted = sortTransactionsReverseChronological(txs);
+      expect(sorted.map((t) => t.id)).toEqual(["tx-nov-20", "tx-nov-15-ticks", "tx-nov-10"]);
+    });
   });
 
   describe("identifySubcategoryName", () => {
