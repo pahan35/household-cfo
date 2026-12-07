@@ -615,7 +615,7 @@ export class SupabaseRestOfferStore implements OfferStore {
     const trackRow = trackRows?.[0];
     if (!trackRow) return null;
 
-    const revisions = (revisionRows || []).map(revisionRowToDomain);
+    const revisions = (revisionRows ?? []).map(revisionRowToDomain);
     return trackRowToDomain(trackRow, revisions);
   }
 
