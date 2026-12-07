@@ -17,6 +17,7 @@
     "check": "biome check",
     "check:fix": "biome check --write",
     "verify": "biome check && tsc --noEmit",
+    "check:public-surface": "node scripts/check-public-surface.mjs",
     "prepare": "husky",
     "generate:presets": "ts-node -P tsconfig.scripts.json src/scripts/generate-theme-presets.ts",
     "db:push": "npx supabase db push --remote",
@@ -24,7 +25,8 @@
     "db:new": "npx supabase migration new"
   },
   "lint-staged": {
-    "*.{js,ts,jsx,tsx}": ["biome check --write --no-errors-on-unmatched"]
+    "*.{js,ts,jsx,tsx}": ["biome check --write --no-errors-on-unmatched"],
+    "*": ["npm run check:public-surface -- --staged"]
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",
