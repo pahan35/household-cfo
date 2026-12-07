@@ -2,13 +2,13 @@
 
 ## ADDED Requirements
 
-### Requirement: Compact responsive layout for Budget Spent vs Limit
-The "Budget Spent vs Limit" card on `/dashboard/family-budget/budget-overview` SHALL utilize horizontal space on wide viewports (`lg` / `xl` and above) via a compact multi-column or single-line row layout so that vertical list height is reduced without truncating category names, spent-vs-limit amounts, or status badges, while preserving drag-and-drop reordering and smart-group expansion.
+### Requirement: Compact 3-4 column ring-progress layout for Budget Spent vs Limit
+The "Budget Spent vs Limit" card on `/dashboard/family-budget/budget-overview` SHALL display categories as compact tiles with a circular/ring progress indicator arranged in a responsive multi-column grid (3 to 4 columns on desktop viewports) so vertical list height is minimized without sacrificing readability of category names, spent-vs-limit amounts, deltas, or status badges.
 
 #### Scenario: Viewing Budget Spent vs Limit on desktop viewports
 - **WHEN** the user views the "Budget Spent vs Limit" card on a desktop viewport (`lg` / `xl`)
-- **THEN** category rows are arranged in a space-efficient layout (such as a 2-column responsive grid or compact single-line rows) that significantly reduces total vertical height compared to full-width stacked rows
+- **THEN** category tiles are arranged in a 3-column (`lg`) to 4-column (`xl`) responsive grid, each displaying a circular/ring progress indicator, category name, spent-vs-limit amounts, and relevant status badges
 
-#### Scenario: Reordering and expanding Smart Groups in compact layout
-- **WHEN** the user drags a category row to reorder or expands a Smart Group in the "Budget Spent vs Limit" card
-- **THEN** drag-and-drop reordering and Smart Group child expansion continue to function cleanly without visual overlap
+#### Scenario: Convenient 2D drag-and-drop reordering and Smart Group expansion
+- **WHEN** the user drags a category tile by its handle in custom-order mode or expands a Smart Group
+- **THEN** the user can reorder tiles freely across rows and columns with clear drag feedback, and Smart Group child breakdowns expand cleanly without breaking grid alignment
