@@ -348,6 +348,30 @@ The Family Budget overview dashboard SHALL include an interactive Expenses Break
 - **WHEN** a category trace sheet is opened or closed on the Budget Overview screen, or the user clicks "Open in Ledger"
 - **THEN** opening or closing updates the query parameters in the URL to reflect the inspected category ID and active month without causing a full page reload, and clicking "Open in Ledger" navigates to `/dashboard/family-budget?categoryId=<ids>` (including all child IDs for a smart group and `&accountId=<id>` if an account chip is active) to filter the main ledger
 
+### Requirement: Category Expense Trace Sheet scrolling and single-row account strip
+
+The Category Expense Trace Sheet SHALL constrain its transaction list to the sheet's remaining vertical space so oversized lists scroll vertically while the sheet header, period tabs, account filter strip, and footer remain visible. Account filter chips SHALL remain on a single line and be horizontally scrollable without wrapping their labels.
+
+#### Scenario: Scrolling long transaction lists inside the trace sheet
+- **WHEN** the Category Expense Trace Sheet displays more transactions than fit vertically in its body
+- **THEN** the transaction list scrolls vertically within the available space while the sheet header, period tabs, account filter strip, and footer remain visible and unclipped
+
+#### Scenario: Single-row horizontal account filter chips with multiple accounts
+- **WHEN** the Category Expense Trace Sheet displays multiple paying accounts in the account filter strip
+- **THEN** each account chip remains on a single line inside a horizontally scrollable strip without multi-line text wrapping
+
+### Requirement: Inline transaction tag editing in Category Expense Trace Sheet
+
+The Category Expense Trace Sheet SHALL allow users to add, remove, and autocomplete tags directly on any transaction row, prioritizing tags already used in the inspected category's loaded transactions before remaining household tags.
+
+#### Scenario: Adding or removing tags on a trace sheet transaction
+- **WHEN** a user adds or removes a tag using the tag editor on a transaction in the Category Expense Trace Sheet
+- **THEN** the sheet immediately updates that transaction's tags across the active, baseline, and all-time views and persists the change upstream
+
+#### Scenario: Prioritized tag autocomplete suggestions
+- **WHEN** the user opens the tag editor on a transaction in the Category Expense Trace Sheet
+- **THEN** autocomplete suggestions list tags present in the inspected category's loaded transactions first, followed by other known household tags
+
 ### Requirement: Net income and controllable expense metrics
 
 The Family Budget overview dashboard SHALL display key summary metrics reflecting the active exclusion preset, including Gross Income, Net Disposable Income (after tax deductions), Controllable Expenses (with available pool and cash left), and invariant Net Cash Margin, along with inline comparison deltas when a comparison baseline month is active.
