@@ -332,3 +332,41 @@ export function parseLedgerCategoryIds(raw: string | null | undefined): string[]
     ),
   );
 }
+
+/**
+ * Normalizes a tag to the `#lowercase` form used by the tag editor.
+ */
+function normalizeTraceTag(raw: string): string | null {
+  const cleaned = raw.trim().replace(/^#+/, "").toLowerCase();
+  return cleaned ? `#${cleaned}` : null;
+}
+
+/**
+ * Merges tags used by the inspected category's transactions ahead of household
+ * `knownTags`, normalizing and de-duplicating while preserving first-seen order.
+ * `filterKnownTags` keeps input order, so the editor suggestions are category-first.
+ */
+export function mergeCategoryAndHouseholdTags(
+  categoryTransactions: Array<ExternalProviderTransaction[] | undefined | null>,
+  householdTags: string[] = [],
+): string[] {
+  const merged: string[] = [];
+  const seen = new Set<string>();
+
+  const append = (raw: string | undefined) => {
+    if (typeof raw !== "string") return;
+    const normalized = normalizeTraceTag(raw);
+    if (!normalized || seen.has(normalized)) return;
+    seen.add(normalized);
+    merged.push(normalized);
+  };
+
+  for (const transactions of categoryTransactions) {
+    for (const tx of transactions ?? []) {
+      for (const tag of tx.tags ?? []) append(tag);
+    }
+  }
+  for (const tag of householdTags) append(tag);
+
+  return merged;
+}

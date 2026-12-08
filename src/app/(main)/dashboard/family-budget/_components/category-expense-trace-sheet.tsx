@@ -22,12 +22,13 @@ import {
   computePeriodSpendSummary,
   filterTransactionsByAccount,
   identifySubcategoryName,
+  mergeCategoryAndHouseholdTags,
   resolveCategoryIdsForTrace,
   resolveTransactionSpend,
   sortTransactionsReverseChronological,
 } from "./category-expense-trace-helpers";
 import type { ExpenseSlice } from "./expense-transforms";
-import { getTransactionPage } from "./external-provider-client";
+import { getTransactionPage, updateTransactionTags } from "./external-provider-client";
 import {
   CategoryType,
   type ExternalProviderCategory,
@@ -39,6 +40,7 @@ import {
 } from "./external-provider-data";
 import { ExternalProviderIcon } from "./external-provider-icons";
 import { MoneyValue } from "./money-value";
+import { MultiTagEditorPopover } from "./multi-tag-editor-popover";
 
 export interface CategoryExpenseTraceSheetProps {
   open: boolean;
@@ -53,6 +55,7 @@ export interface CategoryExpenseTraceSheetProps {
     hasData: boolean;
   } | null;
   defaultCurrency?: string;
+  knownTags?: string[];
 }
 
 type PeriodTab = "active" | "baseline" | "combined" | "all-time";
@@ -77,6 +80,7 @@ export function CategoryExpenseTraceSheet({
   activeMonthDateStr,
   baselineResolution = null,
   defaultCurrency = "PLN",
+  knownTags = [],
 }: CategoryExpenseTraceSheetProps) {
   const [activeTransactions, setActiveTransactions] = useState<ExternalProviderTransaction[]>([]);
   const [baselineTransactions, setBaselineTransactions] = useState<ExternalProviderTransaction[]>([]);
@@ -253,6 +257,47 @@ export function CategoryExpenseTraceSheet({
     );
   }, [activeTransactions, baselineTransactions, defaultCurrency, currencies, categoryMap]);
 
+  // Category tags come first so the editor's suggestions prioritize this category.
+  const prioritizedKnownTags = useMemo(
+    () => mergeCategoryAndHouseholdTags([activeTransactions, baselineTransactions, allTimeTransactions], knownTags),
+    [activeTransactions, baselineTransactions, allTimeTransactions, knownTags],
+  );
+
+  const handleTransactionTagsChange = useCallback(
+    async (tx: ExternalProviderTransaction, newTags: string[]) => {
+      const findOriginal = (list: ExternalProviderTransaction[]) => list.find((item) => item.id === tx.id);
+      const previousTags = {
+        active: findOriginal(activeTransactions)?.tags ?? [],
+        baseline: findOriginal(baselineTransactions)?.tags ?? [],
+        allTime: findOriginal(allTimeTransactions)?.tags ?? [],
+      };
+
+      const applyTags = (list: ExternalProviderTransaction[]) =>
+        list.map((item) => (item.id === tx.id ? { ...item, tags: newTags } : item));
+      const restoreTags = (list: ExternalProviderTransaction[], originalTags: string[]) =>
+        list.map((item) => (item.id === tx.id ? { ...item, tags: originalTags } : item));
+
+      setActiveTransactions((prev) => applyTags(prev));
+      setBaselineTransactions((prev) => applyTags(prev));
+      setAllTimeTransactions((prev) => applyTags(prev));
+
+      try {
+        const originalTx =
+          findOriginal(activeTransactions) ??
+          findOriginal(baselineTransactions) ??
+          findOriginal(allTimeTransactions) ??
+          tx;
+        await updateTransactionTags(originalTx, newTags);
+      } catch (err) {
+        setActiveTransactions((prev) => restoreTags(prev, previousTags.active));
+        setBaselineTransactions((prev) => restoreTags(prev, previousTags.baseline));
+        setAllTimeTransactions((prev) => restoreTags(prev, previousTags.allTime));
+        throw err;
+      }
+    },
+    [activeTransactions, baselineTransactions, allTimeTransactions],
+  );
+
   const currentDisplaySet = useMemo(() => {
     if (periodTab === "all-time") {
       return allTimeTransactions.map((tx) => ({ ...tx, periodLabel: "All-Time" }));
@@ -395,17 +440,17 @@ export function CategoryExpenseTraceSheet({
         </SheetHeader>
 
         {/* Content Body */}
-        <div className="flex flex-1 flex-col overflow-hidden">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
           {/* Account Filter Chips Strip */}
           <div className="bg-muted/30 border-b px-6 py-2.5">
-            <div className="flex scrollbar-none items-center gap-1.5 overflow-x-auto pb-1 text-xs">
+            <div className="flex scrollbar-none flex-nowrap items-center gap-1.5 overflow-x-auto pb-1 text-xs whitespace-nowrap">
               <span className="text-muted-foreground mr-1 shrink-0 text-[11px] font-medium">Accounts:</span>
 
               <button
                 type="button"
                 onClick={() => setSelectedAccountId(null)}
                 className={cn(
-                  "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                  "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                   selectedAccountId === null
                     ? "bg-foreground text-background border-foreground shadow-xs"
                     : "bg-background text-muted-foreground border-border/80 hover:bg-muted/60 hover:text-foreground",
@@ -425,7 +470,7 @@ export function CategoryExpenseTraceSheet({
                     type="button"
                     onClick={() => setSelectedAccountId(isSelected ? null : acc.accountId)}
                     className={cn(
-                      "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium transition-colors",
+                      "inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs font-medium whitespace-nowrap transition-colors",
                       isSelected
                         ? "bg-foreground text-background border-foreground shadow-xs"
                         : "bg-background text-muted-foreground border-border/80 hover:bg-muted/60 hover:text-foreground",
@@ -452,13 +497,17 @@ export function CategoryExpenseTraceSheet({
                   );
                 }
 
-                return <div key={acc.accountId}>{chip}</div>;
+                return (
+                  <div key={acc.accountId} className="shrink-0 whitespace-nowrap">
+                    {chip}
+                  </div>
+                );
               })}
             </div>
           </div>
 
           {/* Transaction List / Loading / Empty State */}
-          <ScrollArea className="flex-1 px-6">
+          <ScrollArea className="min-h-0 flex-1 px-6">
             <div className="py-4">
               {isLoadingCurrent && (
                 <div className="flex flex-col gap-3">
@@ -592,18 +641,37 @@ export function CategoryExpenseTraceSheet({
                               )}
                             </div>
 
-                            {Array.isArray(tx.tags) && tx.tags.length > 0 && (
-                              <div className="flex flex-wrap gap-1 pt-0.5">
-                                {tx.tags.map((tag) => (
-                                  <span
-                                    key={tag}
-                                    className="bg-muted text-muted-foreground rounded px-1 py-0.5 text-[9px]"
+                            <MultiTagEditorPopover
+                              transaction={tx}
+                              knownTags={prioritizedKnownTags}
+                              onTagsChange={(newTags) => handleTransactionTagsChange(tx, newTags)}
+                              trigger={
+                                Array.isArray(tx.tags) && tx.tags.length > 0 ? (
+                                  <button
+                                    type="button"
+                                    aria-label={`Edit tags for transaction from ${accountName}`}
+                                    className="flex cursor-pointer flex-wrap gap-1 pt-0.5"
                                   >
-                                    #{tag}
-                                  </span>
-                                ))}
-                              </div>
-                            )}
+                                    {tx.tags.map((tag) => (
+                                      <span
+                                        key={tag}
+                                        className="bg-muted text-muted-foreground rounded px-1 py-0.5 text-[9px]"
+                                      >
+                                        #{tag.replace(/^#+/, "")}
+                                      </span>
+                                    ))}
+                                  </button>
+                                ) : (
+                                  <button
+                                    type="button"
+                                    aria-label={`Add tags for transaction from ${accountName}`}
+                                    className="text-muted-foreground hover:text-foreground w-fit cursor-pointer text-[10px] hover:underline"
+                                  >
+                                    + Tag
+                                  </button>
+                                )
+                              }
+                            />
                           </div>
                         </div>
 

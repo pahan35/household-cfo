@@ -48,6 +48,7 @@ import {
 import { useExternalProviderSync } from "./external-provider-sync-toolbar";
 import { evaluateMonthCompleteness } from "./month-completeness";
 import { MonthPeriodPicker } from "./month-period-picker";
+import { normalizeTag } from "./multi-tag-editor-popover";
 import { useExclusionPresets } from "./use-exclusion-presets";
 import {
   extractAvailableMonths,
@@ -512,6 +513,17 @@ export function BudgetOverviewDashboard() {
     return [...recentTransactions, ...periodTransactions, ...targetedTransactions];
   }, [recentTransactions, periodTransactions, targetedTransactions]);
 
+  const householdKnownTags = useMemo(() => {
+    const tags = new Set<string>();
+    for (const tx of allKnownTransactions) {
+      for (const tag of tx.tags ?? []) {
+        const normalized = normalizeTag(tag);
+        if (normalized) tags.add(normalized);
+      }
+    }
+    return Array.from(tags);
+  }, [allKnownTransactions]);
+
   const monthCompleteness = useMemo(() => {
     return evaluateMonthCompleteness({
       activeMonthDateStr,
@@ -675,6 +687,7 @@ export function BudgetOverviewDashboard() {
         activeMonthDateStr={activeMonthDateStr}
         baselineResolution={baselineResolution}
         defaultCurrency={defaultCurrency}
+        knownTags={householdKnownTags}
       />
 
       {/* Category Renaming & Normalization Dialog */}
