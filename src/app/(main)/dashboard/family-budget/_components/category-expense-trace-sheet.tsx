@@ -6,7 +6,7 @@ import Link from "next/link";
 
 import { cn } from "cn";
 import { endOfMonth, format, isValid, parseISO, startOfMonth } from "date-fns";
-import { AlertCircle, ExternalLink, History, Layers, Receipt, RotateCw, Wallet } from "lucide-react";
+import { AlertCircle, ExternalLink, History, Layers, Receipt, RotateCw, TrendingUp, Wallet } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -333,6 +333,15 @@ export function CategoryExpenseTraceSheet({
   }, [category, categoryMap]);
 
   const ledgerLink = useMemo(() => buildLedgerLink(categoryIds, selectedAccountId), [categoryIds, selectedAccountId]);
+
+  // Prefer a real category ID for smart groups so the Lifestyle filter shows a name.
+  const trendCategoryId = useMemo(() => {
+    return categoryIds.find((id) => categoryMap.has(id)) ?? categoryIds[0] ?? null;
+  }, [categoryIds, categoryMap]);
+
+  const trendLink = trendCategoryId
+    ? `/dashboard/family-budget/lifestyle?categoryId=${encodeURIComponent(trendCategoryId)}`
+    : null;
 
   const isLoadingCurrent = periodTab === "all-time" ? isLoadingAllTime : isLoading;
 
@@ -699,12 +708,22 @@ export function CategoryExpenseTraceSheet({
               Showing {filteredTransactions.length} of {currentDisplaySet.length} transactions
             </span>
 
-            <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs">
-              <Link href={ledgerLink}>
-                <span>Open in Ledger</span>
-                <ExternalLink className="size-3" />
-              </Link>
-            </Button>
+            <div className="flex items-center gap-2">
+              {trendLink && (
+                <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs">
+                  <Link href={trendLink}>
+                    <span>View Trend</span>
+                    <TrendingUp className="size-3" />
+                  </Link>
+                </Button>
+              )}
+              <Button variant="outline" size="sm" asChild className="gap-1.5 text-xs">
+                <Link href={ledgerLink}>
+                  <span>Open in Ledger</span>
+                  <ExternalLink className="size-3" />
+                </Link>
+              </Button>
+            </div>
           </div>
         </SheetFooter>
       </SheetContent>

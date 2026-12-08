@@ -13,17 +13,14 @@ See `proposal.md` for motivation. In `src/app/(main)/dashboard/family-budget/lif
 - Support `?categoryId=<id>` (and smart group / comma-separated IDs if applicable) on `/dashboard/family-budget/lifestyle` to prefilter the trend chart and transaction feed.
 - Add a clean "View Trend" link from `CategoryExpenseTraceSheet` (and `BudgetSummaryCard` row menu) to `/dashboard/family-budget/lifestyle?categoryId=...`.
 
-**Non-Goals (Deferred to Future Exploration / Phase 2):**
-- Inline tag editing (`MultiTagEditorPopover`) inside `Matching Transactions` on `/dashboard/family-budget/lifestyle`.
-- Filtering by paying account inside `TagCategoryExplorer`.
+**Non-Goals:**
+- Inline tag editing and account filtering are deferred to the separate `lifestyle-inline-tags-and-account-filters` change.
 
 ## Decisions
 
 1. **Label resolution**: Add a `trendFilterDisplayLabel` memo in `TagCategoryExplorer` that resolves `categoryMap.get(trendFilterValue)?.name ?? trendFilterValue` when `trendFilterType === "category"`, and uses `trendFilterValue` directly for `"unified-category"` and `"tag"`.
 2. **URL parameter initialization**: Read `useSearchParams().get("categoryId")` in `TagCategoryExplorer` to initialize `trendFilterType = "category"` and `trendFilterValue = categoryId` (and optionally sync or clear on user reset).
 
-## Open Questions (For Future Exploration)
+## Deferred
 
-- Should `Matching Transactions` in `TagCategoryExplorer` reuse `MultiTagEditorPopover` directly on each row, and should `useLifestyleData` expose a `knownTags` list + optimistic updater?
-- Should `TagCategoryExplorer` also support an account filter strip (mirroring `CategoryExpenseTraceSheet` / `RecentTransactionsCard`)?
-- How should Smart Group categories (multiple child IDs) be represented when deep-linking from Budget Overview to Lifestyle (`unified-category` name vs comma-separated `categoryIds`)?
+See `lifestyle-inline-tags-and-account-filters` for inline tag editing, account filtering, and Smart Group deep-link representation.

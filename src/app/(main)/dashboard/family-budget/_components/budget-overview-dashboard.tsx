@@ -2,6 +2,8 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
+import { useRouter } from "next/navigation";
+
 import { endOfMonth, format, isValid, parseISO, startOfMonth } from "date-fns";
 import { Sparkles } from "lucide-react";
 import { toast } from "sonner";
@@ -16,6 +18,7 @@ import {
   resolveBudgetOverviewPeriodState,
 } from "./budget-overview-period-state";
 import { BudgetSummaryCard } from "./budget-summary-card";
+import { resolveCategoryIdsForTrace } from "./category-expense-trace-helpers";
 import { CategoryExpenseTraceSheet } from "./category-expense-trace-sheet";
 import { CategoryRenamingDialog } from "./category-renaming-dialog";
 import { ExpensePieCard } from "./expense-pie-card";
@@ -60,6 +63,7 @@ import {
 import { type SelectedPeriod, YoYTrendsCard } from "./yoy-trends-card";
 
 export function BudgetOverviewDashboard() {
+  const router = useRouter();
   const { syncVersion } = useExternalProviderSync();
   const [settings, setSettings] = useState<ExternalProviderSettings | null>(null);
   const [categories, setCategories] = useState<ExternalProviderCategory[]>([]);
@@ -662,6 +666,14 @@ export function BudgetOverviewDashboard() {
               lastTransactionByCategoryId={lastTransactionByCategoryId}
               categoryDeltaMap={comparison?.categoryDeltaMap}
               onSelectCategory={handleSelectCategory}
+              onViewTrend={(item) => {
+                const categoryIds = resolveCategoryIdsForTrace(item);
+                const categoryMap = new Map(categories.map((c) => [c.id, c]));
+                const trendCategoryId = categoryIds.find((id) => categoryMap.has(id)) ?? categoryIds[0];
+                if (trendCategoryId) {
+                  router.push(`/dashboard/family-budget/lifestyle?categoryId=${encodeURIComponent(trendCategoryId)}`);
+                }
+              }}
               onArchiveCategory={handleArchiveCategory}
               onUnarchiveCategory={handleUnarchiveCategory}
               onMoveCategoriesAboveArchived={handleMoveCategoriesAboveArchived}

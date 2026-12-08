@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import type { Metadata } from "next";
 
 import { TagCategoryExplorer } from "./tag-category-explorer";
@@ -9,5 +11,9 @@ export const metadata: Metadata = {
 };
 
 export default function TagCategoryExplorerPage() {
-  return <TagCategoryExplorer />;
+  return (
+    <Suspense fallback={<div className="text-muted-foreground p-6 text-center text-xs">Loading explorer…</div>}>
+      <TagCategoryExplorer />
+    </Suspense>
+  );
 }

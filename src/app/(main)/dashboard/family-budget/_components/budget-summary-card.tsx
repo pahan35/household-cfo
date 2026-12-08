@@ -22,6 +22,7 @@ import {
   Receipt,
   Sparkles,
   Trash2,
+  TrendingUp,
 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
@@ -283,6 +284,7 @@ export interface BudgetSummaryCardProps {
   lastTransactionByCategoryId?: Map<string, LastTransactionSummary>;
   categoryDeltaMap?: Map<string, CategoryComparisonDelta>;
   onSelectCategory?: (slice: ExpenseSlice) => void;
+  onViewTrend?: (item: BudgetSummaryItem) => void;
   onArchiveCategory?: (categoryId: string) => Promise<void> | void;
   onUnarchiveCategory?: (categoryId: string) => Promise<void> | void;
   onMoveCategoriesAboveArchived?: (categoryIds?: string[]) => Promise<void> | void;
@@ -307,6 +309,7 @@ export function BudgetSummaryCard({
   lastTransactionByCategoryId,
   categoryDeltaMap,
   onSelectCategory,
+  onViewTrend,
   onArchiveCategory,
   onUnarchiveCategory,
   onMoveCategoriesAboveArchived,
@@ -932,6 +935,7 @@ export function BudgetSummaryCard({
                 isBelowArchived={belowArchivedIds.has(item.id)}
                 isArchivedAbove={archivedAboveIds.has(item.id)}
                 onSelect={onSelectCategory ? () => handleSelect(item) : undefined}
+                onViewTrend={onViewTrend ? () => onViewTrend(item) : undefined}
                 onSelectChild={
                   onSelectCategory
                     ? (child) =>
@@ -1013,6 +1017,7 @@ interface SortableBudgetCategoryRowProps {
   isBelowArchived?: boolean;
   isArchivedAbove?: boolean;
   onSelect?: () => void;
+  onViewTrend?: () => void;
   onSelectChild?: (child: BudgetSummaryItem) => void;
   onArchive?: (categoryId: string) => Promise<void> | void;
   onUnarchive?: (categoryId: string) => Promise<void> | void;
@@ -1037,6 +1042,7 @@ function SortableBudgetCategoryRow({
   isBelowArchived,
   isArchivedAbove,
   onSelect,
+  onViewTrend,
   onSelectChild,
   onArchive,
   onUnarchive,
@@ -1242,7 +1248,9 @@ function SortableBudgetCategoryRow({
             </>
           )}
 
-          {Boolean(onSelect ?? onRename ?? onArchive ?? onUnarchive ?? onMoveAboveArchived ?? onMoveToBottom) && (
+          {Boolean(
+            onSelect ?? onViewTrend ?? onRename ?? onArchive ?? onUnarchive ?? onMoveAboveArchived ?? onMoveToBottom,
+          ) && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button
@@ -1260,6 +1268,12 @@ function SortableBudgetCategoryRow({
                   <DropdownMenuItem onClick={onSelect}>
                     <Receipt className="mr-2 size-4" />
                     <span>Inspect Transactions</span>
+                  </DropdownMenuItem>
+                )}
+                {onViewTrend && (
+                  <DropdownMenuItem onClick={onViewTrend}>
+                    <TrendingUp className="mr-2 size-4" />
+                    <span>View Trend</span>
                   </DropdownMenuItem>
                 )}
                 {onRename && (

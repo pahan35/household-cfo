@@ -28,6 +28,7 @@ import {
   isSpouseOrFamilyTag,
   normalizeLifestyleTag,
   normalizeUnifiedCategory,
+  resolveTrendFilterLabel,
   SUPPORTING_TRAVEL_CATEGORY_REGEX,
   stripCurrencySuffix,
 } from "../lifestyle-transforms";
@@ -1502,6 +1503,24 @@ describe("lifestyle-transforms", () => {
       expect(auditQueue[2].isOutlierPackage).toBe(false);
       expect(auditQueue[3].transaction.id).toBe("tx-sport-old");
       expect(auditQueue[3].isOutlierPackage).toBe(false);
+    });
+  });
+
+  describe("resolveTrendFilterLabel", () => {
+    const categoryMap = new Map(mockCategories.map((c) => [c.id, c]));
+
+    it("resolves category IDs to their human-readable name", () => {
+      expect(resolveTrendFilterLabel("category", "cat-sport-pln", categoryMap)).toBe("Sport PLN");
+    });
+
+    it("falls back to the original value for unknown category IDs", () => {
+      expect(resolveTrendFilterLabel("category", "missing-category-id", categoryMap)).toBe("missing-category-id");
+    });
+
+    it("passes through tag, unified-category and empty values", () => {
+      expect(resolveTrendFilterLabel("tag", "#travel", categoryMap)).toBe("#travel");
+      expect(resolveTrendFilterLabel("unified-category", "sport", categoryMap)).toBe("sport");
+      expect(resolveTrendFilterLabel("all", null, categoryMap)).toBe("");
     });
   });
 });

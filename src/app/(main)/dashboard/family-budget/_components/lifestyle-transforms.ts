@@ -106,6 +106,23 @@ export function normalizeLifestyleTag(tag: string): string {
   return tag.trim().replace(/^#+/, "").toLowerCase();
 }
 
+/** Active Historical Monthly Trend filter kinds. */
+export type TrendFilterType = "all" | "category" | "unified-category" | "tag";
+
+/**
+ * Resolves the human-readable label for an active trend filter.
+ * Category filters are looked up by ID; tag/unified-category values are already display labels.
+ */
+export function resolveTrendFilterLabel(
+  filterType: TrendFilterType,
+  filterValue: string | null,
+  categoryMap: Map<string, ExternalProviderCategory>,
+): string {
+  if (!filterValue) return "";
+  if (filterType === "category") return categoryMap.get(filterValue)?.name ?? filterValue;
+  return filterValue;
+}
+
 /**
  * Resolves a date from transaction timestamp fields.
  * Decodes .NET ticks via parseExternalProviderTimestamp, prioritizes valid ISO strings,
@@ -578,7 +595,7 @@ export interface TrendSeriesInput {
   categories: ExternalProviderCategory[] | Map<string, ExternalProviderCategory>;
   currencies: ExternalProviderCurrency[];
   defaultCurrency: string;
-  filterType?: "all" | "category" | "unified-category" | "tag";
+  filterType?: TrendFilterType;
   filterValue?: string | null;
   from?: Date | string | null;
   to?: Date | string | null;

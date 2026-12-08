@@ -1,6 +1,8 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+
+import { useSearchParams } from "next/navigation";
 
 import { format } from "date-fns";
 import { ArrowLeft, ChevronRight, Tag as TagIcon, X } from "lucide-react";
@@ -21,7 +23,9 @@ import {
   getTransactionDate,
   normalizeLifestyleTag,
   normalizeUnifiedCategory,
+  resolveTrendFilterLabel,
   type TransactionFlow,
+  type TrendFilterType,
 } from "../_components/lifestyle-transforms";
 import { MoneyValue } from "../_components/money-value";
 import { SectionShell } from "../_components/section-shell";
@@ -44,16 +48,25 @@ const DONUT_COLORS = [
 
 export function TagCategoryExplorer() {
   const { categories, categoryMap, currencies, transactions, defaultCurrency } = useLifestyleData();
+  const categoryIdFromUrl = useSearchParams().get("categoryId");
 
   // Donut view controls
   const [flow, setFlow] = useState<TransactionFlow>("expenses");
   const [viewMode, setViewMode] = useState<DonutViewMode>("by-category");
   const [drillDownCatId, setDrillDownCatId] = useState<string | null>(null);
 
-  // Historical trend filter
-  const [trendFilterType, setTrendFilterType] = useState<"all" | "category" | "unified-category" | "tag">("all");
-  const [trendFilterValue, setTrendFilterValue] = useState<string | null>(null);
+  // Historical trend filter — a ?categoryId= deep link prefilters on load.
+  const [trendFilterType, setTrendFilterType] = useState<TrendFilterType>(() =>
+    categoryIdFromUrl ? "category" : "all",
+  );
+  const [trendFilterValue, setTrendFilterValue] = useState<string | null>(() => categoryIdFromUrl);
   const [trendFlow, setTrendFlow] = useState<"expenses" | "income" | "both">("expenses");
+
+  useEffect(() => {
+    if (!categoryIdFromUrl) return;
+    setTrendFilterType("category");
+    setTrendFilterValue(categoryIdFromUrl);
+  }, [categoryIdFromUrl]);
 
   // Transaction feed search query
   const [txSearch, setTxSearch] = useState("");
@@ -92,6 +105,12 @@ export function TagCategoryExplorer() {
     });
     return config;
   }, [coloredSlices]);
+
+  // Display labels resolve category IDs to names; other filter kinds are already labels.
+  const trendFilterDisplayLabel = useMemo(
+    () => resolveTrendFilterLabel(trendFilterType, trendFilterValue, categoryMap),
+    [trendFilterType, trendFilterValue, categoryMap],
+  );
 
   // Build monthly trend series
   const trendSeries = useMemo(() => {
@@ -414,7 +433,7 @@ export function TagCategoryExplorer() {
             {/* Active filter badge & clear */}
             {trendFilterType !== "all" && (
               <div className="border-primary/30 bg-primary/10 text-primary flex items-center gap-1.5 rounded-full border px-2.5 py-0.5 text-xs">
-                <span>Filter: {trendFilterValue}</span>
+                <span>Filter: {trendFilterDisplayLabel}</span>
                 <button
                   type="button"
                   onClick={handleClearTrendFilter}
@@ -542,7 +561,7 @@ export function TagCategoryExplorer() {
         title="Matching Transactions"
         description={
           trendFilterType !== "all"
-            ? `Transactions matching active filter: ${trendFilterValue}`
+            ? `Transactions matching active filter: ${trendFilterDisplayLabel}`
             : "Recent transactions across the portfolio"
         }
         action={
