@@ -35,13 +35,13 @@ githubCopilot:
 
 # Branch workflow (read by artifact scaffolding, apply and archive)
 context: |
-  Provider-agnostic feature work and every OpenSpec artifact (proposal, specs, design, tasks) are authored on the public-preparation branch, which tracks public/main. Switch there before scaffolding a change, applying tasks, or committing generic code. Never back-merge public-preparation into main while an OpenSpec change is still active; archive the change first.
+  Provider-agnostic feature work and every OpenSpec artifact (proposal, specs, design, tasks) are authored on the public-preparation branch, which tracks public/main. Switch there before scaffolding a change, applying tasks, or committing generic code. Back-merge public-preparation into main only after the specific OpenSpec change this work implements has been archived; unrelated in-progress changes do not block a merge.
 
 operations:
   apply:
     guidance:
       - Keep all implementation edits, task checkbox updates, and verification on public-preparation.
-      - Do not merge public-preparation into main while this change is active; archive it first.
+      - Do not back-merge public-preparation into main before this change is archived; archive it first.
   archive:
     guidance:
-      - Archive on public-preparation, commit the archive, and confirm the change is gone from `openspec list --json` before any back-merge to main.
+      - Archive this change on public-preparation and commit the archive before back-merging its work to main. Only the change being archived gates the merge, not every in-progress change under `openspec/changes/`.
